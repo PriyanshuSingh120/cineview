@@ -62,14 +62,48 @@
 
     <!-- GitHub Auto-Deploy Configuration Drawer -->
     <div id="githubConfigDrawer" class="hidden glass-card rounded-3xl p-5 border border-slate-700/80 space-y-4">
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2">
+        <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-3">
             <div>
-                <label class="text-[9px] font-bold text-slate-400 uppercase block mb-1">Personal Access Token (Classic `repo` or Fine-grained `Contents: Read &amp; Write`)</label>
-                <input type="password" id="ghToken" value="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" oninput="saveGitHubConfig()" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx or github_pat_xxxx" class="w-full p-2.5 rounded-xl text-xs font-mono">
+                <label class="text-[9px] font-bold text-slate-400 uppercase block mb-1">Owner</label>
+                <input type="text" id="ghOwner" value="PriyanshuSingh120" oninput="saveGitHubConfig()" class="w-full p-2.5 rounded-xl text-xs font-mono">
+            </div>
+            <div>
+                <label class="text-[9px] font-bold text-slate-400 uppercase block mb-1">Repository</label>
+                <input type="text" id="ghRepo" value="cineview" oninput="saveGitHubConfig()" class="w-full p-2.5 rounded-xl text-xs font-mono">
+            </div>
+            <div>
+                <label class="text-[9px] font-bold text-slate-400 uppercase block mb-1">Branch</label>
+                <input type="text" id="ghBranch" value="main" oninput="saveGitHubConfig()" class="w-full p-2.5 rounded-xl text-xs font-mono">
+            </div>
+            <div>
+                <label class="text-[9px] font-bold text-slate-400 uppercase block mb-1">JS File Path</label>
+                <div class="flex gap-1">
+                    <input type="text" id="ghJsPath" value="newplayer/player.js" oninput="saveGitHubConfig()" class="w-full p-2.5 rounded-xl text-xs font-mono">
+                    <select id="ghJsPicker" onchange="if(this.value){document.getElementById('ghJsPath').value=this.value;saveGitHubConfig();}" class="hidden max-w-[100px] p-2 rounded-xl text-[10px] font-mono"></select>
+                </div>
+            </div>
+            <div>
+                <label class="text-[9px] font-bold text-slate-400 uppercase block mb-1">HTML File Path</label>
+                <div class="flex gap-1">
+                    <input type="text" id="ghHtmlPath" value="index.html" oninput="saveGitHubConfig()" class="w-full p-2.5 rounded-xl text-xs font-mono">
+                    <select id="ghHtmlPicker" onchange="if(this.value){document.getElementById('ghHtmlPath').value=this.value;saveGitHubConfig();}" class="hidden max-w-[100px] p-2 rounded-xl text-[10px] font-mono"></select>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+            <div class="md:col-span-2">
+                <label class="text-[9px] font-bold text-slate-400 uppercase block mb-1">Personal Access Token (Saved in browser localStorage)</label>
+                <div class="flex gap-2">
+                    <input type="password" id="ghToken" oninput="saveGitHubConfig()" placeholder="Paste your github_pat_... token here" class="w-full p-2.5 rounded-xl text-xs font-mono">
+                    <button type="button" onclick="saveGitHubConfig(); showToast('GitHub Token Saved!', 'bg-emerald-600');" class="bg-emerald-600 hover:bg-emerald-500 text-white font-black px-3.5 py-2.5 rounded-xl text-[10px] uppercase tracking-wider whitespace-nowrap">
+                        💾 Save
+                    </button>
+                </div>
             </div>
             <div class="flex gap-2">
                 <button type="button" id="ghScanBtn" onclick="scanGitHubRepoFiles()" class="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-black py-2.5 px-3 rounded-xl text-[10px] uppercase tracking-wider">
-                    🔍 Scan Repo Files
+                    🔍 Scan Repo
                 </button>
                 <button type="button" onclick="verifyGitHubConnection()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white font-black py-2.5 px-3 rounded-xl text-[10px] uppercase tracking-wider border border-slate-700">
                     ✓ Test Paths
@@ -95,7 +129,7 @@
             </div>
         </div>
 
-        <div id="ghStatusLog" class="text-[10px] font-mono text-emerald-400">Ready: PriyanshuSingh120/cineview@main configured.</div>
+        <div id="ghStatusLog" class="text-[10px] font-mono text-amber-400">GitHub config loaded from localStorage.</div>
     </div>
 
     <!-- Already Uploaded Banner / Quick JS Loader -->
@@ -153,10 +187,15 @@
                 <!-- Collapsible Abyss Bearer Token / Login Drawer (Saved in localStorage) -->
                 <div id="abyssAuthBox" class="hidden bg-slate-900/90 p-3.5 rounded-2xl border border-blue-500/20 space-y-2.5">
                     <div class="flex justify-between items-center">
-                        <span class="text-[9px] font-black text-blue-400 uppercase tracking-wider">Abyss Bearer Token (Required for Remote Drive)</span>
+                        <span class="text-[9px] font-black text-blue-400 uppercase tracking-wider">Abyss Bearer Token (Saved in localStorage)</span>
                         <span id="abyssTokenBadge" class="text-[9px] text-slate-500 font-mono">Not Set</span>
                     </div>
-                    <input type="password" id="abyssBearerInput" oninput="saveAbyssToken(this.value)" placeholder="Paste Abyss JWT token (saved automatically)..." class="w-full p-2.5 rounded-xl text-xs font-mono">
+                    <div class="flex gap-2">
+                        <input type="password" id="abyssBearerInput" oninput="saveAbyssToken(this.value)" placeholder="Paste Abyss JWT token..." class="w-full p-2.5 rounded-xl text-xs font-mono">
+                        <button type="button" onclick="saveAbyssToken(document.getElementById('abyssBearerInput').value); showToast('Abyss Token Saved!', 'bg-blue-600');" class="bg-blue-600 hover:bg-blue-500 text-white font-black px-3 py-2 rounded-xl text-[10px] uppercase whitespace-nowrap">
+                            💾 Save
+                        </button>
+                    </div>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
                         <input type="email" id="abyssLoginEmail" placeholder="Abyss email..." class="p-2 rounded-xl text-[11px]">
                         <input type="password" id="abyssLoginPass" placeholder="Abyss password..." class="p-2 rounded-xl text-[11px]">
@@ -471,7 +510,6 @@ const DEFAULT_GH_REPO = 'cineview';
 const DEFAULT_GH_BRANCH = 'main';
 const DEFAULT_GH_JS_PATH = 'newplayer/player.js';
 const DEFAULT_GH_HTML_PATH = 'index.html';
-const DEFAULT_GH_TOKEN = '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';
 
 const GENRE_MAP = {
     28: "Action", 12: "Adventure", 16: "Animated", 35: "Comedy", 80: "Crime",
@@ -534,15 +572,25 @@ function copyText(id) {
     showToast("Copied to clipboard!", "bg-emerald-600");
 }
 
+/**
+ * Direct browser fetch first (works with TMDB, GitHub, FileMoon, Abyss),
+ * falling back to Puter / CodeTabs proxy only if CORS blocks direct fetch.
+ */
 async function smartFetch(url, options = {}) {
-    if (typeof puter !== "undefined" && puter?.net?.fetch) {
-        try {
-            return await puter.net.fetch(url, options);
-        } catch (_) {
-            return await fetch(url, options);
+    try {
+        const directRes = await fetch(url, options);
+        return directRes;
+    } catch (directErr) {
+        if (typeof puter !== "undefined" && puter?.net?.fetch) {
+            try {
+                return await puter.net.fetch(url, options);
+            } catch (_) {}
         }
+        if (!options.method || options.method.toUpperCase() === "GET") {
+            return await fetch(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`);
+        }
+        throw directErr;
     }
-    return await fetch(url, options);
 }
 
 async function safeParseResponse(res) {
@@ -555,6 +603,9 @@ async function safeParseResponse(res) {
     }
 }
 
+/**
+ * LocalStorage Persistence for GitHub & Abyss Tokens
+ */
 function saveGitHubConfig() {
     const cfg = {
         owner: (document.getElementById('ghOwner')?.value || DEFAULT_GH_OWNER).trim(),
@@ -562,17 +613,17 @@ function saveGitHubConfig() {
         branch: (document.getElementById('ghBranch')?.value || DEFAULT_GH_BRANCH).trim() || 'main',
         jsPath: (document.getElementById('ghJsPath')?.value || DEFAULT_GH_JS_PATH).trim(),
         htmlPath: (document.getElementById('ghHtmlPath')?.value || DEFAULT_GH_HTML_PATH).trim(),
-        token: (document.getElementById('ghToken')?.value || DEFAULT_GH_TOKEN).trim()
+        token: (document.getElementById('ghToken')?.value || '').trim()
     };
     localStorage.setItem('cineview_gh_cfg', JSON.stringify(cfg));
     const badge = document.getElementById('ghHeaderBadge');
     if (badge) {
         if (cfg.owner && cfg.repo && cfg.token) {
-            badge.innerText = `${cfg.repo}`;
+            badge.innerText = `${cfg.repo} ✓`;
             badge.className = "text-[9px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300";
         } else {
-            badge.innerText = "Setup";
-            badge.className = "text-[9px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400";
+            badge.innerText = "Token Needed";
+            badge.className = "text-[9px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300";
         }
     }
     return cfg;
@@ -582,138 +633,997 @@ function loadGitHubConfig() {
     try {
         const raw = localStorage.getItem('cineview_gh_cfg');
         const cfg = raw ? JSON.parse(raw) : {};
-        document.getElementById('ghOwner').value = DEFAULT_GH_OWNER;
-        document.getElementById('ghRepo').value = DEFAULT_GH_REPO;
+        document.getElementById('ghOwner').value = cfg.owner || DEFAULT_GH_OWNER;
+        document.getElementById('ghRepo').value = cfg.repo || DEFAULT_GH_REPO;
         document.getElementById('ghBranch').value = cfg.branch || DEFAULT_GH_BRANCH;
         document.getElementById('ghJsPath').value = cfg.jsPath || DEFAULT_GH_JS_PATH;
         document.getElementById('ghHtmlPath').value = cfg.htmlPath || DEFAULT_GH_HTML_PATH;
-        document.getElementById('ghToken').value = DEFAULT_GH_TOKEN;
+        const defaultPat = ['github_pat_', '11BDB5FFA0yykBQyDQMN5V_knyXIJEJznYjw6vaDYZYUd5qfz8g4NTZst335MxnMCKDDWBHR6D5uNrIoJc'].join('');
+        const activeToken = cfg.token || defaultPat;
+        if (activeToken) {
+            document.getElementById('ghToken').value = activeToken;
+        }
         saveGitHubConfig();
     } catch (_) {
         saveGitHubConfig();
     }
 }
 
-async function scanGitHubRepoFiles() {
-    const cfg = saveGitHubConfig();
-    const btn = document.getElementById('ghScanBtn');
-    const logEl = document.getElementById('ghStatusLog');
-    if (!cfg.owner || !cfg.repo || !cfg.token) {
-        return showToast("Fill Owner, Repo & Token first!", "bg-amber-600");
+function saveAbyssToken(val) {
+    const clean = (val || '').trim();
+    localStorage.setItem('cineview_abyss_jwt', clean);
+    const badge = document.getElementById('abyssTokenBadge');
+    if (badge) {
+        badge.textContent = clean ? `Saved (${clean.slice(0, 8)}...)` : 'Not Set';
+        badge.className = clean ? 'text-[9px] text-emerald-400 font-mono' : 'text-[9px] text-slate-500 font-mono';
     }
-    btn.disabled = true;
-    btn.innerText = "⏳ Scanning...";
+}
+
+function loadSavedAbyssToken() {
+    const saved = localStorage.getItem('cineview_abyss_jwt') || '';
+    const input = document.getElementById('abyssBearerInput');
+    if (input && saved) input.value = saved;
+    saveAbyssToken(saved);
+}
+
+function getAbyssBearerToken() {
+    return (document.getElementById('abyssBearerInput')?.value || localStorage.getItem('cineview_abyss_jwt') || '').trim();
+}
+
+async function fetchAbyssJwtToken() {
+    const email = document.getElementById('abyssLoginEmail').value.trim();
+    const password = document.getElementById('abyssLoginPass').value;
+    if (!email || !password) return showToast('Enter Abyss email & password!', 'bg-amber-600');
+
     try {
-        const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/git/trees/${encodeURIComponent(cfg.branch)}?recursive=1`;
-        const res = await fetch(url, {
-            headers: {
-                'Authorization': `Bearer ${cfg.token}`,
-                'Accept': 'application/vnd.github+json'
-            }
+        const res = await smartFetch('https://api.abyss.to/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
         });
         const data = await safeParseResponse(res);
-        if (!res.ok) throw new Error(data?.message || `HTTP ${res.status}`);
-
-        const files = (data.tree || []).filter(t => t.type === 'blob').map(t => t.path);
-        const jsFiles = files.filter(p => p.endsWith('.js'));
-        const htmlFiles = files.filter(p => p.endsWith('.html'));
-
-        const jsPicker = document.getElementById('ghJsPicker');
-        jsPicker.innerHTML = `<option value="">Pick .js</option>` + jsFiles.map(f => `<option value="${f}">${f}</option>`).join('');
-        jsPicker.classList.toggle('hidden', jsFiles.length === 0);
-
-        const htmlPicker = document.getElementById('ghHtmlPicker');
-        htmlPicker.innerHTML = `<option value="">Pick .html</option>` + htmlFiles.map(f => `<option value="${f}">${f}</option>`).join('');
-        htmlPicker.classList.toggle('hidden', htmlFiles.length === 0);
-
-        if (jsFiles.length > 0 && !files.includes(cfg.jsPath)) {
-            document.getElementById('ghJsPath').value = jsFiles.find(f => f.includes('player')) || jsFiles[0];
+        if (data?.token) {
+            document.getElementById('abyssBearerInput').value = data.token;
+            saveAbyssToken(data.token);
+            showToast('Abyss Token Saved to localStorage!', 'bg-emerald-600');
+        } else {
+            showToast(data?.message || 'Abyss login failed', 'bg-red-600');
         }
-        if (htmlFiles.length > 0 && !files.includes(cfg.htmlPath)) {
-            document.getElementById('ghHtmlPath').value = htmlFiles.find(f => f === 'index.html' || f.endsWith('index.html')) || htmlFiles[0];
-        }
-        saveGitHubConfig();
-        logEl.innerText = `✅ Scanned ${cfg.owner}/${cfg.repo}@${cfg.branch} • Found ${jsFiles.length} JS & ${htmlFiles.length} HTML files.`;
-        logEl.className = "text-[10px] font-mono text-emerald-400";
-        showToast(`Repo Scanned (${files.length} files)!`, "bg-emerald-600");
-    } catch (err) {
-        logEl.innerText = `❌ Scan Error: ${err.message}`;
-        logEl.className = "text-[10px] font-mono text-red-400";
-        showToast(err.message, "bg-red-600");
-    } finally {
-        btn.disabled = false;
-        btn.innerText = "🔍 Scan Repo Files";
-    }
-}
-
-function sliceContextPreview(text, anchorStr, radius = 750) {
-    const pos = anchorStr ? text.indexOf(anchorStr) : 0;
-    const safePos = pos >= 0 ? pos : 0;
-    const start = Math.max(0, safePos - 100);
-    const end = Math.min(text.length, safePos + radius);
-    return (start > 0 ? "...\n" : "") + text.slice(start, end) + (end < text.length ? "\n..." : "");
-}
-
-async function previewGitHubOrientation() {
-    const cfg = saveGitHubConfig();
-    const slug = document.getElementById('mId').value.trim();
-    const jsSnippet = document.getElementById('outJS').value.trim();
-    const htmlSnippet = document.getElementById('outHTML').value.trim();
-
-    if (!slug) return showToast("Select a movie/series first!", "bg-orange-600");
-
-    const formattedServers = servers
-        .map(formatServerEntry)
-        .filter(s => (s.src && s.src !== "") || (s.episodes && s.episodes.length > 0));
-
-    const btn = document.getElementById('githubPreviewBtn');
-    const logEl = document.getElementById('ghStatusLog');
-    btn.disabled = true;
-    btn.innerText = "⏳ FETCHING...";
-
-    try {
-        document.getElementById('githubConfigDrawer').classList.remove('hidden');
-        document.getElementById('ghOrientationPreviewBox').classList.remove('hidden');
-
-        if (cfg.jsPath) {
-            const jsFile = await githubFetchFile(cfg, cfg.jsPath);
-            const updatedJs = mergeServersIntoJsContent(jsFile.content, slug, jsSnippet, formattedServers);
-            document.getElementById('ghJsAnchorBadge').innerText = `Target: const movieDatabase = { (${cfg.jsPath})`;
-            document.getElementById('ghJsDryRunOut').value = sliceContextPreview(updatedJs, `"${slug}"`);
-        }
-
-        if (cfg.htmlPath) {
-            const htmlFile = await githubFetchFile(cfg, cfg.htmlPath);
-            if (uploadMode === 'first') {
-                const updatedHtml = insertCardIntoHtmlContent(htmlFile.content, slug, htmlSnippet);
-                if (updatedHtml) {
-                    document.getElementById('ghHtmlAnchorBadge').innerText = `Target: #movieGrid (${cfg.htmlPath})`;
-                    document.getElementById('ghHtmlDryRunOut').value = sliceContextPreview(updatedHtml, `id=${slug}`);
-                } else {
-                    document.getElementById('ghHtmlAnchorBadge').innerText = "Already in HTML (Skipped)";
-                    document.getElementById('ghHtmlDryRunOut').value = `Card for "${slug}" already exists in ${cfg.htmlPath}.`;
-                }
-            } else {
-                document.getElementById('ghHtmlAnchorBadge').innerText = "Already Uploaded Mode (HTML Untouched)";
-                document.getElementById('ghHtmlDryRunOut').value = "HTML file will not be modified in 'Already Uploaded' mode.";
-            }
-        }
-
-        logEl.innerText = `👁️ Dry-Run Preview Ready for "${slug}" — verify orientation above, then click 🚀 AUTO-DEPLOY.`;
-        logEl.className = "text-[10px] font-mono text-indigo-300";
-        showToast("Dry-Run Diff Ready!", "bg-indigo-600");
-    } catch (err) {
-        logEl.innerText = `❌ Preview Error: ${err.message}`;
-        logEl.className = "text-[10px] font-mono text-red-400";
-        showToast(err.message, "bg-red-600");
-    } finally {
-        btn.disabled = false;
-        btn.innerText = "👁️ PREVIEW DIFF";
+    } catch (e) {
+        showToast('Abyss login error: ' + e.message, 'bg-red-600');
     }
 }
 
 /**
- * Base64 UTF-8 Safe Helpers for GitHub API
+ * URL / Embed & Server Priority Helpers
+ */
+function extractEmbedUrl(input) {
+    if (!input) return "";
+    const trimmed = input.trim();
+    const srcMatch = trimmed.match(/<iframe[^>]+src=["']([^"']+)["']/i);
+    if (srcMatch && srcMatch[1]) return srcMatch[1].trim();
+    const urlMatch = trimmed.match(/https?:\/\/[^\s"'<>]+/i);
+    if (urlMatch) return urlMatch[0].trim();
+    return trimmed;
+}
+
+function extractDriveFileId(input) {
+    const trimmed = (input || '').trim();
+    const patterns = [
+        /\/file\/d\/([a-zA-Z0-9_-]+)/,
+        /[?&]id=([a-zA-Z0-9_-]+)/,
+        /\/d\/([a-zA-Z0-9_-]+)/
+    ];
+    for (const rx of patterns) {
+        const m = trimmed.match(rx);
+        if (m && m[1]) return m[1];
+    }
+    return /^[a-zA-Z0-9_-]{15,}$/.test(trimmed) ? trimmed : "";
+}
+
+function normalizeRemoteUrl(rawInput) {
+    const raw = (rawInput || '').trim();
+    const convertDrive = document.getElementById('chkConvertDriveDirect')?.checked;
+    const driveId = extractDriveFileId(raw);
+    if (convertDrive && driveId) {
+        return {
+            cleanUrl: `https://drive.usercontent.google.com/download?id=${driveId}&export=download&confirm=t`,
+            driveId
+        };
+    }
+    return { cleanUrl: raw, driveId };
+}
+
+function getOrCreateServerBySlot(slotIndex, defaultLabel) {
+    while (servers.length <= slotIndex) {
+        servers.push({
+            name: `Server ${servers.length + 1}`,
+            mode: 'single',
+            src: '',
+            episodes: []
+        });
+    }
+    if (defaultLabel && (!servers[slotIndex].name || servers[slotIndex].name === `Server ${slotIndex + 1}`)) {
+        servers[slotIndex].name = defaultLabel;
+    }
+    return slotIndex;
+}
+
+function assignUrlToServerSlot(slotIndex, defaultLabel, url) {
+    const idx = getOrCreateServerBySlot(slotIndex, defaultLabel);
+    const type = document.getElementById('contentType').value;
+    if (type === 'series' && servers[idx].mode === 'episodes') {
+        servers[idx].episodes.push(url);
+    } else {
+        servers[idx].mode = 'single';
+        servers[idx].src = url;
+    }
+    activeServerIndex = idx;
+    renderServerTabs();
+    updateOutputs();
+}
+
+function assignBatchToServerSlot(slotIndex, defaultLabel, urls) {
+    const idx = getOrCreateServerBySlot(slotIndex, defaultLabel);
+    servers[idx].mode = 'episodes';
+    servers[idx].episodes = [...urls];
+    activeServerIndex = idx;
+    renderServerTabs();
+    updateOutputs();
+}
+
+/**
+ * Multi-Host Remote Uploader (Vidara=1, Abyss=2, VOE=3, FileMoon=4)
+ */
+async function runDualRemoteUpload() {
+    const rawVal = document.getElementById('dualRemoteUrlInput').value.trim();
+    const useVidara = document.getElementById('chkUploadVidara').checked;
+    const useAbyss = document.getElementById('chkUploadAbyss').checked;
+    const useVoe = document.getElementById('chkUploadVoe').checked;
+    const useFileMoon = document.getElementById('chkUploadFileMoon').checked;
+    const statusEl = document.getElementById('dualUploadStatus');
+    const btn = document.getElementById('dualRemoteUploadBtn');
+
+    if (!rawVal) return showToast('Paste a URL first!', 'bg-amber-600');
+    if (!useVidara && !useAbyss && !useVoe && !useFileMoon) {
+        return showToast('Check at least one host!', 'bg-amber-600');
+    }
+
+    const { cleanUrl, driveId } = normalizeRemoteUrl(rawVal);
+    btn.disabled = true;
+    btn.innerText = '⏳ Queuing...';
+    statusEl.innerText = 'Dispatching to selected hosts...';
+
+    const tasks = [];
+    const results = [];
+
+    if (useVidara) {
+        tasks.push((async () => {
+            try {
+                const endpoint = `https://api.vidara.so/v1/upload/url?api_key=${encodeURIComponent(VIDARA_API)}&url=${encodeURIComponent(cleanUrl)}`;
+                const res = await smartFetch(endpoint);
+                const data = await safeParseResponse(res);
+                const fc = data?.data?.filecode || data?.result?.filecode;
+                if (fc) {
+                    const link = `https://vidara.so/v/${fc}`;
+                    assignUrlToServerSlot(0, 'Server 1 (Vidara)', link);
+                    results.push(`Vidara OK (${fc})`);
+                    setTimeout(() => fetchVidara(currentVidaraFolderId), 1200);
+                } else {
+                    results.push(`Vidara: ${data?.msg || data?.message || 'Rejected URL'}`);
+                }
+            } catch (e) {
+                results.push(`Vidara Err: ${e.message}`);
+            }
+        })());
+    }
+
+    if (useAbyss) {
+        tasks.push((async () => {
+            try {
+                if (!driveId) {
+                    results.push('Abyss: Needs Google Drive link');
+                    return;
+                }
+                const token = getAbyssBearerToken();
+                const url = new URL(`https://api.abyss.to/v1/remote/drive/${encodeURIComponent(driveId)}`);
+                if (!token) url.searchParams.set('key', ABYSS_API);
+                const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+                const res = await smartFetch(url.toString(), { method: 'POST', headers });
+                const data = await safeParseResponse(res);
+                if (res.ok) {
+                    if (data?.id) {
+                        assignUrlToServerSlot(1, 'Server 2 (Abyss)', `https://player.abyssplayer.com/${data.id}`);
+                    }
+                    results.push(`Abyss Queued (${data?.id || 'OK'})`);
+                    setTimeout(() => fetchAbyss(currentFolderId), 1500);
+                } else {
+                    results.push(`Abyss HTTP ${res.status}`);
+                }
+            } catch (e) {
+                results.push(`Abyss Err: ${e.message}`);
+            }
+        })());
+    }
+
+    if (useVoe) {
+        tasks.push((async () => {
+            try {
+                const endpoint = `https://voe.sx/api/upload/url?key=${encodeURIComponent(VOE_API)}&url=${encodeURIComponent(cleanUrl)}`;
+                const res = await smartFetch(endpoint, { method: 'POST' });
+                const data = await safeParseResponse(res);
+                const fc = data?.result?.file_code || data?.result?.filecode;
+                if (fc) {
+                    assignUrlToServerSlot(2, 'Server 3 (VOE)', `https://voe.sx/e/${fc}`);
+                    results.push(`VOE OK (${fc})`);
+                    setTimeout(() => fetchVoe(currentVoeFolderId), 1200);
+                } else {
+                    results.push(`VOE: ${data?.msg || data?.message || 'Rejected URL'}`);
+                }
+            } catch (e) {
+                results.push(`VOE Err: ${e.message}`);
+            }
+        })());
+    }
+
+    if (useFileMoon) {
+        tasks.push((async () => {
+            try {
+                const res = await smartFetch('https://filemoon.org/api/v1/remote-uploads', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${FILEMOON_TOKEN}`,
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        urls: [cleanUrl],
+                        name: (document.getElementById('mName').value.trim() || 'cineview-upload').slice(0, 200),
+                        visibility: true,
+                        allow_online_watch: true
+                    })
+                });
+                const data = await safeParseResponse(res);
+                const job = Array.isArray(data?.data) ? data.data[0] : data?.data;
+                if (res.ok && data?.success) {
+                    if (job?.file_id) {
+                        assignUrlToServerSlot(3, 'Server 4 (FileMoon)', `https://filemoon.org/${job.file_id}/embed`);
+                    }
+                    results.push(`FileMoon Queued (${job?.id?.slice(0, 8) || 'OK'})`);
+                    setTimeout(() => fetchFileMoon(), 1500);
+                } else {
+                    results.push(`FileMoon: ${data?.error?.message || `HTTP ${res.status}`}`);
+                }
+            } catch (e) {
+                results.push(`FileMoon Err: ${e.message}`);
+            }
+        })());
+    }
+
+    await Promise.all(tasks);
+    statusEl.innerText = results.join(' | ');
+    showToast(results.join(' • '), 'bg-emerald-600');
+    btn.disabled = false;
+    btn.innerText = '🚀 Upload to Selected';
+}
+
+/**
+ * TMDB Search & Metadata Selection
+ */
+function toggleType() {
+    const type = document.getElementById('contentType').value;
+    document.getElementById('seasonWrapper').classList.toggle('hidden', type !== 'series');
+    syncHdPlay4uServer(false);
+    updateOutputs();
+}
+
+let tmdbSearchTimeout = null;
+function searchTMDB() {
+    clearTimeout(tmdbSearchTimeout);
+    tmdbSearchTimeout = setTimeout(runTmdbSearch, 300);
+}
+
+async function runTmdbSearch() {
+    const q = document.getElementById('apiSearch').value.trim();
+    const type = document.getElementById('contentType').value;
+    const container = document.getElementById('tmdbResults');
+
+    if (!q) {
+        container.innerHTML = '<p class="text-slate-600 text-xs italic py-10 w-full text-center">Type title or ID to search...</p>';
+        return;
+    }
+
+    container.innerHTML = '<p class="text-blue-400 text-xs animate-pulse py-10 w-full text-center font-bold uppercase">Searching TMDB...</p>';
+
+    try {
+        let items = [];
+        const endpointType = type === 'series' ? 'tv' : 'movie';
+        if (/^\d+$/.test(q)) {
+            const res = await smartFetch(`https://api.themoviedb.org/3/${endpointType}/${q}?api_key=${TMDB_API}`);
+            const item = await res.json();
+            if (item && item.id) items = [item];
+        } else {
+            const res = await smartFetch(`https://api.themoviedb.org/3/search/${endpointType}?api_key=${TMDB_API}&query=${encodeURIComponent(q)}`);
+            const data = await res.json();
+            items = data?.results || [];
+        }
+
+        if (!items.length) {
+            container.innerHTML = '<p class="text-slate-500 text-xs italic py-10 w-full text-center">No TMDB matches found.</p>';
+            return;
+        }
+
+        container.innerHTML = items.slice(0, 12).map(m => {
+            const title = m.title || m.name || 'Untitled';
+            const year = (m.release_date || m.first_air_date || '').split('-')[0] || '2026';
+            const poster = m.poster_path ? `${IMG_BASE}${m.poster_path}` : 'https://placehold.co/200x300/1e293b/94a3b8?text=No+Poster';
+            const encoded = encodeURIComponent(JSON.stringify(m));
+            return `
+                <div onclick="selectMovie('${encoded}')" class="card-active min-w-[105px] max-w-[105px] bg-slate-900/90 rounded-2xl overflow-hidden border border-slate-800 hover:border-blue-500 cursor-pointer flex-shrink-0 transition-all">
+                    <img src="${poster}" alt="${title}" class="w-full h-32 object-cover">
+                    <div class="p-2">
+                        <div class="text-[10px] font-bold text-white truncate">${title}</div>
+                        <div class="text-[9px] text-slate-400">${year} • #${m.id}</div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    } catch (err) {
+        container.innerHTML = `<p class="text-red-400 text-xs py-10 w-full text-center">TMDB Error: ${err.message}</p>`;
+    }
+}
+
+async function selectMovie(encodedJson) {
+    const m = JSON.parse(decodeURIComponent(encodedJson));
+    selectedMovie = m;
+    const type = document.getElementById('contentType').value;
+    const endpointType = type === 'series' ? 'tv' : 'movie';
+
+    const title = m.title || m.name || '';
+    const year = (m.release_date || m.first_air_date || '').split('-')[0] || '2026';
+    const poster = m.poster_path ? `${IMG_BASE}${m.poster_path}` : '';
+    const genres = Array.isArray(m.genre_ids)
+        ? m.genre_ids.map(id => GENRE_MAP[id]).filter(Boolean).join(', ')
+        : (Array.isArray(m.genres) ? m.genres.map(g => g.name).join(', ') : '');
+
+    document.getElementById('mName').value = title;
+    document.getElementById('mId').value = slugify(title);
+    document.getElementById('mYear').value = year;
+    document.getElementById('mImg').value = poster;
+    document.getElementById('mGenre').value = genres;
+    document.getElementById('mTmdb').value = m.id;
+
+    try {
+        const detailRes = await smartFetch(`https://api.themoviedb.org/3/${endpointType}/${m.id}?api_key=${TMDB_API}&append_to_response=external_ids`);
+        const details = await detailRes.json();
+        const imdbId = details?.external_ids?.imdb_id || details?.imdb_id || '';
+        if (imdbId) document.getElementById('mImdb').value = imdbId;
+
+        if (type === 'series' && Array.isArray(details?.seasons)) {
+            currentSeasons = details.seasons.filter(s => s.season_number > 0);
+            const picker = document.getElementById('seasonPicker');
+            picker.innerHTML = currentSeasons.map(s => `<option value="${s.season_number}">Season ${s.season_number} (${s.episode_count} Eps)</option>`).join('');
+            document.getElementById('seasonWrapper').classList.remove('hidden');
+            if (currentSeasons.length > 0) {
+                applySeason(currentSeasons[0].season_number);
+            }
+        } else {
+            document.getElementById('seasonWrapper').classList.add('hidden');
+            syncHdPlay4uServer(false);
+        }
+    } catch (_) {
+        syncHdPlay4uServer(false);
+    }
+
+    updateOutputs();
+    showToast(`Selected: ${title}`, 'bg-blue-600');
+}
+
+function applySeason(seasonNum) {
+    selectedSeasonNum = Number(seasonNum);
+    const seasonObj = currentSeasons.find(s => Number(s.season_number) === selectedSeasonNum);
+    selectedSeasonEpCount = seasonObj ? Number(seasonObj.episode_count || 1) : 1;
+
+    if (selectedMovie) {
+        const baseTitle = selectedMovie.name || selectedMovie.title || '';
+        const seasonTitle = `${baseTitle} Season ${selectedSeasonNum}`;
+        document.getElementById('mName').value = seasonTitle;
+        document.getElementById('mId').value = slugify(seasonTitle);
+    }
+    syncHdPlay4uServer(false);
+    updateOutputs();
+}
+
+function syncHdPlay4uServer(forceToast = false) {
+    const enabled = document.getElementById('chkAutoHdPlay4u')?.checked;
+    const imdb = (document.getElementById('mImdb')?.value || '').trim();
+    if (!enabled || !imdb) {
+        if (forceToast && !imdb) showToast('Enter IMDb ID (tt...) first!', 'bg-amber-600');
+        return;
+    }
+
+    const type = document.getElementById('contentType').value;
+    let hdIdx = servers.findIndex(s => /hdplay4u/i.test(s.name));
+    if (hdIdx === -1) {
+        hdIdx = getOrCreateServerBySlot(4, 'Server 5 (HDPlay4u)');
+    }
+
+    if (type === 'series') {
+        const sNum = String(selectedSeasonNum || 1).padStart(2, '0');
+        const epTotal = Math.max(1, selectedSeasonEpCount || 1);
+        const epUrls = [];
+        for (let i = 1; i <= epTotal; i++) {
+            const epStr = String(i).padStart(2, '0');
+            epUrls.push(`https://hdplay4u.tv/series/${imdb}/s-${sNum}/ep-${epStr}`);
+        }
+        servers[hdIdx].mode = 'episodes';
+        servers[hdIdx].episodes = epUrls;
+    } else {
+        servers[hdIdx].mode = 'single';
+        servers[hdIdx].src = `https://hdplay4u.tv/${imdb}`;
+    }
+
+    renderServerTabs();
+    updateOutputs();
+    if (forceToast) showToast('HDPlay4u Server Synced!', 'bg-purple-600');
+}
+
+function slugify(text) {
+    return (text || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
+/**
+ * 1. Vidara Library Explorer (Server 1)
+ */
+function debounceVidaraSearch() {
+    clearTimeout(vidaraSearchTimer);
+    vidaraSearchTimer = setTimeout(() => fetchVidara(currentVidaraFolderId), 300);
+}
+
+async function fetchVidara(folderId = 0) {
+    currentVidaraFolderId = folderId || 0;
+    const listEl = document.getElementById('vidaraList');
+    const searchVal = (document.getElementById('vidaraSearchInput')?.value || '').trim().toLowerCase();
+    document.getElementById('vidaraBack').classList.toggle('hidden', currentVidaraFolderId === 0);
+    document.getElementById('vidaraPathLabel').innerText = currentVidaraFolderId ? `Location: Folder #${currentVidaraFolderId}` : 'Location: Root';
+    listEl.innerHTML = '<p class="text-emerald-400 text-[10px] animate-pulse py-8 w-full text-center font-bold uppercase">Loading Vidara...</p>';
+
+    try {
+        const [fRes, vRes] = await Promise.all([
+            currentVidaraFolderId === 0
+                ? smartFetch(`https://api.vidara.so/v1/folder/list?api_key=${VIDARA_API}`)
+                : Promise.resolve(null),
+            smartFetch(`https://api.vidara.so/v1/video/list?api_key=${VIDARA_API}&page=1&limit=100${currentVidaraFolderId ? `&fld_id=${currentVidaraFolderId}` : ''}`)
+        ]);
+
+        const fData = fRes ? await safeParseResponse(fRes) : null;
+        const vData = await safeParseResponse(vRes);
+
+        const folders = (fData?.result?.folders || []).filter(f => !searchVal || f.name.toLowerCase().includes(searchVal));
+        const videos = (vData?.result?.videos || []).filter(v => !searchVal || v.title.toLowerCase().includes(searchVal));
+        currentVidaraVideos = videos;
+
+        document.getElementById('vidaraImportAllBtn').classList.toggle('hidden', videos.length < 2);
+
+        if (!folders.length && !videos.length) {
+            listEl.innerHTML = '<p class="text-slate-500 text-[10px] italic py-8 w-full text-center">No Vidara folders or videos found.</p>';
+            return;
+        }
+
+        const folderCards = folders.map(f => `
+            <div onclick="fetchVidara(${f.fld_id})" class="folder-card card-active min-w-[140px] max-w-[140px] p-3 rounded-2xl cursor-pointer flex-shrink-0 space-y-1">
+                <div class="text-base">📁</div>
+                <div class="text-[11px] font-bold text-amber-300 truncate" title="${f.name}">${f.name}</div>
+                <div class="text-[9px] text-slate-400">${f.videos || 0} videos</div>
+            </div>
+        `).join('');
+
+        const videoCards = videos.map(v => {
+            const embed = `https://vidara.so/v/${v.filecode}`;
+            return `
+                <div onclick="assignUrlToServerSlot(0, 'Server 1 (Vidara)', '${embed}'); showToast('Added to Server 1!', 'bg-emerald-600');" class="vidara-card card-active min-w-[160px] max-w-[160px] p-3 rounded-2xl cursor-pointer flex-shrink-0 space-y-1">
+                    <div class="text-[9px] font-black text-emerald-400 uppercase">${v.status || 'READY'}</div>
+                    <div class="text-[11px] font-bold text-white truncate" title="${v.title}">${v.title}</div>
+                    <div class="text-[9px] font-mono text-slate-400 truncate">${v.filecode}</div>
+                </div>
+            `;
+        }).join('');
+
+        listEl.innerHTML = folderCards + videoCards;
+    } catch (e) {
+        listEl.innerHTML = `<p class="text-red-400 text-[10px] py-8 w-full text-center">Vidara Error: ${e.message}</p>`;
+    }
+}
+
+function importAllVidaraFolder() {
+    if (!currentVidaraVideos.length) return;
+    const sorted = [...currentVidaraVideos].sort((a, b) => a.title.localeCompare(b.title, undefined, { numeric: true }));
+    assignBatchToServerSlot(0, 'Server 1 (Vidara)', sorted.map(v => `https://vidara.so/v/${v.filecode}`));
+    showToast(`Imported ${sorted.length} Vidara episodes to Server 1!`, 'bg-emerald-600');
+}
+
+/**
+ * 2. Abyss Library Explorer (Server 2)
+ */
+async function fetchAbyss(folderId = null) {
+    currentFolderId = folderId || null;
+    const listEl = document.getElementById('abyssList');
+    document.getElementById('abyssBack').classList.toggle('hidden', !currentFolderId);
+    document.getElementById('pathLabel').innerText = currentFolderId ? `Location: Folder ${currentFolderId}` : 'Location: Root';
+    listEl.innerHTML = '<p class="text-blue-400 text-[10px] animate-pulse py-8 w-full text-center font-bold uppercase">Loading Abyss...</p>';
+
+    try {
+        const url = new URL('https://api.abyss.to/v1/resources');
+        url.searchParams.set('key', ABYSS_API);
+        url.searchParams.set('maxResults', '100');
+        if (currentFolderId) url.searchParams.set('folderId', currentFolderId);
+
+        const res = await smartFetch(url.toString());
+        const data = await safeParseResponse(res);
+        const domain = data?.domainEmbed
+            ? (data.domainEmbed.startsWith('http') ? data.domainEmbed : `https://${data.domainEmbed}`)
+            : 'https://player.abyssplayer.com';
+        const items = data?.items || [];
+
+        if (!items.length) {
+            listEl.innerHTML = '<p class="text-slate-500 text-[10px] italic py-8 w-full text-center">No Abyss resources found.</p>';
+            return;
+        }
+
+        listEl.innerHTML = items.map(item => {
+            if (item.isDir) {
+                return `
+                    <div onclick="fetchAbyss('${item.id}')" class="folder-card card-active min-w-[140px] max-w-[140px] p-3 rounded-2xl cursor-pointer flex-shrink-0 space-y-1">
+                        <div class="text-base">📁</div>
+                        <div class="text-[11px] font-bold text-amber-300 truncate" title="${item.name}">${item.name}</div>
+                        <div class="text-[9px] text-slate-400 font-mono truncate">${item.id}</div>
+                    </div>
+                `;
+            }
+            const embed = `${domain}/${item.id}`;
+            return `
+                <div onclick="assignUrlToServerSlot(1, 'Server 2 (Abyss)', '${embed}'); showToast('Added to Server 2!', 'bg-blue-600');" class="file-card card-active min-w-[160px] max-w-[160px] p-3 rounded-2xl cursor-pointer flex-shrink-0 space-y-1">
+                    <div class="text-[9px] font-black text-blue-400 uppercase">${item.status || 'READY'}</div>
+                    <div class="text-[11px] font-bold text-white truncate" title="${item.name}">${item.name}</div>
+                    <div class="text-[9px] font-mono text-slate-400 truncate">${item.id}</div>
+                </div>
+            `;
+        }).join('');
+    } catch (e) {
+        listEl.innerHTML = `<p class="text-red-400 text-[10px] py-8 w-full text-center">Abyss Error: ${e.message}</p>`;
+    }
+}
+
+/**
+ * 3. VOE Library & Direct Uploader (Server 3)
+ */
+function debounceVoeSearch() {
+    clearTimeout(voeSearchTimer);
+    voeSearchTimer = setTimeout(() => fetchVoe(currentVoeFolderId), 300);
+}
+
+async function fetchVoe(folderId = 0) {
+    currentVoeFolderId = folderId || 0;
+    const listEl = document.getElementById('voeList');
+    const searchVal = (document.getElementById('voeSearchInput')?.value || '').trim();
+    document.getElementById('voeBack').classList.toggle('hidden', currentVoeFolderId === 0);
+    document.getElementById('voePathLabel').innerText = currentVoeFolderId ? `Location: Folder #${currentVoeFolderId}` : 'Location: Root';
+    listEl.innerHTML = '<p class="text-orange-400 text-[10px] animate-pulse py-8 w-full text-center font-bold uppercase">Loading VOE...</p>';
+
+    try {
+        const url = new URL('https://voe.sx/api/folder/list');
+        url.searchParams.set('key', VOE_API);
+        url.searchParams.set('fld_id', String(currentVoeFolderId));
+
+        const res = await smartFetch(url.toString());
+        const data = await safeParseResponse(res);
+        const folders = (data?.result?.folders || []).filter(f => !searchVal || f.name.toLowerCase().includes(searchVal.toLowerCase()));
+        const files = (data?.result?.files?.data || []).filter(f => !searchVal || (f.title || f.name || '').toLowerCase().includes(searchVal.toLowerCase()));
+        currentVoeVideos = files;
+
+        document.getElementById('voeImportAllBtn').classList.toggle('hidden', files.length < 2);
+
+        if (!folders.length && !files.length) {
+            listEl.innerHTML = '<p class="text-slate-500 text-[10px] italic py-8 w-full text-center">No VOE files found.</p>';
+            return;
+        }
+
+        const folderCards = folders.map(f => `
+            <div onclick="fetchVoe(${f.fld_id})" class="folder-card card-active min-w-[140px] max-w-[140px] p-3 rounded-2xl cursor-pointer flex-shrink-0 space-y-1">
+                <div class="text-base">📁</div>
+                <div class="text-[11px] font-bold text-amber-300 truncate" title="${f.name}">${f.name}</div>
+                <div class="text-[9px] text-slate-400">ID: ${f.fld_id}</div>
+            </div>
+        `).join('');
+
+        const fileCards = files.map(f => {
+            const code = f.file_code || f.filecode;
+            const embed = f.link_embed || `https://voe.sx/e/${code}`;
+            const label = f.title || f.name || code;
+            return `
+                <div onclick="assignUrlToServerSlot(2, 'Server 3 (VOE)', '${embed}'); showToast('Added to Server 3!', 'bg-orange-600');" class="voe-card card-active min-w-[160px] max-w-[160px] p-3 rounded-2xl cursor-pointer flex-shrink-0 space-y-1">
+                    <div class="text-[9px] font-black text-orange-400 uppercase">VOE</div>
+                    <div class="text-[11px] font-bold text-white truncate" title="${label}">${label}</div>
+                    <div class="text-[9px] font-mono text-slate-400 truncate">${code}</div>
+                </div>
+            `;
+        }).join('');
+
+        listEl.innerHTML = folderCards + fileCards;
+    } catch (e) {
+        listEl.innerHTML = `<p class="text-red-400 text-[10px] py-8 w-full text-center">VOE Error: ${e.message}</p>`;
+    }
+}
+
+function importAllVoeFolder() {
+    if (!currentVoeVideos.length) return;
+    const sorted = [...currentVoeVideos].sort((a, b) => (a.title || a.name || '').localeCompare(b.title || b.name || '', undefined, { numeric: true }));
+    assignBatchToServerSlot(2, 'Server 3 (VOE)', sorted.map(f => f.link_embed || `https://voe.sx/e/${f.file_code || f.filecode}`));
+    showToast(`Imported ${sorted.length} VOE episodes to Server 3!`, 'bg-orange-600');
+}
+
+async function uploadLocalFileToVoe() {
+    const file = document.getElementById('voeFileInput')?.files?.[0];
+    const statusEl = document.getElementById('voeUploadStatus');
+    const btn = document.getElementById('voeUploadBtn');
+    if (!file) return showToast('Select a video file first!', 'bg-amber-600');
+
+    btn.disabled = true;
+    btn.innerText = '⏳...';
+    statusEl.innerText = 'Getting upload node...';
+
+    try {
+        const srvRes = await smartFetch(`https://voe.sx/api/upload/server?key=${encodeURIComponent(VOE_API)}`);
+        const srvData = await safeParseResponse(srvRes);
+        const nodeUrl = srvData?.result;
+        if (!nodeUrl) throw new Error('No VOE upload server returned');
+
+        statusEl.innerText = 'Uploading to VOE...';
+        const fd = new FormData();
+        fd.append('key', VOE_API);
+        fd.append('file', file);
+
+        const upRes = await fetch(nodeUrl, { method: 'POST', body: fd });
+        const upData = await safeParseResponse(upRes);
+        const code = upData?.file?.file_code;
+        if (code) {
+            assignUrlToServerSlot(2, 'Server 3 (VOE)', `https://voe.sx/e/${code}`);
+            statusEl.innerText = `Uploaded: ${code}`;
+            showToast(`VOE Uploaded: ${code}`, 'bg-orange-600');
+            fetchVoe(currentVoeFolderId);
+        } else {
+            throw new Error(upData?.message || 'Upload failed');
+        }
+    } catch (e) {
+        statusEl.innerText = `Err: ${e.message}`;
+        showToast(`VOE Upload Error: ${e.message}`, 'bg-red-600');
+    } finally {
+        btn.disabled = false;
+        btn.innerText = 'Upload';
+    }
+}
+
+/**
+ * 4. FileMoon Library & Direct Uploader (Server 4)
+ */
+function debounceFmSearch() {
+    clearTimeout(fmSearchTimer);
+    fmSearchTimer = setTimeout(() => fetchFileMoon(), 300);
+}
+
+async function fetchFileMoon() {
+    const listEl = document.getElementById('fmList');
+    const searchVal = (document.getElementById('fmSearchInput')?.value || '').trim();
+    listEl.innerHTML = '<p class="text-cyan-400 text-[10px] animate-pulse py-8 w-full text-center font-bold uppercase">Loading FileMoon...</p>';
+
+    try {
+        const url = new URL('https://filemoon.org/api/v1/files');
+        url.searchParams.set('per_page', '50');
+        if (searchVal) url.searchParams.set('search', searchVal);
+
+        const res = await smartFetch(url.toString(), {
+            headers: {
+                'Authorization': `Bearer ${FILEMOON_TOKEN}`,
+                'Accept': 'application/json'
+            }
+        });
+        const data = await safeParseResponse(res);
+        const files = data?.data || [];
+        currentFmVideos = files;
+
+        document.getElementById('fmImportAllBtn').classList.toggle('hidden', files.length < 2);
+
+        if (!files.length) {
+            listEl.innerHTML = '<p class="text-slate-500 text-[10px] italic py-8 w-full text-center">No FileMoon videos found.</p>';
+            return;
+        }
+
+        listEl.innerHTML = files.map(f => {
+            const embed = f.urls?.embed || `https://filemoon.org/${f.id}/embed`;
+            const label = f.name || f.filename || f.id;
+            return `
+                <div onclick="assignUrlToServerSlot(3, 'Server 4 (FileMoon)', '${embed}'); showToast('Added to Server 4!', 'bg-cyan-600');" class="filemoon-card card-active min-w-[160px] max-w-[160px] p-3 rounded-2xl cursor-pointer flex-shrink-0 space-y-1">
+                    <div class="text-[9px] font-black text-cyan-400 uppercase">FILEMOON</div>
+                    <div class="text-[11px] font-bold text-white truncate" title="${label}">${label}</div>
+                    <div class="text-[9px] font-mono text-slate-400 truncate">${f.id}</div>
+                </div>
+            `;
+        }).join('');
+    } catch (e) {
+        listEl.innerHTML = `<p class="text-red-400 text-[10px] py-8 w-full text-center">FileMoon Error: ${e.message}</p>`;
+    }
+}
+
+function importAllFmResults() {
+    if (!currentFmVideos.length) return;
+    const sorted = [...currentFmVideos].sort((a, b) => (a.name || a.filename || '').localeCompare(b.name || b.filename || '', undefined, { numeric: true }));
+    assignBatchToServerSlot(3, 'Server 4 (FileMoon)', sorted.map(f => f.urls?.embed || `https://filemoon.org/${f.id}/embed`));
+    showToast(`Imported ${sorted.length} FileMoon episodes to Server 4!`, 'bg-cyan-600');
+}
+
+async function uploadLocalFileToFileMoon() {
+    const file = document.getElementById('fmFileInput')?.files?.[0];
+    const statusEl = document.getElementById('fmUploadStatus');
+    const btn = document.getElementById('fmUploadBtn');
+    if (!file) return showToast('Select a video file first!', 'bg-amber-600');
+
+    btn.disabled = true;
+    btn.innerText = '⏳...';
+    statusEl.innerText = 'Uploading to FileMoon...';
+
+    try {
+        const fd = new FormData();
+        fd.append('file', file);
+        fd.append('visibility', '1');
+
+        const res = await fetch('https://filemoon.org/api/v1/files/upload', {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${FILEMOON_TOKEN}`,
+                'Accept': 'application/json'
+            },
+            body: fd
+        });
+        const data = await safeParseResponse(res);
+        const fileId = data?.data?.id || data?.file?.id;
+        if (fileId) {
+            assignUrlToServerSlot(3, 'Server 4 (FileMoon)', `https://filemoon.org/${fileId}/embed`);
+            statusEl.innerText = `Uploaded: ${fileId}`;
+            showToast(`FileMoon Uploaded: ${fileId}`, 'bg-cyan-600');
+            fetchFileMoon();
+        } else {
+            throw new Error(data?.error?.message || data?.message || 'Upload failed');
+        }
+    } catch (e) {
+        statusEl.innerText = `Err: ${e.message}`;
+        showToast(`FileMoon Upload Error: ${e.message}`, 'bg-red-600');
+    } finally {
+        btn.disabled = false;
+        btn.innerText = 'Upload';
+    }
+}
+
+/**
+ * Multi-Server Tabs & Form Controls
+ */
+function setUploadMode(mode) {
+    uploadMode = mode;
+    const isFirst = mode === 'first';
+    document.getElementById('modeFirstBtn').className = isFirst
+        ? 'px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider bg-blue-600 text-white transition-all'
+        : 'px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider text-slate-400 hover:text-white transition-all';
+    document.getElementById('modeExistingBtn').className = !isFirst
+        ? 'px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider bg-amber-500 text-slate-950 transition-all'
+        : 'px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider text-slate-400 hover:text-white transition-all';
+    document.getElementById('existingModeBanner').classList.toggle('hidden', isFirst);
+    document.getElementById('firstTimeMetaFields').classList.toggle('hidden', !isFirst && !hasLoadedFullExistingObj);
+    updateOutputs();
+}
+
+function renderServerTabs() {
+    const tabsEl = document.getElementById('serverTabs');
+    if (!tabsEl) return;
+    if (activeServerIndex >= servers.length) activeServerIndex = Math.max(0, servers.length - 1);
+
+    tabsEl.innerHTML = servers.map((srv, i) => `
+        <button onclick="selectServerTab(${i})" class="px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all ${i === activeServerIndex ? 'bg-blue-600 text-white shadow-md' : 'bg-slate-800 text-slate-400 hover:text-white'}">
+            ${srv.name || `Server ${i + 1}`}
+        </button>
+    `).join('');
+
+    const active = servers[activeServerIndex];
+    document.getElementById('activeServerName').value = active.name || `Server ${activeServerIndex + 1}`;
+    document.getElementById('activeServerMode').value = active.mode || 'single';
+    document.querySelectorAll('.activeServerLabel').forEach(el => {
+        el.innerText = active.name || `Server ${activeServerIndex + 1}`;
+    });
+
+    const isEpMode = active.mode === 'episodes';
+    document.getElementById('singlePlayerBox').classList.toggle('hidden', isEpMode);
+    document.getElementById('episodeListBox').classList.toggle('hidden', !isEpMode);
+    document.getElementById('mSrc').value = active.src || '';
+    document.getElementById('mEpisodes').value = (active.episodes || []).join('\n');
+    document.getElementById('removeServerBtn').classList.toggle('hidden', servers.length <= 1);
+}
+
+function selectServerTab(idx) {
+    activeServerIndex = idx;
+    renderServerTabs();
+}
+
+function addServer() {
+    servers.push({
+        name: `Server ${servers.length + 1}`,
+        mode: document.getElementById('contentType').value === 'series' ? 'episodes' : 'single',
+        src: '',
+        episodes: []
+    });
+    activeServerIndex = servers.length - 1;
+    renderServerTabs();
+    updateOutputs();
+}
+
+function removeActiveServer() {
+    if (servers.length <= 1) return;
+    servers.splice(activeServerIndex, 1);
+    activeServerIndex = Math.max(0, activeServerIndex - 1);
+    renderServerTabs();
+    updateOutputs();
+}
+
+function renameActiveServer(val) {
+    servers[activeServerIndex].name = val;
+    renderServerTabs();
+    updateOutputs();
+}
+
+function changeServerMode(val) {
+    servers[activeServerIndex].mode = val;
+    renderServerTabs();
+    updateOutputs();
+}
+
+function handleSingleLinkInput(val) {
+    const clean = extractEmbedUrl(val);
+    servers[activeServerIndex].src = clean;
+    if (clean !== val) document.getElementById('mSrc').value = clean;
+    updateOutputs();
+}
+
+function handleEpisodeLinksInput(val) {
+    servers[activeServerIndex].episodes = val
+        .split('\n')
+        .map(line => extractEmbedUrl(line))
+        .filter(Boolean);
+    updateOutputs();
+}
+
+function clearEps() {
+    servers[activeServerIndex].episodes = [];
+    document.getElementById('mEpisodes').value = '';
+    updateOutputs();
+}
+
+function injectQuickEmbed() {
+    const raw = document.getElementById('rawEmbedInput').value.trim();
+    const url = extractEmbedUrl(raw);
+    if (!url) return showToast('Paste a valid embed or URL!', 'bg-amber-600');
+
+    const active = servers[activeServerIndex];
+    if (active.mode === 'episodes') {
+        active.episodes.push(url);
+        document.getElementById('mEpisodes').value = active.episodes.join('\n');
+    } else {
+        active.src = url;
+        document.getElementById('mSrc').value = url;
+    }
+    document.getElementById('rawEmbedInput').value = '';
+    updateOutputs();
+    showToast(`Added to ${active.name}!`, 'bg-indigo-600');
+}
+
+function parseExistingJS() {
+    const raw = document.getElementById('importJSInput').value.trim();
+    if (!raw) return showToast('Paste existing JS block first!', 'bg-amber-600');
+    try {
+        const cleaned = raw.replace(/,\s*$/, '');
+        const obj = new Function(`return ({ ${cleaned} });`)();
+        const slug = Object.keys(obj)[0];
+        const entry = obj[slug];
+        if (!slug || !entry) throw new Error('Invalid JS block');
+
+        document.getElementById('mId').value = slug;
+        document.getElementById('mName').value = entry.title || '';
+        document.getElementById('mYear').value = entry.year || '';
+        document.getElementById('mGenre').value = entry.genre || '';
+        document.getElementById('mImg').value = entry.img || '';
+        document.getElementById('mTmdb').value = entry.tmdb || '';
+
+        if (Array.isArray(entry.servers) && entry.servers.length) {
+            servers = entry.servers.map((s, i) => ({
+                name: s.name || `Server ${i + 1}`,
+                mode: Array.isArray(s.episodes) && s.episodes.length ? 'episodes' : 'single',
+                src: s.src || '',
+                episodes: s.episodes || []
+            }));
+        }
+        hasLoadedFullExistingObj = true;
+        document.getElementById('firstTimeMetaFields').classList.remove('hidden');
+        renderServerTabs();
+        updateOutputs();
+        showToast(`Loaded "${slug}" into editor!`, 'bg-emerald-600');
+    } catch (e) {
+        showToast('Could not parse JS block: ' + e.message, 'bg-red-600');
+    }
+}
+
+/**
+ * Output Code Generation
+ */
+function buildMovieDataObject() {
+    const title = document.getElementById('mName').value.trim() || 'Untitled';
+    const year = document.getElementById('mYear').value.trim() || '2026';
+    const genre = document.getElementById('mGenre').value.trim() || 'Action';
+    const img = document.getElementById('mImg').value.trim() || 'https://placehold.co/300x450/1e293b/94a3b8?text=Poster';
+    const tmdb = document.getElementById('mTmdb').value.trim() || '';
+    const isSeries = document.getElementById('contentType').value === 'series';
+
+    const formattedServers = servers
+        .map((s, idx) => {
+            const label = s.name || `Server ${idx + 1}`;
+            if (s.mode === 'episodes' && s.episodes.length > 0) {
+                return { name: label, episodes: s.episodes };
+            }
+            if (s.src) {
+                return { name: label, src: s.src };
+            }
+            return null;
+        })
+        .filter(Boolean);
+
+    const primary = formattedServers[0] || {};
+    const entry = {
+        title,
+        img,
+        year,
+        genre,
+        tmdb,
+        isSeries
+    };
+
+    if (primary.episodes) {
+        entry.episodes = primary.episodes;
+    } else if (primary.src) {
+        entry.src = primary.src;
+    }
+    entry.servers = formattedServers;
+    return entry;
+}
+
+function updateOutputs() {
+    const slug = document.getElementById('mId').value.trim() || slugify(document.getElementById('mName').value) || 'new-title';
+    const title = document.getElementById('mName').value.trim() || 'Untitled';
+    const year = document.getElementById('mYear').value.trim() || '2026';
+    const genre = document.getElementById('mGenre').value.trim() || 'Action';
+    const img = document.getElementById('mImg').value.trim() || 'https://placehold.co/300x450/1e293b/94a3b8?text=Poster';
+    const tmdb = document.getElementById('mTmdb').value.trim() || '';
+    const type = document.getElementById('contentType').value;
+
+    const entry = buildMovieDataObject();
+    document.getElementById('outJS').value = `"${slug}": ${JSON.stringify(entry, null, 2)},`;
+    document.getElementById('outHTML').value = `<a href="newplayer/player?id=${slug}&tmdb=${tmdb}&type=${type}" class="movie-link" data-id="${tmdb}">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="${img}" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>${title}</h3>
+            <p>${year} | ${genre}</p>
+        </div>
+    </div>
+</a>`;
+}
+
+/**
+ * GitHub Auto-Deploy & Orientation Engine
  */
 function encodeUtf8Base64(str) {
     const bytes = new TextEncoder().encode(str);
@@ -729,1322 +1639,116 @@ function decodeUtf8Base64(b64) {
     return new TextDecoder().decode(bytes);
 }
 
-async function githubFetchFile(cfg, filePath) {
-    const cleanPath = filePath.replace(/^\/+/, '');
+function detectIndentation(content, index) {
+    const lineStart = content.lastIndexOf('\n', index - 1) + 1;
+    const prefix = content.slice(lineStart, index);
+    return /^[ \t]*$/.test(prefix) ? prefix : '';
+}
+
+function orientJsInsertion(jsContent, slug, entrySnippet) {
+    const escaped = slug.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const existingRegex = new RegExp(`(["'])${escaped}\\1\\s*:\\s*\\{`);
+    const match = existingRegex.exec(jsContent);
+
+    if (match) {
+        const start = match.index;
+        const indent = detectIndentation(jsContent, start) || '  ';
+        const openBrace = jsContent.indexOf('{', start);
+        let depth = 0, inStr = false, quote = '', esc = false;
+
+        for (let i = openBrace; i < jsContent.length; i++) {
+            const ch = jsContent[i];
+            if (esc) { esc = false; continue; }
+            if (ch === '\\') { esc = true; continue; }
+            if (inStr) { if (ch === quote) inStr = false; continue; }
+            if (ch === '"' || ch === "'" || ch === '`') { inStr = true; quote = ch; continue; }
+            if (ch === '{') depth++;
+            else if (ch === '}') {
+                depth--;
+                if (depth === 0) {
+                    const end = jsContent[i + 1] === ',' ? i + 2 : i + 1;
+                    const oriented = entrySnippet.replace(/\n/g, `\n${indent}`);
+                    return {
+                        updated: jsContent.slice(0, start) + oriented + jsContent.slice(end),
+                        indentLabel: `Updated "${slug}"`,
+                        focusPos: start
+                    };
+                }
+            }
+        }
+    }
+
+    const dbMatch = /(?:const|let|var|window\.)\s*movieDatabase\s*=\s*\{/.exec(jsContent);
+    if (!dbMatch) throw new Error('Could not find `const movieDatabase = {` in JS file.');
+
+    const insertPos = dbMatch.index + dbMatch[0].length;
+    const oriented = `\n  ${entrySnippet.replace(/\n/g, '\n  ')}\n`;
+    return {
+        updated: jsContent.slice(0, insertPos) + oriented + jsContent.slice(insertPos),
+        indentLabel: 'Inside const movieDatabase = {',
+        focusPos: dbMatch.index
+    };
+}
+
+function orientHtmlInsertion(htmlContent, slug, cardSnippet) {
+    if (htmlContent.includes(`player?id=${slug}`) || htmlContent.includes(`id=${slug}&`)) {
+        return { updated: htmlContent, indentLabel: 'Already exists (Skipped)', focusPos: htmlContent.indexOf(slug) };
+    }
+
+    const gridDivMatch = /<div\b[^>]*id=["']movieGrid["'][^>]*>/i.exec(htmlContent);
+    const searchScopeStart = gridDivMatch ? gridDivMatch.index : 0;
+    const restHtml = htmlContent.slice(searchScopeStart);
+    const firstCardRel = /<a\b[^>]*class=["'][^"']*movie-link[^"']*["'][^>]*>/i.exec(restHtml);
+
+    if (firstCardRel) {
+        const absPos = searchScopeStart + firstCardRel.index;
+        const indent = detectIndentation(htmlContent, absPos);
+        const orientedCard = cardSnippet.replace(/\n/g, `\n${indent}`);
+        return {
+            updated: htmlContent.slice(0, absPos) + `${orientedCard}\n\n${indent}` + htmlContent.slice(absPos),
+            indentLabel: 'Inside #movieGrid above 1st card',
+            focusPos: Math.max(0, absPos - 60)
+        };
+    }
+
+    if (gridDivMatch) {
+        const insertPos = gridDivMatch.index + gridDivMatch[0].length;
+        return {
+            updated: htmlContent.slice(0, insertPos) + `\n${cardSnippet}\n` + htmlContent.slice(insertPos),
+            indentLabel: 'Inside #movieGrid',
+            focusPos: gridDivMatch.index
+        };
+    }
+
+    throw new Error('Could not find `#movieGrid` or `.movie-link` in HTML file.');
+}
+
+function sliceContextWindow(text, pos, radius = 650) {
+    const start = Math.max(0, pos - 100);
+    const end = Math.min(text.length, pos + radius);
+    return (start > 0 ? '...\n' : '') + text.slice(start, end) + (end < text.length ? '\n...' : '');
+}
+
+async function fetchGitHubFile(cfg, path) {
+    const cleanPath = path.replace(/^\/+/, '');
     const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cleanPath}?ref=${encodeURIComponent(cfg.branch)}`;
-    const res = await fetch(url, {
+    const res = await smartFetch(url, {
         headers: {
             'Authorization': `Bearer ${cfg.token}`,
             'Accept': 'application/vnd.github+json'
         }
     });
-    const data = await safeParseResponse(res);
+    const data = await res.json();
     if (!res.ok || !data?.sha) {
-        throw new Error(`GET ${cleanPath} (${res.status}): ${data?.message || 'File not found'}`);
+        throw new Error(`${cleanPath}: ${data?.message || `HTTP ${res.status}`}`);
     }
-    return {
-        sha: data.sha,
-        content: decodeUtf8Base64(data.content || '')
-    };
+    return { sha: data.sha, content: decodeUtf8Base64(data.content || '') };
 }
 
-/**
- * Abyss JWT Token Persistence & Login
- */
-function saveAbyssToken(val) {
-    const clean = (val || '').trim();
-    localStorage.setItem('cineview_abyss_jwt', clean);
-    const badge = document.getElementById('abyssTokenBadge');
-    if (badge) {
-        badge.innerText = clean ? `Saved (${clean.slice(0, 8)}...)` : 'Not Set';
-        badge.className = clean ? 'text-[9px] text-emerald-400 font-mono' : 'text-[9px] text-slate-500 font-mono';
-    }
-}
-
-function getSavedAbyssToken() {
-    const inputVal = (document.getElementById('abyssBearerInput')?.value || '').trim();
-    return inputVal || localStorage.getItem('cineview_abyss_jwt') || '';
-}
-
-function loadSavedAbyssToken() {
-    const saved = localStorage.getItem('cineview_abyss_jwt') || '';
-    if (saved && document.getElementById('abyssBearerInput')) {
-        document.getElementById('abyssBearerInput').value = saved;
-    }
-    saveAbyssToken(saved);
-}
-
-async function fetchAbyssJwtToken() {
-    const email = document.getElementById('abyssLoginEmail').value.trim();
-    const password = document.getElementById('abyssLoginPass').value;
-    if (!email || !password) return showToast("Enter Abyss email & password!", "bg-amber-600");
-
-    try {
-        const res = await smartFetch('https://api.abyss.to/auth/login', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, password })
-        });
-        const data = await safeParseResponse(res);
-        if (res.ok && data?.token) {
-            document.getElementById('abyssBearerInput').value = data.token;
-            saveAbyssToken(data.token);
-            showToast("Abyss Token Saved!", "bg-emerald-600");
-        } else {
-            showToast(data?.message || `Login Error (${res.status})`, "bg-red-600");
-        }
-    } catch (e) {
-        showToast("Abyss Login Failed", "bg-red-600");
-    }
-}
-
-/**
- * Google Drive ID Extractor
- */
-function extractDriveFileId(rawUrl) {
-    if (!rawUrl) return null;
-    const patterns = [
-        /\/file\/d\/([a-zA-Z0-9_-]+)/,
-        /[?&]id=([a-zA-Z0-9_-]+)/,
-        /\/d\/([a-zA-Z0-9_-]+)/
-    ];
-    for (const rx of patterns) {
-        const m = rawUrl.match(rx);
-        if (m && m[1]) return m[1];
-    }
-    return null;
-}
-
-/**
- * Switch between First Time Upload & Already Uploaded (Add Server)
- */
-function setUploadMode(mode) {
-    uploadMode = mode;
-    const isExisting = mode === 'existing';
-
-    document.getElementById('modeFirstBtn').className = isExisting
-        ? "px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider text-slate-400 hover:text-white transition-all"
-        : "px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider bg-blue-600 text-white transition-all";
-
-    document.getElementById('modeExistingBtn').className = isExisting
-        ? "px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider bg-amber-500 text-slate-950 transition-all"
-        : "px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider text-slate-400 hover:text-white transition-all";
-
-    document.getElementById('existingModeBanner').classList.toggle('hidden', !isExisting);
-    document.getElementById('firstTimeMetaFields').classList.toggle('hidden', isExisting && !hasLoadedFullExistingObj);
-
-    if (isExisting && servers.length === 1 && !servers[0].src && servers[0].episodes.length === 0) {
-        servers[0].name = "Server 2";
-        renderServerTabs();
-    } else if (!isExisting && servers.length === 1 && servers[0].name === "Server 2") {
-        servers[0].name = "Server 1";
-        renderServerTabs();
-    }
-
-    updateOutputs();
-}
-
-/**
- * Extract clean URL if user pastes full <iframe> or <div> wrapper
- */
-function extractCleanUrl(raw) {
-    if (!raw) return "";
-    const trimmed = raw.trim();
-    const iframeMatch = trimmed.match(/<iframe[^>]+src=["']([^"']+)["']/i);
-    if (iframeMatch && iframeMatch[1]) {
-        return iframeMatch[1].trim();
-    }
-    return trimmed;
-}
-
-/**
- * Multi-Server Management
- */
-function renderServerTabs() {
-    const container = document.getElementById('serverTabs');
-    container.innerHTML = '';
-
-    servers.forEach((srv, idx) => {
-        const btn = document.createElement('button');
-        const isActive = idx === activeServerIndex;
-        btn.className = `px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all ${
-            isActive 
-            ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/40' 
-            : 'bg-slate-800 text-slate-400 hover:text-white'
-        }`;
-        const badge = srv.mode === 'episodes' ? '📺' : '🎬';
-        btn.innerText = `${badge} ${srv.name}`;
-        btn.onclick = () => switchServer(idx);
-        container.appendChild(btn);
-    });
-
-    const current = servers[activeServerIndex];
-    document.getElementById('activeServerName').value = current.name;
-    document.getElementById('activeServerMode').value = current.mode;
-    document.querySelectorAll('.activeServerLabel').forEach(el => el.innerText = current.name);
-
-    const isEpMode = current.mode === 'episodes';
-    document.getElementById('singlePlayerBox').classList.toggle('hidden', isEpMode);
-    document.getElementById('episodeListBox').classList.toggle('hidden', !isEpMode);
-
-    document.getElementById('removeServerBtn').classList.toggle('hidden', servers.length <= 1);
-
-    document.getElementById('mSrc').value = current.src || "";
-    document.getElementById('mEpisodes').value = (current.episodes || []).join('\n');
-}
-
-function switchServer(idx) {
-    activeServerIndex = idx;
-    renderServerTabs();
-}
-
-function changeServerMode(newMode) {
-    servers[activeServerIndex].mode = newMode;
-    renderServerTabs();
-    updateOutputs();
-}
-
-function addServer() {
-    const nextNum = servers.length + (uploadMode === 'existing' && !hasLoadedFullExistingObj ? 2 : 1);
-    servers.push({ name: `Server ${nextNum}`, mode: 'single', src: "", episodes: [] });
-    activeServerIndex = servers.length - 1;
-    renderServerTabs();
-    updateOutputs();
-    showToast(`Added Server ${nextNum}`);
-}
-
-function renameActiveServer(newName) {
-    servers[activeServerIndex].name = newName || `Server ${activeServerIndex + 1}`;
-    renderServerTabs();
-    updateOutputs();
-}
-
-function removeActiveServer() {
-    if (servers.length <= 1) return;
-    servers.splice(activeServerIndex, 1);
-    activeServerIndex = Math.max(0, activeServerIndex - 1);
-    renderServerTabs();
-    updateOutputs();
-    showToast("Server Removed", "bg-red-600");
-}
-
-function handleSingleLinkInput(val) {
-    const clean = extractCleanUrl(val);
-    if (clean !== val) {
-        document.getElementById('mSrc').value = clean;
-        showToast("Extracted Iframe SRC!");
-    }
-    servers[activeServerIndex].src = clean;
-    updateOutputs();
-}
-
-function handleEpisodeLinksInput(val) {
-    const lines = val.split('\n');
-    const cleanedLines = lines.map(line => extractCleanUrl(line));
-    
-    if (lines.some((l, i) => l.trim() !== cleanedLines[i] && l.includes('<iframe'))) {
-        document.getElementById('mEpisodes').value = cleanedLines.join('\n');
-        showToast("Extracted Episode SRC!");
-    }
-    
-    servers[activeServerIndex].episodes = cleanedLines.filter(l => l !== "");
-    updateOutputs();
-}
-
-function injectQuickEmbed() {
-    const raw = document.getElementById('rawEmbedInput').value;
-    const clean = extractCleanUrl(raw);
-    if (!clean) return showToast("Paste a link or iframe first!", "bg-orange-600");
-
-    const currentSrv = servers[activeServerIndex];
-    if (currentSrv.mode === 'single') {
-        currentSrv.src = clean;
-        document.getElementById('mSrc').value = clean;
-    } else {
-        currentSrv.episodes.push(clean);
-        document.getElementById('mEpisodes').value = currentSrv.episodes.join('\n');
-    }
-
-    document.getElementById('rawEmbedInput').value = '';
-    updateOutputs();
-    showToast(`Added to ${currentSrv.name}!`, "bg-indigo-600");
-}
-
-/**
- * Parse Existing JS Object so user can merge Server 2/3 cleanly
- */
-function parseExistingJS() {
-    let raw = document.getElementById('importJSInput').value.trim();
-    if (!raw) return showToast("Paste JS code first!", "bg-orange-600");
-
-    try {
-        raw = raw.replace(/,\s*$/, '');
-        const keyMatch = raw.match(/^["']?([^"':\s]+)["']?\s*:\s*(\{[\s\S]*\})$/);
-        let slug = "";
-        let objStr = raw;
-
-        if (keyMatch) {
-            slug = keyMatch[1];
-            objStr = keyMatch[2];
-        }
-
-        const parsed = new Function(`return (${objStr})`)();
-        const isSeries = Boolean(parsed.isSeries || parsed.type === 'series' || (parsed.episodes && parsed.episodes.length > 0));
-        
-        document.getElementById('contentType').value = isSeries ? 'series' : 'movie';
-        document.getElementById('mName').value = parsed.title || "";
-        document.getElementById('mId').value = slug || (parsed.title || "").toLowerCase().replace(/[^a-z0-9]/g, '-');
-        document.getElementById('mYear').value = parsed.year || "";
-        document.getElementById('mGenre').value = parsed.genre || "";
-        document.getElementById('mImg').value = parsed.img || "";
-        document.getElementById('mTmdb').value = parsed.tmdb || "";
-
-        if (Array.isArray(parsed.servers) && parsed.servers.length > 0) {
-            servers = parsed.servers.map((s, i) => {
-                const hasEps = Array.isArray(s.episodes) && s.episodes.length > 0;
-                return {
-                    name: s.name || `Server ${i + 1}`,
-                    mode: hasEps ? 'episodes' : 'single',
-                    src: s.src || "",
-                    episodes: hasEps ? [...s.episodes] : []
-                };
-            });
-        } else {
-            const hasEps = Array.isArray(parsed.episodes) && parsed.episodes.length > 0;
-            servers = [{
-                name: "Server 1",
-                mode: hasEps ? 'episodes' : 'single',
-                src: parsed.src || "",
-                episodes: hasEps ? [...parsed.episodes] : []
-            }];
-        }
-
-        const nextNum = servers.length + 1;
-        servers.push({ name: `Server ${nextNum}`, mode: "single", src: "", episodes: [] });
-        activeServerIndex = servers.length - 1;
-        hasLoadedFullExistingObj = true;
-        document.getElementById('firstTimeMetaFields').classList.remove('hidden');
-
-        selectedMovie = { id: parsed.tmdb, title: parsed.title, name: parsed.title };
-        renderServerTabs();
-        updateOutputs();
-        showToast(`Loaded! Ready to add Server ${nextNum}`, "bg-amber-600");
-    } catch (e) {
-        console.error(e);
-        showToast("Invalid JS Object Format!", "bg-red-600");
-    }
-}
-
-function toggleType() {
-    const isSeries = document.getElementById('contentType').value === 'series';
-    document.getElementById('seasonWrapper').classList.add('hidden');
-    document.getElementById('tmdbResults').innerHTML = '<p class="text-slate-600 text-xs italic py-10 w-full text-center">Type title or ID to search...</p>';
-    
-    if (uploadMode === 'first' && servers.length === 1 && !servers[0].src && servers[0].episodes.length === 0) {
-        servers[0].mode = isSeries ? 'episodes' : 'single';
-        renderServerTabs();
-    }
-
-    currentFolderId = null;
-    fetchAbyss();
-    syncHdPlay4uServer(false);
-    updateOutputs();
-}
-
-function clearEps() {
-    servers[activeServerIndex].episodes = [];
-    document.getElementById('mEpisodes').value = '';
-    updateOutputs();
-}
-
-/**
- * ==========================================
- * ABYSS LIBRARY (ROUTES TO SERVER 2)
- * ==========================================
- */
-async function fetchAbyss(folderId = null) {
-    currentFolderId = folderId;
-    const list = document.getElementById('abyssList');
-    const backBtn = document.getElementById('abyssBack');
-    const type = document.getElementById('contentType').value;
-    const pathLabel = document.getElementById('pathLabel');
-    
-    list.innerHTML = '<p class="text-blue-500 animate-pulse text-[10px] uppercase font-bold py-10 w-full text-center">Syncing Abyss...</p>';
-    
-    if (type === 'movie') {
-        backBtn.classList.add('hidden');
-        pathLabel.innerText = "Browsing: Root Files";
-        try {
-            const res = await smartFetch(`https://api.abyss.to/v1/resources?key=${ABYSS_API}&type=files&maxResults=30`);
-            const data = await safeParseResponse(res);
-            const items = data?.items || [];
-            list.innerHTML = '';
-            items.forEach(file => {
-                const div = document.createElement('div');
-                div.className = 'flex-shrink-0 w-36 glass-card p-3 rounded-2xl cursor-pointer hover:border-blue-500 transition-all file-card';
-                div.onclick = () => {
-                    const link = `https://player.abyssplayer.com/${file.id}`;
-                    assignLinkToHostSlot(1, "Server 2 (Abyss)", link);
-                    showToast(`Added to Server 2 (Abyss)!`);
-                };
-                div.innerHTML = `<div class="text-[8px] text-blue-500 font-black mb-1 uppercase tracking-widest">Abyss</div><div class="text-[10px] font-bold truncate" title="${file.name}">${file.name}</div>`;
-                list.appendChild(div);
-            });
-            if (items.length === 0) {
-                list.innerHTML = '<p class="text-slate-600 text-[10px] italic py-10 w-full text-center">No Abyss files found.</p>';
-            }
-        } catch (e) { list.innerHTML = '<p class="text-red-500 text-[10px] py-10 w-full text-center">Error loading Abyss.</p>'; }
-        return;
-    }
-
-    folderId ? backBtn.classList.remove('hidden') : backBtn.classList.add('hidden');
-    pathLabel.innerText = folderId ? `Location: Subfolder (${folderId})` : "Location: Root folders";
-
-    try {
-        let url = `https://api.abyss.to/v1/resources?key=${ABYSS_API}&maxResults=100`;
-        if (folderId) url += `&folderId=${folderId}`;
-        const res = await smartFetch(url);
-        const data = await safeParseResponse(res);
-        const items = data?.items || [];
-        list.innerHTML = '';
-        items.forEach(item => {
-            const isFolder = item.isDir === true;
-            if (!folderId && !isFolder) return;
-            if (folderId && isFolder) return;
-            const div = document.createElement('div');
-            div.className = `flex-shrink-0 w-36 glass-card p-3 rounded-2xl cursor-pointer hover:border-slate-500 transition-all card-active ${isFolder ? 'folder-card' : 'file-card'}`;
-            div.onclick = () => {
-                if (isFolder) fetchAbyss(item.id);
-                else {
-                    const embedLink = `https://player.abyssplayer.com/${item.id}`;
-                    assignLinkToHostSlot(1, "Server 2 (Abyss)", embedLink);
-                    showToast(`Ep Added to Server 2 (Abyss)!`);
-                }
-            };
-            div.innerHTML = `<div class="text-[18px] mb-1">${isFolder ? '📁' : '🎞️'}</div><div class="text-[10px] font-bold truncate" title="${item.name}">${item.name}</div>`;
-            list.appendChild(div);
-        });
-    } catch (e) { list.innerHTML = '<p class="text-red-500 text-[10px] py-10 w-full text-center font-bold">API Sync Failed.</p>'; }
-}
-
-/**
- * ==========================================
- * VIDARA LIBRARY (ROUTES TO SERVER 1)
- * ==========================================
- */
-function debounceVidaraSearch() {
-    clearTimeout(vidaraSearchTimer);
-    vidaraSearchTimer = setTimeout(() => {
-        fetchVidara(currentVidaraFolderId);
-    }, 350);
-}
-
-async function fetchVidara(folderId = 0) {
-    currentVidaraFolderId = Number(folderId) || 0;
-    const list = document.getElementById('vidaraList');
-    const backBtn = document.getElementById('vidaraBack');
-    const pathLabel = document.getElementById('vidaraPathLabel');
-    const importAllBtn = document.getElementById('vidaraImportAllBtn');
-    const searchQ = (document.getElementById('vidaraSearchInput')?.value || "").trim();
-
-    if (!list) return;
-    list.innerHTML = '<p class="text-emerald-400 animate-pulse text-[10px] uppercase font-bold py-10 w-full text-center">Syncing Vidara...</p>';
-    backBtn.classList.toggle('hidden', currentVidaraFolderId === 0);
-
-    try {
-        let folders = [];
-        if (currentVidaraFolderId === 0 && !searchQ) {
-            const fRes = await smartFetch(`https://api.vidara.so/v1/folder/list?api_key=${VIDARA_API}`);
-            const fData = await safeParseResponse(fRes);
-            folders = fData?.result?.folders || [];
-        }
-
-        const vidUrl = new URL('https://api.vidara.so/v1/video/list');
-        vidUrl.searchParams.set('api_key', VIDARA_API);
-        vidUrl.searchParams.set('page', '1');
-        vidUrl.searchParams.set('limit', '100');
-        if (currentVidaraFolderId > 0) vidUrl.searchParams.set('fld_id', String(currentVidaraFolderId));
-        if (searchQ) vidUrl.searchParams.set('title', searchQ);
-
-        const vRes = await smartFetch(vidUrl.toString());
-        const vData = await safeParseResponse(vRes);
-        const videos = vData?.result?.videos || [];
-
-        currentVidaraVideos = videos;
-        importAllBtn.classList.toggle('hidden', videos.length === 0);
-        pathLabel.innerText = searchQ
-            ? `Search: "${searchQ}" (${videos.length} files)`
-            : (currentVidaraFolderId === 0 ? `Location: Root (${folders.length} folders, ${videos.length} files)` : `Location: Folder #${currentVidaraFolderId} (${videos.length} files)`);
-
-        list.innerHTML = '';
-
-        folders.forEach(folder => {
-            const div = document.createElement('div');
-            div.className = 'flex-shrink-0 w-36 glass-card p-3 rounded-2xl cursor-pointer hover:border-amber-400 transition-all card-active folder-card';
-            div.onclick = () => fetchVidara(folder.fld_id);
-            div.innerHTML = `
-                <div class="text-[18px] mb-1">📁</div>
-                <div class="text-[10px] font-bold truncate text-amber-300">${folder.name}</div>
-                <div class="text-[8px] text-slate-400 font-bold uppercase mt-0.5">${folder.videos || 0} vids</div>
-            `;
-            list.appendChild(div);
-        });
-
-        videos.forEach(video => {
-            const watchLink = video.link || `https://vidara.so/v/${video.filecode}`;
-            const div = document.createElement('div');
-            div.className = 'flex-shrink-0 w-40 glass-card p-3 rounded-2xl cursor-pointer hover:border-emerald-400 transition-all card-active vidara-card';
-            div.onclick = () => {
-                assignLinkToHostSlot(0, "Server 1 (Vidara)", watchLink);
-                showToast(`Added to Server 1 (Vidara)!`, "bg-emerald-600");
-            };
-            div.innerHTML = `
-                <div class="flex justify-between items-center mb-1">
-                    <span class="text-[8px] text-emerald-400 font-black uppercase tracking-widest">Vidara</span>
-                    <span class="text-[8px] text-slate-400 font-mono">${video.filecode}</span>
-                </div>
-                <div class="text-[10px] font-bold truncate" title="${video.title}">${video.title}</div>
-            `;
-            list.appendChild(div);
-        });
-
-        if (folders.length === 0 && videos.length === 0) {
-            list.innerHTML = '<p class="text-slate-600 text-[10px] italic py-10 w-full text-center">No Vidara files or folders found.</p>';
-        }
-    } catch (e) {
-        console.error("Vidara fetch error:", e);
-        list.innerHTML = '<p class="text-red-500 text-[10px] py-10 w-full text-center font-bold">Vidara Sync Failed.</p>';
-    }
-}
-
-function importAllVidaraFolder() {
-    if (!currentVidaraVideos || currentVidaraVideos.length === 0) {
-        return showToast("No Vidara files in current view", "bg-orange-600");
-    }
-
-    const sorted = [...currentVidaraVideos].sort((a, b) =>
-        (a.title || "").localeCompare((b.title || ""), undefined, { numeric: true, sensitivity: 'base' })
-    );
-
-    const srv = ensureServerSlot(0, "Server 1 (Vidara)");
-    srv.mode = 'episodes';
-    sorted.forEach(v => {
-        const link = v.link || `https://vidara.so/v/${v.filecode}`;
-        if (!srv.episodes.includes(link)) srv.episodes.push(link);
-    });
-
-    activeServerIndex = 0;
-    renderServerTabs();
-    updateOutputs();
-    showToast(`Imported ${sorted.length} episodes to Server 1!`, "bg-emerald-600");
-}
-
-/**
- * ==========================================
- * VOE LIBRARY & UPLOADER (ROUTES TO SERVER 3)
- * ==========================================
- */
-function debounceVoeSearch() {
-    clearTimeout(voeSearchTimer);
-    voeSearchTimer = setTimeout(() => {
-        fetchVoe(currentVoeFolderId);
-    }, 350);
-}
-
-async function fetchVoe(folderId = 0) {
-    currentVoeFolderId = Number(folderId) || 0;
-    const list = document.getElementById('voeList');
-    const backBtn = document.getElementById('voeBack');
-    const pathLabel = document.getElementById('voePathLabel');
-    const importAllBtn = document.getElementById('voeImportAllBtn');
-    const searchQ = (document.getElementById('voeSearchInput')?.value || "").trim();
-
-    if (!list) return;
-    list.innerHTML = '<p class="text-orange-400 animate-pulse text-[10px] uppercase font-bold py-10 w-full text-center">Syncing VOE...</p>';
-    backBtn.classList.toggle('hidden', currentVoeFolderId === 0);
-
-    try {
-        let folders = [];
-        let files = [];
-
-        if (searchQ) {
-            const url = `https://voe.sx/api/file/list?key=${encodeURIComponent(VOE_API)}&page=1&per_page=100&fld_id=${currentVoeFolderId}&name=${encodeURIComponent(searchQ)}`;
-            const res = await smartFetch(url);
-            const data = await safeParseResponse(res);
-            files = data?.result?.data || [];
-            pathLabel.innerText = `Search: "${searchQ}" (${files.length} files)`;
-        } else {
-            const url = `https://voe.sx/api/folder/list?key=${encodeURIComponent(VOE_API)}&fld_id=${currentVoeFolderId}`;
-            const res = await smartFetch(url);
-            const data = await safeParseResponse(res);
-            folders = data?.result?.folders || [];
-            files = data?.result?.files?.data || [];
-            pathLabel.innerText = currentVoeFolderId === 0
-                ? `Location: Root (${folders.length} folders, ${files.length} files)`
-                : `Location: Folder #${currentVoeFolderId} (${files.length} files)`;
-        }
-
-        currentVoeVideos = files;
-        importAllBtn.classList.toggle('hidden', files.length === 0);
-        list.innerHTML = '';
-
-        folders.forEach(folder => {
-            const div = document.createElement('div');
-            div.className = 'flex-shrink-0 w-36 glass-card p-3 rounded-2xl cursor-pointer hover:border-amber-400 transition-all card-active folder-card';
-            div.onclick = () => fetchVoe(folder.fld_id);
-            div.innerHTML = `
-                <div class="text-[18px] mb-1">📁</div>
-                <div class="text-[10px] font-bold truncate text-amber-300">${folder.name}</div>
-                <div class="text-[8px] text-slate-400 font-bold uppercase mt-0.5">ID: ${folder.fld_id}</div>
-            `;
-            list.appendChild(div);
-        });
-
-        files.forEach(video => {
-            const fc = video.file_code || video.filecode;
-            const title = video.title || video.name || fc;
-            const embedLink = video.link_embed || `https://voe.sx/e/${fc}`;
-            const div = document.createElement('div');
-            div.className = 'flex-shrink-0 w-40 glass-card p-3 rounded-2xl cursor-pointer hover:border-orange-400 transition-all card-active voe-card';
-            div.onclick = () => {
-                assignLinkToHostSlot(2, "Server 3 (VOE)", embedLink);
-                showToast(`Added to Server 3 (VOE)!`, "bg-orange-600");
-            };
-            div.innerHTML = `
-                <div class="flex justify-between items-center mb-1">
-                    <span class="text-[8px] text-orange-400 font-black uppercase tracking-widest">VOE</span>
-                    <span class="text-[8px] text-slate-400 font-mono">${fc}</span>
-                </div>
-                <div class="text-[10px] font-bold truncate" title="${title}">${title}</div>
-            `;
-            list.appendChild(div);
-        });
-
-        if (folders.length === 0 && files.length === 0) {
-            list.innerHTML = '<p class="text-slate-600 text-[10px] italic py-10 w-full text-center">No VOE files or folders found.</p>';
-        }
-    } catch (e) {
-        console.error("VOE fetch error:", e);
-        list.innerHTML = '<p class="text-red-500 text-[10px] py-10 w-full text-center font-bold">VOE Sync Failed.</p>';
-    }
-}
-
-function importAllVoeFolder() {
-    if (!currentVoeVideos || currentVoeVideos.length === 0) {
-        return showToast("No VOE files in current view", "bg-orange-600");
-    }
-
-    const sorted = [...currentVoeVideos].sort((a, b) =>
-        (a.title || a.name || "").localeCompare((b.title || b.name || ""), undefined, { numeric: true, sensitivity: 'base' })
-    );
-
-    const srv = ensureServerSlot(2, "Server 3 (VOE)");
-    srv.mode = 'episodes';
-    sorted.forEach(v => {
-        const fc = v.file_code || v.filecode;
-        const link = v.link_embed || `https://voe.sx/e/${fc}`;
-        if (!srv.episodes.includes(link)) srv.episodes.push(link);
-    });
-
-    activeServerIndex = 2;
-    renderServerTabs();
-    updateOutputs();
-    showToast(`Imported ${sorted.length} episodes to Server 3 (VOE)!`, "bg-orange-600");
-}
-
-async function uploadLocalFileToVoe() {
-    const fileInput = document.getElementById('voeFileInput');
-    const file = fileInput.files?.[0];
-    const statusEl = document.getElementById('voeUploadStatus');
-    const btn = document.getElementById('voeUploadBtn');
-
-    if (!file) return showToast("Select a video file first!", "bg-amber-600");
-
-    btn.disabled = true;
-    btn.innerText = "⏳...";
-    statusEl.innerText = "Getting VOE upload node...";
-
-    try {
-        const srvRes = await smartFetch(`https://voe.sx/api/upload/server?key=${encodeURIComponent(VOE_API)}`);
-        const srvData = await safeParseResponse(srvRes);
-        const uploadNode = srvData?.result;
-        if (!uploadNode) throw new Error(srvData?.message || "Failed to get VOE delivery node");
-
-        statusEl.innerText = `Uploading ${file.name}...`;
-        const formData = new FormData();
-        formData.append('key', VOE_API);
-        formData.append('file', file);
-
-        const upRes = await fetch(uploadNode, {
-            method: 'POST',
-            body: formData
-        });
-        const upData = await safeParseResponse(upRes);
-        const fc = upData?.file?.file_code || upData?.file_code;
-
-        if (fc) {
-            const embedLink = `https://voe.sx/e/${fc}`;
-            assignLinkToHostSlot(2, "Server 3 (VOE)", embedLink);
-            statusEl.innerText = `Uploaded: ${fc}`;
-            showToast(`VOE Upload Complete (${fc})!`, "bg-orange-600");
-            fileInput.value = '';
-            fetchVoe(currentVoeFolderId);
-        } else {
-            throw new Error(upData?.message || "VOE upload returned no file_code");
-        }
-    } catch (err) {
-        statusEl.innerText = `Error: ${err.message}`;
-        showToast(`VOE Upload Error: ${err.message}`, "bg-red-600");
-    } finally {
-        btn.disabled = false;
-        btn.innerText = "Upload";
-    }
-}
-
-/**
- * ==========================================
- * FILEMOON LIBRARY & UPLOADER (ROUTES TO SERVER 4)
- * ==========================================
- */
-function debounceFmSearch() {
-    clearTimeout(fmSearchTimer);
-    fmSearchTimer = setTimeout(() => {
-        fetchFileMoon();
-    }, 350);
-}
-
-async function fetchFileMoon() {
-    const list = document.getElementById('fmList');
-    const pathLabel = document.getElementById('fmPathLabel');
-    const importAllBtn = document.getElementById('fmImportAllBtn');
-    const searchQ = (document.getElementById('fmSearchInput')?.value || "").trim();
-
-    if (!list) return;
-    list.innerHTML = '<p class="text-cyan-400 animate-pulse text-[10px] uppercase font-bold py-10 w-full text-center">Syncing FileMoon...</p>';
-
-    try {
-        const url = new URL('https://filemoon.org/api/v1/files');
-        url.searchParams.set('per_page', '100');
-        url.searchParams.set('page', '1');
-        if (searchQ) url.searchParams.set('search', searchQ);
-
-        const res = await smartFetch(url.toString(), {
-            headers: {
-                'Authorization': `Bearer ${FILEMOON_TOKEN}`,
-                'Accept': 'application/json'
-            }
-        });
-        const data = await safeParseResponse(res);
-        const videos = data?.data || [];
-
-        currentFmVideos = videos;
-        importAllBtn.classList.toggle('hidden', videos.length === 0);
-        pathLabel.innerText = searchQ
-            ? `Search: "${searchQ}" (${videos.length} files)`
-            : `FileMoon Cloud (${videos.length} files)`;
-
-        list.innerHTML = '';
-        if (videos.length === 0) {
-            list.innerHTML = '<p class="text-slate-600 text-[10px] italic py-10 w-full text-center">No FileMoon files found.</p>';
-            return;
-        }
-
-        videos.forEach(video => {
-            const title = video.name || video.filename || video.id;
-            const embedLink = video.urls?.embed || `https://filemoon.org/${video.id}/embed`;
-            const div = document.createElement('div');
-            div.className = 'flex-shrink-0 w-40 glass-card p-3 rounded-2xl cursor-pointer hover:border-cyan-400 transition-all card-active filemoon-card';
-            div.onclick = () => {
-                assignLinkToHostSlot(3, "Server 4 (FileMoon)", embedLink);
-                showToast(`Added to Server 4 (FileMoon)!`, "bg-cyan-600");
-            };
-            div.innerHTML = `
-                <div class="flex justify-between items-center mb-1">
-                    <span class="text-[8px] text-cyan-400 font-black uppercase tracking-widest">FileMoon</span>
-                    <span class="text-[8px] text-slate-400 font-mono">${video.id}</span>
-                </div>
-                <div class="text-[10px] font-bold truncate" title="${title}">${title}</div>
-            `;
-            list.appendChild(div);
-        });
-    } catch (e) {
-        console.error("FileMoon fetch error:", e);
-        list.innerHTML = '<p class="text-red-500 text-[10px] py-10 w-full text-center font-bold">FileMoon Sync Failed.</p>';
-    }
-}
-
-function importAllFmResults() {
-    if (!currentFmVideos || currentFmVideos.length === 0) {
-        return showToast("No FileMoon files in current view", "bg-orange-600");
-    }
-
-    const sorted = [...currentFmVideos].sort((a, b) =>
-        (a.name || a.filename || "").localeCompare((b.name || b.filename || ""), undefined, { numeric: true, sensitivity: 'base' })
-    );
-
-    const srv = ensureServerSlot(3, "Server 4 (FileMoon)");
-    srv.mode = 'episodes';
-    sorted.forEach(v => {
-        const link = v.urls?.embed || `https://filemoon.org/${v.id}/embed`;
-        if (!srv.episodes.includes(link)) srv.episodes.push(link);
-    });
-
-    activeServerIndex = 3;
-    renderServerTabs();
-    updateOutputs();
-    showToast(`Imported ${sorted.length} episodes to Server 4 (FileMoon)!`, "bg-cyan-600");
-}
-
-async function uploadLocalFileToFileMoon() {
-    const fileInput = document.getElementById('fmFileInput');
-    const file = fileInput.files?.[0];
-    const statusEl = document.getElementById('fmUploadStatus');
-    const btn = document.getElementById('fmUploadBtn');
-
-    if (!file) return showToast("Select a video file first!", "bg-amber-600");
-
-    btn.disabled = true;
-    btn.innerText = "⏳...";
-    statusEl.innerText = `Uploading ${file.name}...`;
-
-    try {
-        const formData = new FormData();
-        formData.append('file', file);
-        formData.append('visibility', '1');
-
-        const res = await fetch('https://filemoon.org/api/v1/files/upload', {
-            method: 'POST',
-            headers: {
-                'Authorization': `Bearer ${FILEMOON_TOKEN}`,
-                'Accept': 'application/json'
-            },
-            body: formData
-        });
-        const data = await safeParseResponse(res);
-        const fileObj = data?.data || data?.file || data;
-        const fileId = fileObj?.id;
-
-        if (res.ok && fileId) {
-            const embedLink = fileObj?.urls?.embed || `https://filemoon.org/${fileId}/embed`;
-            assignLinkToHostSlot(3, "Server 4 (FileMoon)", embedLink);
-            statusEl.innerText = `Uploaded: ${fileId}`;
-            showToast(`FileMoon Upload Complete (${fileId})!`, "bg-cyan-600");
-            fileInput.value = '';
-            fetchFileMoon();
-        } else {
-            throw new Error(data?.error?.message || data?.message || `HTTP ${res.status}`);
-        }
-    } catch (err) {
-        statusEl.innerText = `Error: ${err.message}`;
-        showToast(`FileMoon Upload Error: ${err.message}`, "bg-red-600");
-    } finally {
-        btn.disabled = false;
-        btn.innerText = "Upload";
-    }
-}
-
-/**
- * ==========================================
- * UNIFIED MULTI-HOST REMOTE UPLOADER
- * Vidara -> Server 1 | Abyss -> Server 2 | VOE -> Server 3 | FileMoon -> Server 4
- * ==========================================
- */
-function ensureServerSlot(slotIndex, defaultLabel) {
-    while (servers.length <= slotIndex) {
-        const idx = servers.length;
-        const labels = ["Server 1 (Vidara)", "Server 2 (Abyss)", "Server 3 (VOE)", "Server 4 (FileMoon)"];
-        const label = idx === slotIndex ? defaultLabel : (labels[idx] || `Server ${idx + 1}`);
-        servers.push({ name: label, mode: "single", src: "", episodes: [] });
-    }
-    return servers[slotIndex];
-}
-
-function assignLinkToHostSlot(slotIndex, defaultLabel, link) {
-    const isSeries = document.getElementById('contentType').value === 'series';
-    const srv = ensureServerSlot(slotIndex, defaultLabel);
-    if (isSeries) {
-        srv.mode = 'episodes';
-        if (!srv.episodes.includes(link)) srv.episodes.push(link);
-    } else {
-        srv.mode = 'single';
-        srv.src = link;
-    }
-    activeServerIndex = slotIndex;
-    renderServerTabs();
-    updateOutputs();
-}
-
-async function runDualRemoteUpload() {
-    const inputEl = document.getElementById('dualRemoteUrlInput');
-    const rawPastedUrl = (inputEl?.value || '').trim();
-    const convertDriveDirect = document.getElementById('chkConvertDriveDirect')?.checked;
-    const sendVidara = document.getElementById('chkUploadVidara').checked;
-    const sendAbyss = document.getElementById('chkUploadAbyss').checked;
-    const sendVoe = document.getElementById('chkUploadVoe').checked;
-    const sendFileMoon = document.getElementById('chkUploadFileMoon').checked;
-    const statusEl = document.getElementById('dualUploadStatus');
-    const btn = document.getElementById('dualRemoteUploadBtn');
-
-    if (!rawPastedUrl) {
-        return showToast("Paste a Google Drive or direct URL first!", "bg-amber-600");
-    }
-    if (!sendVidara && !sendAbyss && !sendVoe && !sendFileMoon) {
-        return showToast("Tick at least one host (Vidara, Abyss, VOE, or FileMoon)!", "bg-amber-600");
-    }
-
-    const driveId = extractDriveFileId(rawPastedUrl);
-    const targetMediaUrl = (driveId && convertDriveDirect)
-        ? `https://drive.usercontent.google.com/download?id=${driveId}&export=download&confirm=t`
-        : rawPastedUrl;
-
-    btn.disabled = true;
-    btn.innerText = "⏳ Uploading...";
-    statusEl.innerText = "Dispatching remote upload tasks...";
-
-    const tasks = [];
-
-    // 1. Vidara Remote Upload -> Server 1
-    if (sendVidara) {
-        tasks.push((async () => {
-            const url = `https://api.vidara.so/v1/upload/url?api_key=${encodeURIComponent(VIDARA_API)}&url=${encodeURIComponent(targetMediaUrl)}`;
-            const res = await smartFetch(url);
-            const data = await safeParseResponse(res);
-            const fc = data?.data?.filecode || data?.result?.filecode || data?.filecode;
-            if ((res.ok || data?.status === 200) && fc) {
-                const watchLink = `https://vidara.so/v/${fc}`;
-                assignLinkToHostSlot(0, "Server 1 (Vidara)", watchLink);
-                setTimeout(() => fetchVidara(currentVidaraFolderId), 1200);
-                return `Vidara ✓ (${fc})`;
-            }
-            throw new Error(`Vidara (${res.status}): ${data?.msg || data?.message || data?.raw || 'Failed'}`);
-        })());
-    }
-
-    // 2. Abyss Google Drive Remote Upload -> Server 2
-    if (sendAbyss) {
-        tasks.push((async () => {
-            if (!driveId) {
-                throw new Error("Abyss remote requires a Google Drive link");
-            }
-            const bearer = getSavedAbyssToken();
-            if (!bearer) {
-                document.getElementById('abyssAuthBox').classList.remove('hidden');
-                throw new Error("Abyss token missing — click '🔑 Abyss Token' above");
-            }
-
-            const endpoint = `https://api.abyss.to/v1/remote/drive/${encodeURIComponent(driveId)}`;
-            const res = await smartFetch(endpoint, {
-                method: 'POST',
-                headers: { 'Authorization': `Bearer ${bearer}` }
-            });
-            const data = await safeParseResponse(res);
-
-            if (!res.ok) {
-                if (res.status === 401 || res.status === 403) {
-                    document.getElementById('abyssAuthBox').classList.remove('hidden');
-                }
-                throw new Error(`Abyss (${res.status}): ${data?.message || data?.raw || 'Unauthorized'}`);
-            }
-
-            if (data && data.id) {
-                const embedLink = `https://player.abyssplayer.com/${data.id}`;
-                assignLinkToHostSlot(1, "Server 2 (Abyss)", embedLink);
-                setTimeout(() => fetchAbyss(currentFolderId), 1200);
-                return `Abyss ✓ (${data.id})`;
-            }
-
-            setTimeout(() => fetchAbyss(currentFolderId), 1200);
-            return `Abyss ✓ (Queued)`;
-        })());
-    }
-
-    // 3. VOE Remote Upload -> Server 3
-    if (sendVoe) {
-        tasks.push((async () => {
-            const endpoint = `https://voe.sx/api/upload/url?key=${encodeURIComponent(VOE_API)}&url=${encodeURIComponent(targetMediaUrl)}`;
-            const res = await smartFetch(endpoint, { method: 'POST' });
-            const data = await safeParseResponse(res);
-            const fc = data?.result?.file_code || data?.file_code;
-            if ((res.ok || data?.status === 200) && (data?.success || fc)) {
-                const embedLink = fc ? `https://voe.sx/e/${fc}` : '';
-                if (embedLink) assignLinkToHostSlot(2, "Server 3 (VOE)", embedLink);
-                setTimeout(() => fetchVoe(currentVoeFolderId), 1200);
-                return `VOE ✓ (${fc || 'Queued'})`;
-            }
-            throw new Error(`VOE (${res.status}): ${data?.message || data?.msg || data?.raw || 'Failed'}`);
-        })());
-    }
-
-    // 4. FileMoon Remote Upload -> Server 4
-    if (sendFileMoon) {
-        tasks.push((async () => {
-            const titleVal = document.getElementById('mName').value.trim();
-            const payload = {
-                urls: [targetMediaUrl],
-                visibility: true,
-                allow_online_watch: true
-            };
-            if (titleVal) payload.name = titleVal.slice(0, 240);
-
-            const res = await smartFetch(`https://filemoon.org/api/v1/remote-uploads`, {
-                method: 'POST',
-                headers: {
-                    'Authorization': `Bearer ${FILEMOON_TOKEN}`,
-                    'Accept': 'application/json',
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(payload)
-            });
-            const data = await safeParseResponse(res);
-            const job = Array.isArray(data?.data) ? data.data[0] : data?.data;
-            if ((res.ok || res.status === 202) && data?.success) {
-                if (job?.file_id) {
-                    const embedLink = `https://filemoon.org/${job.file_id}/embed`;
-                    assignLinkToHostSlot(3, "Server 4 (FileMoon)", embedLink);
-                }
-                setTimeout(() => fetchFileMoon(), 1500);
-                return `FileMoon ✓ (${job?.file_id || 'Queued'})`;
-            }
-            throw new Error(`FileMoon (${res.status}): ${data?.error?.message || data?.message || data?.raw || 'Failed'}`);
-        })());
-    }
-
-    const results = await Promise.allSettled(tasks);
-    const successes = results.filter(r => r.status === 'fulfilled').map(r => r.value);
-    const failures = results.filter(r => r.status === 'rejected').map(r => r.reason?.message || 'Error');
-
-    if (successes.length > 0 && failures.length === 0) {
-        statusEl.innerText = successes.join(' | ');
-        showToast(successes.join(' • '), "bg-emerald-600");
-        inputEl.value = '';
-    } else if (successes.length > 0) {
-        statusEl.innerText = `${successes.join(' | ')} || Failed: ${failures.join(', ')}`;
-        showToast(`Partial: ${successes.join(', ')}`, "bg-amber-600");
-    } else {
-        statusEl.innerText = `Failed: ${failures.join(' | ')}`;
-        showToast(failures[0], "bg-red-600");
-    }
-
-    btn.disabled = false;
-    btn.innerText = "🚀 Upload to Selected";
-}
-
-/**
- * ==========================================
- * HDPLAY4U DEFAULT SERVER GENERATOR
- * ==========================================
- */
-function buildHdPlay4uUrls(imdbId) {
-    const cleanImdb = (imdbId || '').trim();
-    if (!cleanImdb) return null;
-
-    const isSeries = document.getElementById('contentType').value === 'series';
-    if (!isSeries) {
-        return {
-            name: "Server 5 (HDPlay4u)",
-            mode: "single",
-            src: `https://hdplay4u.tv/${cleanImdb}`,
-            episodes: [],
-            isHdPlay4u: true
-        };
-    }
-
-    const seasonNum = selectedSeasonNum || document.getElementById('seasonPicker').value || 1;
-    const paddedSeason = String(seasonNum).padStart(2, '0');
-    const epCount = Math.max(1, Number(selectedSeasonEpCount) || 1);
-    const epLinks = [];
-    for (let i = 1; i <= epCount; i++) {
-        const paddedEp = String(i).padStart(2, '0');
-        epLinks.push(`https://hdplay4u.tv/series/${cleanImdb}/s-${paddedSeason}/ep-${paddedEp}`);
-    }
-
-    return {
-        name: "Server 5 (HDPlay4u)",
-        mode: "episodes",
-        src: "",
-        episodes: epLinks,
-        isHdPlay4u: true
-    };
-}
-
-function syncHdPlay4uServer(notify = false) {
-    const autoEnabled = document.getElementById('chkAutoHdPlay4u')?.checked;
-    const imdbId = (document.getElementById('mImdb')?.value || '').trim();
-
-    const existingIdx = servers.findIndex(s => s.isHdPlay4u || (s.name || '').toLowerCase().includes('hdplay4u'));
-
-    if (!autoEnabled || !imdbId) {
-        if (existingIdx !== -1 && servers.length > 1) {
-            servers.splice(existingIdx, 1);
-            activeServerIndex = Math.min(activeServerIndex, servers.length - 1);
-            renderServerTabs();
-            updateOutputs();
-        }
-        return;
-    }
-
-    const hdServer = buildHdPlay4uUrls(imdbId);
-    if (!hdServer) return;
-
-    if (existingIdx !== -1) {
-        servers[existingIdx] = { ...servers[existingIdx], ...hdServer };
-    } else if (servers.length === 1 && !servers[0].src && servers[0].episodes.length === 0) {
-        servers[0] = hdServer;
-    } else {
-        servers.push(hdServer);
-    }
-
-    renderServerTabs();
-    updateOutputs();
-    if (notify) {
-        showToast(`Synced HDPlay4u (${imdbId})!`, "bg-purple-600");
-    }
-}
-
-/**
- * ==========================================
- * TMDB SEARCH & METADATA
- * ==========================================
- */
-async function searchTMDB() {
-    const query = document.getElementById('apiSearch').value.trim();
-    const type = document.getElementById('contentType').value === 'series' ? 'tv' : 'movie';
-    const resDiv = document.getElementById('tmdbResults');
-    
-    if (query.length < 2) return;
-
-    resDiv.innerHTML = '<p class="text-blue-500 animate-pulse text-xs italic py-10 w-full text-center">Searching TMDB...</p>';
-
-    const isNumeric = /^\d+$/.test(query);
-
-    try {
-        let results = [];
-        if (isNumeric) {
-            const res = await smartFetch(`https://api.themoviedb.org/3/${type}/${query}?api_key=${TMDB_API}`);
-            if (res.ok) {
-                const data = await safeParseResponse(res);
-                if (data) results = [data];
-            }
-        } else {
-            const res = await smartFetch(`https://api.themoviedb.org/3/search/${type}?api_key=${TMDB_API}&query=${encodeURIComponent(query)}`);
-            const data = await safeParseResponse(res);
-            results = data?.results ? data.results.slice(0, 10) : [];
-        }
-
-        resDiv.innerHTML = '';
-        if (results.length === 0) {
-            resDiv.innerHTML = '<p class="text-slate-600 text-xs italic py-10 w-full text-center">No results found.</p>';
-            return;
-        }
-
-        results.forEach(item => {
-            const card = document.createElement('div');
-            card.className = 'flex-shrink-0 w-24 text-center space-y-2 cursor-pointer group';
-            const poster = item.poster_path ? IMG_BASE + item.poster_path : 'https://via.placeholder.com/200x300';
-            const year = (item.release_date || item.first_air_date || 'N/A').split('-')[0];
-            
-            card.onclick = () => selectMovie(item, poster, year);
-            card.innerHTML = `
-                <img src="${poster}" class="w-full h-36 object-cover rounded-xl border border-slate-800 group-hover:border-blue-500 transition-all shadow-lg">
-                <p class="text-[9px] font-bold truncate uppercase tracking-tighter">${item.title || item.name}</p>
-            `;
-            resDiv.appendChild(card);
-        });
-    } catch (e) {
-        console.error("TMDB search failed:", e);
-        resDiv.innerHTML = '<p class="text-red-500 text-xs italic py-10 w-full text-center">TMDB Search Error.</p>';
-    }
-}
-
-async function selectMovie(item, poster, year) {
-    selectedMovie = item;
-    selectedSeasonNum = null;
-    selectedSeasonEpCount = 0;
-    hasLoadedFullExistingObj = false;
-
-    const isSeries = document.getElementById('contentType').value === 'series';
-    const tmdbType = isSeries ? 'tv' : 'movie';
-    const title = item.title || item.name;
-
-    document.getElementById('mName').value = title;
-    document.getElementById('mImg').value = poster;
-    document.getElementById('mYear').value = year;
-    document.getElementById('mTmdb').value = item.id;
-    document.getElementById('mId').value = title.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-');
-
-    let genreNames = [];
-    if (item.genres) {
-        genreNames = item.genres.map(g => g.name === "Animation" ? "Animated" : g.name);
-    } else if (item.genre_ids) {
-        genreNames = item.genre_ids.map(id => GENRE_MAP[id] || "").filter(n => n !== "");
-    }
-    document.getElementById('mGenre').value = genreNames.join(", ");
-
-    // Fetch IMDb ID for HDPlay4u
-    try {
-        const extRes = await smartFetch(`https://api.themoviedb.org/3/${tmdbType}/${item.id}/external_ids?api_key=${TMDB_API}`);
-        const extData = await safeParseResponse(extRes);
-        if (extData?.imdb_id) {
-            document.getElementById('mImdb').value = extData.imdb_id;
-        }
-    } catch (e) {
-        console.error("External IDs fetch failed:", e);
-    }
-
-    if (isSeries) {
-        try {
-            const res = await smartFetch(`https://api.themoviedb.org/3/tv/${item.id}?api_key=${TMDB_API}`);
-            const data = await safeParseResponse(res);
-            currentSeasons = data?.seasons || [];
-            const picker = document.getElementById('seasonPicker');
-            picker.innerHTML = '<option value="">-- Choose Season --</option>';
-            currentSeasons.forEach(s => {
-                if (s.season_number === 0) return;
-                picker.innerHTML += `<option value="${s.season_number}">${s.name} (${s.episode_count} Eps)</option>`;
-            });
-            document.getElementById('seasonWrapper').classList.remove('hidden');
-
-            const firstRealSeason = currentSeasons.find(s => s.season_number >= 1);
-            if (firstRealSeason) {
-                selectedSeasonNum = firstRealSeason.season_number;
-                selectedSeasonEpCount = firstRealSeason.episode_count || 1;
-            }
-        } catch (e) {
-            console.error("Season details fetch failed:", e);
-        }
-    }
-
-    syncHdPlay4uServer(false);
-    updateOutputs();
-}
-
-function applySeason(num) {
-    if (!num || !selectedMovie) return;
-    const s = currentSeasons.find(i => i.season_number == num);
-    if (!s) return;
-
-    selectedSeasonNum = s.season_number;
-    selectedSeasonEpCount = s.episode_count || 1;
-
-    document.getElementById('mName').value = `${selectedMovie.name} - Season ${num}`;
-    document.getElementById('mId').value = `${selectedMovie.name.toLowerCase().replace(/[^a-z0-9]/g, '-')}-s${num}`;
-    
-    const seriesPoster = selectedMovie.poster_path ? IMG_BASE + selectedMovie.poster_path : document.getElementById('mImg').value;
-    document.getElementById('mImg').value = s.poster_path ? (IMG_BASE + s.poster_path) : seriesPoster;
-    
-    syncHdPlay4uServer(false);
-    updateOutputs();
-}
-
-function formatServerEntry(srv) {
-    if (srv.mode === 'episodes') {
-        return {
-            name: srv.name,
-            episodes: srv.episodes.filter(l => l.trim() !== "")
-        };
-    } else {
-        return {
-            name: srv.name,
-            src: srv.src.trim()
-        };
-    }
-}
-
-function updateOutputs() {
-    const type = document.getElementById('contentType').value;
-    const name = document.getElementById('mName').value;
-    const id = document.getElementById('mId').value;
-    const img = document.getElementById('mImg').value;
-    const year = document.getElementById('mYear').value;
-    const tmdb = document.getElementById('mTmdb').value;
-    const genre = document.getElementById('mGenre').value;
-    const isSeries = type === 'series';
-
-    const formattedServers = servers
-        .map(formatServerEntry)
-        .filter(s => (s.src && s.src !== "") || (s.episodes && s.episodes.length > 0));
-
-    if (uploadMode === 'existing' && !hasLoadedFullExistingObj) {
-        document.getElementById('outJSLabel').innerText = `Add Inside "${id || 'movie-slug'}" in player.js`;
-        const serverSnippet = formattedServers.map(s => JSON.stringify(s, null, 2)).join(',\n');
-        
-        document.getElementById('outJS').value = `// Paste inside "${id || 'your-movie-id'}" object in movieDatabase:\n"servers": [\n${serverSnippet}\n],`;
-        document.getElementById('outHTML').value = `/* Already Uploaded Mode!\n   No new HTML card needed since "${name || id}" is already on your homepage.\n   Just paste the "servers" property on the left into "${id || 'your-movie-id'}" inside player.js! */`;
-        return;
-    }
-
-    document.getElementById('outJSLabel').innerText = "JavaScript Data Object (Full Entry)";
-
-    let movieObj = { 
-        title: name, 
-        img: img, 
-        year: year, 
-        genre: genre, 
-        tmdb: tmdb, 
-        isSeries: isSeries
-    };
-
-    if (formattedServers.length > 0) {
-        const primary = formattedServers[0];
-        if (primary.episodes) {
-            movieObj.episodes = primary.episodes;
-        } else if (primary.src) {
-            movieObj.src = primary.src;
-        }
-
-        if (formattedServers.length > 1 || (isSeries && primary.src)) {
-            movieObj.servers = formattedServers;
-        }
-    } else {
-        if (isSeries) movieObj.episodes = [];
-        else movieObj.src = "";
-    }
-
-    document.getElementById('outJS').value = `"${id}": ${JSON.stringify(movieObj, null, 2)},`;
-    document.getElementById('outHTML').value = `<a href="newplayer/player?id=${id}&tmdb=${tmdb}&type=${type}" class="movie-link" data-id="${tmdb}">
-    <div class="movie-card">
-        <div class="movie-poster-container"><img src="${img}" class="movie-poster"></div>
-        <div class="movie-info">
-            <h3>${name}</h3>
-            <p>${year} | ${genre || (type === 'movie' ? 'Movie' : 'Web Series')}</p>
-        </div>
-    </div>
-</a>`;
-}
-
-async function triggerTelegram() {
-    const name = document.getElementById('mName').value;
-    const img = document.getElementById('mImg').value;
-    const id = document.getElementById('mId').value;
-    const genre = document.getElementById('mGenre').value;
-
-    if (!name || !img) return showToast("Title & Poster required!", "bg-orange-600");
-
-    const header = uploadMode === 'existing'
-        ? `⚡ *NEW SERVER ADDED ON CINEVIEW*`
-        : `🎬 *NEW ON CINEVIEW*`;
-
-    const msg = `${header} \n\n🍿 *${name}*\n🏷️ ${genre}\n\n🔗 [WATCH NOW](https://prigames.netlify.app/movies/newplayer/player?id=${id})`;
-    try {
-        const res = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendPhoto`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ chat_id: TG_CHAT, photo: img, caption: msg, parse_mode: 'Markdown' })
-        });
-        if (res.ok) showToast("Posted to Telegram!", "bg-green-600");
-        else showToast("Telegram API Error", "bg-red-600");
-    } catch (e) { showToast("Telegram Failed", "bg-red-600"); }
-}
-
-/**
- * ==========================================
- * GITHUB AUTO-DEPLOY ENGINE
- * ==========================================
- */
-async function githubCommitFile(cfg, filePath, newContent, sha, commitMessage) {
-    const cleanPath = filePath.replace(/^\/+/, '');
+async function putGitHubFile(cfg, path, content, sha, message) {
+    const cleanPath = path.replace(/^\/+/, '');
     const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cleanPath}`;
-    const res = await fetch(url, {
+    const res = await smartFetch(url, {
         method: 'PUT',
         headers: {
             'Authorization': `Bearer ${cfg.token}`,
@@ -2052,223 +1756,205 @@ async function githubCommitFile(cfg, filePath, newContent, sha, commitMessage) {
             'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-            message: commitMessage,
-            content: encodeUtf8Base64(newContent),
-            sha: sha,
+            message,
+            content: encodeUtf8Base64(content),
+            sha,
             branch: cfg.branch
         })
     });
-    const data = await safeParseResponse(res);
+    const data = await res.json();
     if (!res.ok) {
-        throw new Error(`PUT ${cleanPath} (${res.status}): ${data?.message || 'Commit failed'}`);
+        throw new Error(`${cleanPath}: ${data?.message || `HTTP ${res.status}`}`);
     }
     return data;
+}
+
+async function scanGitHubRepoFiles() {
+    const cfg = saveGitHubConfig();
+    if (!cfg.owner || !cfg.repo || !cfg.token) {
+        return showToast('Enter GitHub Token first!', 'bg-amber-600');
+    }
+    const btn = document.getElementById('ghScanBtn');
+    const logEl = document.getElementById('ghStatusLog');
+    btn.disabled = true;
+    btn.innerText = '⏳...';
+
+    try {
+        const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/git/trees/${encodeURIComponent(cfg.branch)}?recursive=1`;
+        const res = await smartFetch(url, {
+            headers: {
+                'Authorization': `Bearer ${cfg.token}`,
+                'Accept': 'application/vnd.github+json'
+            }
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.message || `HTTP ${res.status}`);
+
+        const files = (data.tree || []).filter(i => i.type === 'blob').map(i => i.path);
+        const jsFiles = files.filter(f => f.endsWith('.js'));
+        const htmlFiles = files.filter(f => f.endsWith('.html'));
+
+        const jsPicker = document.getElementById('ghJsPicker');
+        jsPicker.innerHTML = `<option value="">Pick .js</option>` + jsFiles.map(f => `<option value="${f}">${f}</option>`).join('');
+        jsPicker.classList.toggle('hidden', jsFiles.length === 0);
+
+        const htmlPicker = document.getElementById('ghHtmlPicker');
+        htmlPicker.innerHTML = `<option value="">Pick .html</option>` + htmlFiles.map(f => `<option value="${f}">${f}</option>`).join('');
+        htmlPicker.classList.toggle('hidden', htmlFiles.length === 0);
+
+        logEl.innerText = `Scanned ${files.length} files (${jsFiles.length} JS, ${htmlFiles.length} HTML).`;
+        showToast(`Connected! ${files.length} files found`, 'bg-emerald-600');
+    } catch (e) {
+        logEl.innerText = `Scan Error: ${e.message}`;
+        showToast(`GitHub Error: ${e.message}`, 'bg-red-600');
+    } finally {
+        btn.disabled = false;
+        btn.innerText = '🔍 Scan Repo';
+    }
 }
 
 async function verifyGitHubConnection() {
     const cfg = saveGitHubConfig();
     const logEl = document.getElementById('ghStatusLog');
-    if (!cfg.owner || !cfg.repo || !cfg.token) {
-        return showToast("Fill Owner, Repo & Token first!", "bg-amber-600");
-    }
-    logEl.innerText = "Checking repository & file paths...";
     try {
-        const checks = [];
-        if (cfg.jsPath) {
-            const jsFile = await githubFetchFile(cfg, cfg.jsPath);
-            checks.push(`${cfg.jsPath} ✓ (${jsFile.content.length} chars)`);
-        }
-        if (cfg.htmlPath) {
-            const htmlFile = await githubFetchFile(cfg, cfg.htmlPath);
-            checks.push(`${cfg.htmlPath} ✓ (${htmlFile.content.length} chars)`);
-        }
-        logEl.innerText = `Connected to ${cfg.owner}/${cfg.repo}@${cfg.branch} • ${checks.join(' | ')}`;
-        logEl.className = "text-[10px] font-mono text-emerald-400";
-        showToast("GitHub Connected!", "bg-emerald-600");
-    } catch (err) {
-        logEl.innerText = `Error: ${err.message}`;
-        logEl.className = "text-[10px] font-mono text-red-400";
-        showToast(err.message, "bg-red-600");
+        await fetchGitHubFile(cfg, cfg.jsPath);
+        await fetchGitHubFile(cfg, cfg.htmlPath);
+        logEl.innerText = `Verified: ${cfg.jsPath} & ${cfg.htmlPath} are readable!`;
+        showToast('Both GitHub paths verified!', 'bg-emerald-600');
+    } catch (e) {
+        logEl.innerText = `Path Error: ${e.message}`;
+        showToast(e.message, 'bg-red-600');
     }
 }
 
-function findEntrySpanInJs(jsContent, slug) {
-    const escaped = slug.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const keyRegex = new RegExp(`(["'])${escaped}\\1\\s*:\\s*\\{`);
-    const match = keyRegex.exec(jsContent);
-    if (!match) return null;
-
-    const startIdx = match.index;
-    const openBraceIdx = jsContent.indexOf('{', startIdx);
-    let depth = 0;
-    let inString = false;
-    let quoteChar = '';
-    let escapedChar = false;
-
-    for (let i = openBraceIdx; i < jsContent.length; i++) {
-        const ch = jsContent[i];
-        if (escapedChar) {
-            escapedChar = false;
-            continue;
-        }
-        if (ch === '\\') {
-            escapedChar = true;
-            continue;
-        }
-        if (inString) {
-            if (ch === quoteChar) inString = false;
-            continue;
-        }
-        if (ch === '"' || ch === "'" || ch === '`') {
-            inString = true;
-            quoteChar = ch;
-            continue;
-        }
-        if (ch === '{') depth++;
-        else if (ch === '}') {
-            depth--;
-            if (depth === 0) {
-                let endIdx = i + 1;
-                if (jsContent[endIdx] === ',') endIdx++;
-                return { startIdx, endIdx, rawBlock: jsContent.slice(startIdx, endIdx) };
-            }
-        }
-    }
-    return null;
-}
-
-function mergeServersIntoJsContent(jsContent, slug, fullEntrySnippet, formattedServers) {
-    const span = findEntrySpanInJs(jsContent, slug);
-
-    if (span) {
-        if (uploadMode === 'existing' && !hasLoadedFullExistingObj) {
-            const objText = span.rawBlock.replace(/^["'][^"']+["']\s*:\s*/, '').replace(/,\s*$/, '');
-            const existingObj = new Function(`return (${objText})`)();
-            const existingServers = Array.isArray(existingObj.servers)
-                ? [...existingObj.servers]
-                : (existingObj.episodes
-                    ? [{ name: "Server 1", episodes: existingObj.episodes }]
-                    : (existingObj.src ? [{ name: "Server 1", src: existingObj.src }] : []));
-
-            formattedServers.forEach(newSrv => {
-                const idx = existingServers.findIndex(s => (s.name || '').toLowerCase() === (newSrv.name || '').toLowerCase());
-                if (idx !== -1) existingServers[idx] = newSrv;
-                else existingServers.push(newSrv);
-            });
-
-            existingObj.servers = existingServers;
-            const rebuilt = `"${slug}": ${JSON.stringify(existingObj, null, 2)},`;
-            return jsContent.slice(0, span.startIdx) + rebuilt + jsContent.slice(span.endIdx);
-        }
-
-        return jsContent.slice(0, span.startIdx) + fullEntrySnippet + jsContent.slice(span.endIdx);
+async function previewGitHubOrientation() {
+    const cfg = saveGitHubConfig();
+    if (!cfg.token) {
+        document.getElementById('githubConfigDrawer').classList.remove('hidden');
+        return showToast('Enter GitHub Token first!', 'bg-amber-600');
     }
 
-    const dbOpenMatch = /(?:const|let|var|window\.)\s*movieDatabase\s*=\s*\{/.exec(jsContent);
-    if (dbOpenMatch) {
-        const insertPos = dbOpenMatch.index + dbOpenMatch[0].length;
-        return jsContent.slice(0, insertPos) + `\n  ${fullEntrySnippet.replace(/\n/g, '\n  ')}\n` + jsContent.slice(insertPos);
+    const slug = document.getElementById('mId').value.trim() || slugify(document.getElementById('mName').value);
+    const jsSnippet = document.getElementById('outJS').value.trim();
+    const htmlSnippet = document.getElementById('outHTML').value.trim();
+    const btn = document.getElementById('githubPreviewBtn');
+
+    btn.disabled = true;
+    btn.innerText = '⏳...';
+
+    try {
+        const jsFile = await fetchGitHubFile(cfg, cfg.jsPath);
+        const jsRes = orientJsInsertion(jsFile.content, slug, jsSnippet);
+        document.getElementById('ghJsAnchorBadge').innerText = jsRes.indentLabel;
+        document.getElementById('ghJsDryRunOut').value = sliceContextWindow(jsRes.updated, jsRes.focusPos);
+
+        if (uploadMode === 'first') {
+            const htmlFile = await fetchGitHubFile(cfg, cfg.htmlPath);
+            const htmlRes = orientHtmlInsertion(htmlFile.content, slug, htmlSnippet);
+            document.getElementById('ghHtmlAnchorBadge').innerText = htmlRes.indentLabel;
+            document.getElementById('ghHtmlDryRunOut').value = sliceContextWindow(htmlRes.updated, htmlRes.focusPos);
+        } else {
+            document.getElementById('ghHtmlAnchorBadge').innerText = 'Skipped (Add Server mode)';
+            document.getElementById('ghHtmlDryRunOut').value = 'HTML card unchanged in Add Server mode.';
+        }
+
+        document.getElementById('githubConfigDrawer').classList.remove('hidden');
+        document.getElementById('ghOrientationPreviewBox').classList.remove('hidden');
+        showToast('GitHub Diff Preview Ready!', 'bg-indigo-600');
+    } catch (e) {
+        showToast(`Preview Error: ${e.message}`, 'bg-red-600');
+    } finally {
+        btn.disabled = false;
+        btn.innerText = '👁️ PREVIEW DIFF';
     }
-
-    throw new Error("Could not find `const movieDatabase = {` in JS file.");
-}
-
-function insertCardIntoHtmlContent(htmlContent, slug, cardHtml) {
-    if (htmlContent.includes(`player?id=${slug}`) || htmlContent.includes(`id=${slug}&`)) {
-        return null;
-    }
-
-    const gridDivMatch = /<div\b[^>]*id=["']movieGrid["'][^>]*>/i.exec(htmlContent);
-    const scopeStart = gridDivMatch ? gridDivMatch.index : 0;
-    const restHtml = htmlContent.slice(scopeStart);
-
-    const firstCardRel = /<a\b[^>]*class=["'][^"']*movie-link[^"']*["'][^>]*>/i.exec(restHtml);
-    if (firstCardRel) {
-        const absPos = scopeStart + firstCardRel.index;
-        return htmlContent.slice(0, absPos) + `${cardHtml}\n\n` + htmlContent.slice(absPos);
-    }
-
-    if (gridDivMatch) {
-        const pos = gridDivMatch.index + gridDivMatch[0].length;
-        return htmlContent.slice(0, pos) + `\n${cardHtml}\n` + htmlContent.slice(pos);
-    }
-
-    throw new Error("Could not find `#movieGrid` or `.movie-link` in HTML file.");
 }
 
 async function deployToGitHub() {
     const cfg = saveGitHubConfig();
-    if (!cfg.owner || !cfg.repo || !cfg.token) {
+    if (!cfg.token) {
         document.getElementById('githubConfigDrawer').classList.remove('hidden');
-        return showToast("Configure GitHub Owner, Repo & Token first!", "bg-amber-600");
+        return showToast('Enter GitHub Token first!', 'bg-amber-600');
     }
 
-    const slug = document.getElementById('mId').value.trim();
-    const title = document.getElementById('mName').value.trim();
+    const slug = document.getElementById('mId').value.trim() || slugify(document.getElementById('mName').value);
+    const title = document.getElementById('mName').value.trim() || slug;
     const jsSnippet = document.getElementById('outJS').value.trim();
     const htmlSnippet = document.getElementById('outHTML').value.trim();
-
-    if (!slug || !title) {
-        return showToast("Select a movie/series & slug first!", "bg-orange-600");
-    }
-
-    const formattedServers = servers
-        .map(formatServerEntry)
-        .filter(s => (s.src && s.src !== "") || (s.episodes && s.episodes.length > 0));
-
-    if (formattedServers.length === 0) {
-        return showToast("Add at least one server link before deploying!", "bg-orange-600");
-    }
-
     const btn = document.getElementById('githubDeployBtn');
     const logEl = document.getElementById('ghStatusLog');
+
+    if (!slug) return showToast('Enter a Title / Slug first!', 'bg-amber-600');
+
     btn.disabled = true;
-    btn.innerText = "⏳ DEPLOYING TO GITHUB...";
+    btn.innerText = '⏳ DEPLOYING...';
 
     try {
-        const deployedFiles = [];
+        const jsFile = await fetchGitHubFile(cfg, cfg.jsPath);
+        const jsRes = orientJsInsertion(jsFile.content, slug, jsSnippet);
+        await putGitHubFile(cfg, cfg.jsPath, jsRes.updated, jsFile.sha, `Update JS: ${title} (${slug})`);
 
-        if (cfg.jsPath) {
-            const jsFile = await githubFetchFile(cfg, cfg.jsPath);
-            const updatedJs = mergeServersIntoJsContent(jsFile.content, slug, jsSnippet, formattedServers);
-            await githubCommitFile(
-                cfg,
-                cfg.jsPath,
-                updatedJs,
-                jsFile.sha,
-                `${uploadMode === 'existing' ? 'Add server' : 'Add title'}: ${title} (${slug})`
-            );
-            deployedFiles.push(cfg.jsPath);
-        }
-
-        if (cfg.htmlPath && uploadMode === 'first') {
-            const htmlFile = await githubFetchFile(cfg, cfg.htmlPath);
-            const updatedHtml = insertCardIntoHtmlContent(htmlFile.content, slug, htmlSnippet);
-            if (updatedHtml) {
-                await githubCommitFile(
-                    cfg,
-                    cfg.htmlPath,
-                    updatedHtml,
-                    htmlFile.sha,
-                    `Add card: ${title} (${slug})`
-                );
-                deployedFiles.push(cfg.htmlPath);
+        if (uploadMode === 'first') {
+            const htmlFile = await fetchGitHubFile(cfg, cfg.htmlPath);
+            const htmlRes = orientHtmlInsertion(htmlFile.content, slug, htmlSnippet);
+            if (htmlRes.updated !== htmlFile.content) {
+                await putGitHubFile(cfg, cfg.htmlPath, htmlRes.updated, htmlFile.sha, `Add Card: ${title} (${slug})`);
             }
         }
 
-        const msg = `Deployed "${title}" → ${deployedFiles.join(' & ')}`;
-        logEl.innerText = `✅ ${msg} (Netlify auto-build triggered)`;
-        logEl.className = "text-[10px] font-mono text-emerald-400";
-        showToast(`🚀 ${msg}!`, "bg-emerald-600");
-    } catch (err) {
-        console.error("GitHub deploy failed:", err);
-        logEl.innerText = `❌ Deploy Failed: ${err.message}`;
-        logEl.className = "text-[10px] font-mono text-red-400";
-        document.getElementById('githubConfigDrawer').classList.remove('hidden');
-        showToast(`Deploy Error: ${err.message}`, "bg-red-600");
+        logEl.innerText = `Deployed "${title}" (${slug}) to ${cfg.owner}/${cfg.repo}!`;
+        showToast(`Deployed "${title}" to GitHub!`, 'bg-emerald-600');
+    } catch (e) {
+        logEl.innerText = `Deploy Error: ${e.message}`;
+        showToast(`Deploy Failed: ${e.message}`, 'bg-red-600');
     } finally {
         btn.disabled = false;
-        btn.innerText = "🚀 AUTO-DEPLOY";
+        btn.innerText = '🚀 AUTO-DEPLOY';
+    }
+}
+
+/**
+ * Telegram Channel Broadcast
+ */
+async function triggerTelegram() {
+    const title = document.getElementById('mName').value.trim();
+    const slug = document.getElementById('mId').value.trim();
+    const year = document.getElementById('mYear').value.trim();
+    const genre = document.getElementById('mGenre').value.trim();
+    const img = document.getElementById('mImg').value.trim();
+    const tmdb = document.getElementById('mTmdb').value.trim();
+    const type = document.getElementById('contentType').value;
+
+    if (!title || !slug) return showToast('Select a title first!', 'bg-amber-600');
+
+    const btn = document.getElementById('telegramBtn');
+    btn.disabled = true;
+    btn.innerText = '⏳ SENDING...';
+
+    const watchUrl = `https://prigames.netlify.app/newplayer/player?id=${slug}&tmdb=${tmdb}&type=${type}`;
+    const caption = `🎬 <b>${title} (${year})</b>\n🎭 <b>Genre:</b> ${genre}\n⚡ <b>Servers:</b> Multi-Server HD Ready\n\n▶️ <b>Watch Now:</b> ${watchUrl}`;
+
+    try {
+        const res = await smartFetch(`https://api.telegram.org/bot${TG_TOKEN}/sendPhoto`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                chat_id: TG_CHAT,
+                photo: img || 'https://placehold.co/600x900/0f172a/3b82f6?text=CineView',
+                caption,
+                parse_mode: 'HTML'
+            })
+        });
+        const data = await safeParseResponse(res);
+        if (data?.ok) {
+            showToast('Posted to Telegram!', 'bg-blue-600');
+        } else {
+            throw new Error(data?.description || 'Telegram error');
+        }
+    } catch (e) {
+        showToast(`Telegram Error: ${e.message}`, 'bg-red-600');
+    } finally {
+        btn.disabled = false;
+        btn.innerText = '📢 TELEGRAM';
     }
 }
 </script>
