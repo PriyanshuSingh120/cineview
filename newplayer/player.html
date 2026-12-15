@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="pageTitle">Cineview Premium Player</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://js.puter.com/v2/"></script>
+    <style>
+        :root { --primary: #e50914; --bg: #050505; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: white; margin: 0; }
+        
+        .server-switcher { 
+            display: none; 
+            margin: 20px 0; 
+            gap: 10px; 
+            padding: 15px; 
+            background: rgba(255, 255, 255, 0.04); 
+            border-radius: 16px; 
+            border: 1px solid rgba(255, 255, 255, 0.08); 
+            align-items: center; 
+            flex-wrap: wrap; 
+        }
+        .server-label { 
+            font-size: 11px; 
+            font-weight: 800; 
+            color: #777; 
+            text-transform: uppercase; 
+            letter-spacing: 1px; 
+            margin-right: 5px; 
+        }
+        .server-btn { 
+            background: #1a1a1a; 
+            color: #999; 
+            border: 1px solid #333; 
+            padding: 12px 20px; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-size: 13px; 
+            font-weight: 700; 
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+            display: flex; 
+            align-items: center; 
+            gap: 8px; 
+        }
+        .server-btn.active { 
+            background: var(--primary); 
+            color: white; 
+            border-color: var(--primary); 
+            box-shadow: 0 8px 25px rgba(229, 9, 20, 0.4); 
+            transform: translateY(-2px); 
+        }
+        .server-btn:hover:not(.active) { background: #222; border-color: #555; color: white; }
+
+        .video-player-container { width: 100%; max-width: 1240px; margin: 0 auto; padding: 20px; box-sizing: border-box; }
+        .video-frame-area { 
+            position: relative; padding-bottom: 56.25%; height: 0; 
+            background: #000; border-radius: 20px; overflow: hidden; 
+            box-shadow: 0 30px 60px rgba(0,0,0,0.9); 
+            border: 1px solid rgba(255,255,255,0.05); 
+        }
+        .video-frame-area iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+
+        .player-title { font-size: 32px; font-weight: 800; margin: 25px 0 10px; color: #fff; }
+        .player-metadata { display: flex; gap: 20px; color: #888; font-size: 15px; margin-bottom: 20px; }
+        .player-metadata span i { color: var(--primary); }
+        
+        .selector-controls {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        .custom-dropdown { 
+            background: #111; 
+            color: #fff; 
+            border: 1px solid #333; 
+            padding: 14px; 
+            border-radius: 12px; 
+            width: 100%; 
+            max-width: 240px; 
+            cursor: pointer; 
+            font-weight: 600; 
+            outline: none;
+        }
+        .custom-dropdown:focus { border-color: var(--primary); }
+
+        .movie-description { color: #aaa; line-height: 1.7; font-size: 16px; max-width: 850px; }
+
+        @media (max-width: 768px) {
+            .player-title { font-size: 24px; }
+            .server-btn { padding: 10px 15px; font-size: 12px; }
+            .video-player-container { padding: 10px; }
+            .custom-dropdown { max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <div class="video-player-container">
+            <div class="video-frame-area">
+                <iframe id="mainVideoPlayer" src="" allowfullscreen allow="autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write" referrerpolicy="origin-when-cross-origin"></iframe>
+            </div>
+
+            <div class="player-content-area">
+                <h1 id="displayTitle" class="player-title">Loading...</h1>
+                
+                <!-- Dynamic Multi-Server Switcher (Populated by JavaScript) -->
+                <div id="serverSwitcher" class="server-switcher"></div>
+
+                <div class="player-metadata">
+                    <span id="imdbRatingDisplay">N/A</span>
+                    <span id="displayYear">----</span>
+                    <span><i class="fas fa-check-circle"></i> HD | multi-language</span>
+                </div>
+
+                <!-- Season and Episode Dropdowns -->
+                <div id="episodeSelectorArea" class="selector-controls" style="display: none;">
+                    <select id="seasonDropdown" class="custom-dropdown" style="display: none;" onchange="onSeasonChange(this.value)"></select>
+                    <select id="episodeDropdown" class="custom-dropdown" onchange="onEpisodeChange(this.value)"></select>
+                </div>
+            
+                <div class="movie-description-wrapper">
+                    <h3 style="color: var(--primary); font-size: 14px; text-transform: uppercase; margin-bottom: 10px;">Storyline</h3>
+                    <p id="movieDescription" class="movie-description">Fetching overview...</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="container" style="padding: 20px; max-width: 1240px; margin: 0 auto;">
+            <h3 style="margin-bottom: 25px; font-size: 22px;">⚡ More Recommendations</h3>
+            <div id="recommendationGrid" class="movie-grid"></div>
+        </div>
+    </main>
+    <script src="player.js"></script>
+    <script src="https://iamcdn.net/players/replace-domain.js"></script>
+</body>
+</html>
