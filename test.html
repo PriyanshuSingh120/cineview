@@ -64,47 +64,8 @@
     <div id="githubConfigDrawer" class="hidden glass-card rounded-3xl p-5 border border-slate-700/80 space-y-4">
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2">
             <div>
-                <h3 class="text-xs font-black text-white uppercase tracking-widest">🐙 GitHub Repository &amp; Auto-Deploy Settings</h3>
-                <p class="text-[11px] text-slate-400">Saved locally in your browser. Pushes commits directly to GitHub to trigger Netlify auto-deploy.</p>
-            </div>
-            <a href="https://github.com/settings/tokens/new?scopes=repo&description=CineView-Admin-AutoDeploy" target="_blank" class="text-[10px] font-bold text-blue-400 hover:underline uppercase">
-                + Generate GitHub Token (repo scope) ↗
-            </a>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            <div>
-                <label class="text-[9px] font-bold text-slate-400 uppercase block mb-1">GitHub Username / Owner</label>
-                <input type="text" id="ghOwner" value="PriyanshuSingh120" oninput="saveGitHubConfig()" placeholder="e.g. PriyanshuSingh120" class="w-full p-2.5 rounded-xl text-xs font-mono">
-            </div>
-            <div>
-                <label class="text-[9px] font-bold text-slate-400 uppercase block mb-1">Repository Name</label>
-                <input type="text" id="ghRepo" value="cineview" oninput="saveGitHubConfig()" placeholder="e.g. cineview" class="w-full p-2.5 rounded-xl text-xs font-mono">
-            </div>
-            <div>
-                <label class="text-[9px] font-bold text-slate-400 uppercase block mb-1">Branch</label>
-                <input type="text" id="ghBranch" value="main" oninput="saveGitHubConfig()" placeholder="main" class="w-full p-2.5 rounded-xl text-xs font-mono">
-            </div>
-            <div>
-                <label class="text-[9px] font-bold text-slate-400 uppercase block mb-1">JS Data File Path</label>
-                <div class="flex gap-1">
-                    <input type="text" id="ghJsPath" value="newplayer/player.js" oninput="saveGitHubConfig()" placeholder="newplayer/player.js" class="w-full p-2.5 rounded-xl text-xs font-mono">
-                    <select id="ghJsPicker" onchange="if(this.value){document.getElementById('ghJsPath').value=this.value;saveGitHubConfig();}" class="hidden max-w-[110px] p-2 rounded-xl text-[10px] font-mono"></select>
-                </div>
-            </div>
-            <div>
-                <label class="text-[9px] font-bold text-slate-400 uppercase block mb-1">HTML Grid File Path</label>
-                <div class="flex gap-1">
-                    <input type="text" id="ghHtmlPath" value="index.html" oninput="saveGitHubConfig()" placeholder="index.html" class="w-full p-2.5 rounded-xl text-xs font-mono">
-                    <select id="ghHtmlPicker" onchange="if(this.value){document.getElementById('ghHtmlPath').value=this.value;saveGitHubConfig();}" class="hidden max-w-[110px] p-2 rounded-xl text-[10px] font-mono"></select>
-                </div>
-            </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end pt-1">
-            <div class="md:col-span-2">
                 <label class="text-[9px] font-bold text-slate-400 uppercase block mb-1">Personal Access Token (Classic `repo` or Fine-grained `Contents: Read &amp; Write`)</label>
-                <input type="password" id="ghToken" value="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" oninput="saveGitHubConfig()" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx or github_pat_xxxx" class="w-full p-2.5 rounded-xl text-xs font-mono">
+                <input type="password" id="ghToken" value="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" oninput="saveGitHubConfig()" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx or github_pat_xxxx" class="w-full p-2.5 rounded-xl text-xs font-mono">
             </div>
             <div class="flex gap-2">
                 <button type="button" id="ghScanBtn" onclick="scanGitHubRepoFiles()" class="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-black py-2.5 px-3 rounded-xl text-[10px] uppercase tracking-wider">
@@ -135,37 +96,6 @@
         </div>
 
         <div id="ghStatusLog" class="text-[10px] font-mono text-emerald-400">Ready: PriyanshuSingh120/cineview@main configured.</div>
-    </div>
-            <div>
-                <label class="text-[9px] font-bold text-slate-400 uppercase block mb-1">Repository Name</label>
-                <input type="text" id="ghRepo" oninput="saveGitHubConfig()" placeholder="e.g. cineview" class="w-full p-2.5 rounded-xl text-xs font-mono">
-            </div>
-            <div>
-                <label class="text-[9px] font-bold text-slate-400 uppercase block mb-1">Branch</label>
-                <input type="text" id="ghBranch" value="main" oninput="saveGitHubConfig()" placeholder="main" class="w-full p-2.5 rounded-xl text-xs font-mono">
-            </div>
-            <div>
-                <label class="text-[9px] font-bold text-slate-400 uppercase block mb-1">JS Data File Path</label>
-                <input type="text" id="ghJsPath" value="newplayer/player.js" oninput="saveGitHubConfig()" placeholder="newplayer/player.js" class="w-full p-2.5 rounded-xl text-xs font-mono">
-            </div>
-            <div>
-                <label class="text-[9px] font-bold text-slate-400 uppercase block mb-1">HTML Grid File Path</label>
-                <input type="text" id="ghHtmlPath" value="index.html" oninput="saveGitHubConfig()" placeholder="index.html" class="w-full p-2.5 rounded-xl text-xs font-mono">
-            </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end pt-1">
-            <div class="md:col-span-2">
-                <label class="text-[9px] font-bold text-slate-400 uppercase block mb-1">Personal Access Token (Classic `repo` or Fine-grained `Contents: Read &amp; Write`)</label>
-                <input type="password" id="ghToken" oninput="saveGitHubConfig()" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx or github_pat_xxxx" class="w-full p-2.5 rounded-xl text-xs font-mono">
-            </div>
-            <div class="flex gap-2">
-                <button type="button" onclick="verifyGitHubConnection()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white font-black py-2.5 px-3 rounded-xl text-[10px] uppercase tracking-wider border border-slate-700">
-                    🔍 Test Repo Connection
-                </button>
-            </div>
-        </div>
-        <div id="ghStatusLog" class="text-[10px] font-mono text-slate-400">Configure your repo above to enable 1-click live deployment.</div>
     </div>
 
     <!-- Already Uploaded Banner / Quick JS Loader -->
@@ -542,7 +472,89 @@ const DEFAULT_GH_BRANCH = 'main';
 const DEFAULT_GH_JS_PATH = 'newplayer/player.js';
 const DEFAULT_GH_HTML_PATH = 'index.html';
 const DEFAULT_GH_TOKEN = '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';
-// ... existing code ... -->
+
+const GENRE_MAP = {
+    28: "Action", 12: "Adventure", 16: "Animated", 35: "Comedy", 80: "Crime",
+    99: "Documentary", 18: "Drama", 10751: "Family", 14: "Fantasy", 36: "History",
+    27: "Horror", 10402: "Music", 9648: "Mystery", 10749: "Romance", 878: "Sci-Fi",
+    10770: "TV Movie", 53: "Thriller", 10752: "War", 37: "Western",
+    10759: "Action & Adventure", 10762: "Kids", 10763: "News", 10764: "Reality",
+    10765: "Sci-Fi & Fantasy", 10766: "Soap", 10767: "Talk", 10768: "War & Politics"
+};
+
+let uploadMode = 'first';
+let selectedMovie = null;
+let currentSeasons = [];
+let selectedSeasonNum = null;
+let selectedSeasonEpCount = 0;
+let currentFolderId = null;
+let currentVidaraFolderId = 0;
+let currentVidaraVideos = [];
+let vidaraSearchTimer = null;
+let currentVoeFolderId = 0;
+let currentVoeVideos = [];
+let voeSearchTimer = null;
+let currentFmVideos = [];
+let fmSearchTimer = null;
+let hasLoadedFullExistingObj = false;
+
+let servers = [
+    { name: "Server 1", mode: "single", src: "", episodes: [] }
+];
+let activeServerIndex = 0;
+
+window.onload = () => {
+    loadSavedAbyssToken();
+    loadGitHubConfig();
+    renderServerTabs();
+    fetchAbyss();
+    fetchVidara(0);
+    fetchVoe(0);
+    fetchFileMoon();
+    updateOutputs();
+};
+
+function showToast(msg, color = "bg-blue-600") {
+    const toast = document.getElementById("toast");
+    if (!toast) return;
+    toast.innerText = msg;
+    toast.className = `${color} text-white tracking-widest`;
+    toast.style.display = "block";
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => {
+        toast.style.display = "none";
+    }, 3200);
+}
+
+function copyText(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.select();
+    document.execCommand("copy");
+    showToast("Copied to clipboard!", "bg-emerald-600");
+}
+
+async function smartFetch(url, options = {}) {
+    if (typeof puter !== "undefined" && puter?.net?.fetch) {
+        try {
+            return await puter.net.fetch(url, options);
+        } catch (_) {
+            return await fetch(url, options);
+        }
+    }
+    return await fetch(url, options);
+}
+
+async function safeParseResponse(res) {
+    const raw = await res.text();
+    if (!raw) return null;
+    try {
+        return JSON.parse(raw);
+    } catch (_) {
+        return { raw };
+    }
+}
+
 function saveGitHubConfig() {
     const cfg = {
         owner: (document.getElementById('ghOwner')?.value || DEFAULT_GH_OWNER).trim(),
@@ -570,12 +582,12 @@ function loadGitHubConfig() {
     try {
         const raw = localStorage.getItem('cineview_gh_cfg');
         const cfg = raw ? JSON.parse(raw) : {};
-        document.getElementById('ghOwner').value = cfg.owner || DEFAULT_GH_OWNER;
-        document.getElementById('ghRepo').value = cfg.repo || DEFAULT_GH_REPO;
+        document.getElementById('ghOwner').value = DEFAULT_GH_OWNER;
+        document.getElementById('ghRepo').value = DEFAULT_GH_REPO;
         document.getElementById('ghBranch').value = cfg.branch || DEFAULT_GH_BRANCH;
         document.getElementById('ghJsPath').value = cfg.jsPath || DEFAULT_GH_JS_PATH;
         document.getElementById('ghHtmlPath').value = cfg.htmlPath || DEFAULT_GH_HTML_PATH;
-        document.getElementById('ghToken').value = cfg.token || DEFAULT_GH_TOKEN;
+        document.getElementById('ghToken').value = DEFAULT_GH_TOKEN;
         saveGitHubConfig();
     } catch (_) {
         saveGitHubConfig();
@@ -715,47 +727,6 @@ function decodeUtf8Base64(b64) {
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     return new TextDecoder().decode(bytes);
-}
-
-/**
- * GitHub Config Persistence
- */
-function saveGitHubConfig() {
-    const cfg = {
-        owner: (document.getElementById('ghOwner')?.value || '').trim(),
-        repo: (document.getElementById('ghRepo')?.value || '').trim(),
-        branch: (document.getElementById('ghBranch')?.value || 'main').trim() || 'main',
-        jsPath: (document.getElementById('ghJsPath')?.value || '').trim(),
-        htmlPath: (document.getElementById('ghHtmlPath')?.value || '').trim(),
-        token: (document.getElementById('ghToken')?.value || '').trim()
-    };
-    localStorage.setItem('cineview_gh_cfg', JSON.stringify(cfg));
-    const badge = document.getElementById('ghHeaderBadge');
-    if (badge) {
-        if (cfg.owner && cfg.repo && cfg.token) {
-            badge.innerText = `${cfg.repo}`;
-            badge.className = "text-[9px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300";
-        } else {
-            badge.innerText = "Setup";
-            badge.className = "text-[9px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400";
-        }
-    }
-    return cfg;
-}
-
-function loadGitHubConfig() {
-    try {
-        const raw = localStorage.getItem('cineview_gh_cfg');
-        if (!raw) return;
-        const cfg = JSON.parse(raw);
-        if (cfg.owner) document.getElementById('ghOwner').value = cfg.owner;
-        if (cfg.repo) document.getElementById('ghRepo').value = cfg.repo;
-        if (cfg.branch) document.getElementById('ghBranch').value = cfg.branch;
-        if (cfg.jsPath) document.getElementById('ghJsPath').value = cfg.jsPath;
-        if (cfg.htmlPath) document.getElementById('ghHtmlPath').value = cfg.htmlPath;
-        if (cfg.token) document.getElementById('ghToken').value = cfg.token;
-        saveGitHubConfig();
-    } catch (_) {}
 }
 
 async function githubFetchFile(cfg, filePath) {
