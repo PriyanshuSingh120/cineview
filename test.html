@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GitHub Auto-Deploy & Orientation Tester | PriyanshuSingh120/cineview</title>
+    <title>GitHub Auto-Deploy & Orientation Tester</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
     <style>
@@ -49,7 +49,7 @@
                     GITHUB AUTO-WRITER SANDBOX
                 </h1>
                 <p class="text-xs text-slate-400 mt-1">
-                    Scan <code class="text-emerald-300">PriyanshuSingh120/cineview</code>, preview exact JS/HTML orientation, and commit safely
+                    Configured for <code class="text-emerald-300">PriyanshuSingh120/cineview</code> (<code class="text-blue-300">newplayer/player.js</code> &amp; <code class="text-indigo-300">index.html</code>)
                 </p>
             </div>
             <a href="https://github.com/settings/tokens/new?scopes=repo&description=CineView-Test-Deploy" target="_blank" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-[10px] font-black uppercase tracking-wider text-blue-400 border border-slate-700">
@@ -61,7 +61,7 @@
         <section class="glass-card rounded-3xl p-5 sm:p-6 space-y-4 border border-emerald-500/20">
             <div class="flex flex-wrap justify-between items-center gap-2">
                 <h2 class="text-xs font-black uppercase tracking-widest text-emerald-400">
-                    1. Repository Connection (Pre-filled for your Test Repo)
+                    1. Repository Connection (Pre-filled for PriyanshuSingh120/cineview)
                 </h2>
                 <span id="repoConnBadge" class="text-[10px] px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 font-mono">
                     Not Connected
@@ -92,14 +92,14 @@
                 <div>
                     <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Target JS File Path</label>
                     <div class="flex gap-1.5">
-                        <input type="text" id="ghJsPath" value="movies/newplayer/player.js" oninput="saveCfg()" class="w-full p-2.5 rounded-xl text-xs font-mono">
+                        <input type="text" id="ghJsPath" value="newplayer/player.js" oninput="saveCfg()" class="w-full p-2.5 rounded-xl text-xs font-mono">
                         <select id="jsFilePicker" onchange="if(this.value) { document.getElementById('ghJsPath').value=this.value; saveCfg(); }" class="hidden max-w-[130px] p-2 rounded-xl text-[10px] font-mono"></select>
                     </div>
                 </div>
                 <div>
                     <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Target HTML File Path</label>
                     <div class="flex gap-1.5">
-                        <input type="text" id="ghHtmlPath" value="movies/index.html" oninput="saveCfg()" class="w-full p-2.5 rounded-xl text-xs font-mono">
+                        <input type="text" id="ghHtmlPath" value="index.html" oninput="saveCfg()" class="w-full p-2.5 rounded-xl text-xs font-mono">
                         <select id="htmlFilePicker" onchange="if(this.value) { document.getElementById('ghHtmlPath').value=this.value; saveCfg(); }" class="hidden max-w-[130px] p-2 rounded-xl text-[10px] font-mono"></select>
                     </div>
                 </div>
@@ -167,7 +167,7 @@
                     <h2 class="text-xs font-black uppercase tracking-widest text-amber-400">
                         3. Orientation Inspection (Exact Injection Point) &amp; Live Push
                     </h2>
-                    <p class="text-[11px] text-slate-400">Inspects the exact lines around the insertion point so you can confirm indentation is 100% clean.</p>
+                    <p class="text-[11px] text-slate-400">Inspects the exact lines around <code class="text-blue-300">const movieDatabase = {</code> and <code class="text-indigo-300">&lt;div class="movie-grid" id="movieGrid"&gt;</code>.</p>
                 </div>
                 <button id="pushCommitBtn" onclick="executeLiveCommit()" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-xs uppercase tracking-widest shadow-lg shadow-emerald-900/30">
                     🚀 Push Test Commit to GitHub
@@ -177,16 +177,16 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <div class="flex justify-between items-center mb-1">
-                        <span class="text-[10px] font-bold uppercase text-blue-400">JS File Injection Preview (Around Anchor)</span>
-                        <span id="jsIndentBadge" class="text-[9px] font-mono text-slate-400">Indent: --</span>
+                        <span class="text-[10px] font-bold uppercase text-blue-400">JS File Injection Preview</span>
+                        <span id="jsIndentBadge" class="text-[9px] font-mono text-slate-400">Anchor: --</span>
                     </div>
                     <textarea id="jsPreviewOut" rows="12" readonly class="w-full p-3 rounded-2xl text-[11px] font-mono text-emerald-300 custom-scroll" placeholder="Click 'Fetch & Preview Orientation' to inspect how your JS file will look..."></textarea>
                 </div>
 
                 <div>
                     <div class="flex justify-between items-center mb-1">
-                        <span class="text-[10px] font-bold uppercase text-indigo-400">HTML File Injection Preview (Around Anchor)</span>
-                        <span id="htmlIndentBadge" class="text-[9px] font-mono text-slate-400">Indent: --</span>
+                        <span class="text-[10px] font-bold uppercase text-indigo-400">HTML File Injection Preview</span>
+                        <span id="htmlIndentBadge" class="text-[9px] font-mono text-slate-400">Anchor: --</span>
                     </div>
                     <textarea id="htmlPreviewOut" rows="12" readonly class="w-full p-3 rounded-2xl text-[11px] font-mono text-emerald-300 custom-scroll" placeholder="Click 'Fetch & Preview Orientation' to inspect how your HTML file will look..."></textarea>
                 </div>
@@ -306,7 +306,7 @@
         }
 
         /**
-         * Step 1: Scan all files in PriyanshuSingh120/cineview so user can pick exact JS & HTML paths
+         * Step 1: Scan all files in PriyanshuSingh120/cineview
          */
         async function scanRepoFiles() {
             const cfg = saveCfg();
@@ -344,13 +344,12 @@
                 htmlPicker.innerHTML = `<option value="">Pick .html (${htmlFiles.length})</option>` + htmlFiles.map(f => `<option value="${f}">${f}</option>`).join("");
                 htmlPicker.classList.toggle("hidden", htmlFiles.length === 0);
 
-                // Auto-select likely paths if current path isn't in repo
                 if (jsFiles.length > 0 && !files.includes(cfg.jsPath)) {
                     const guessJs = jsFiles.find(f => f.includes("player")) || jsFiles[0];
                     document.getElementById("ghJsPath").value = guessJs;
                 }
                 if (htmlFiles.length > 0 && !files.includes(cfg.htmlPath)) {
-                    const guessHtml = htmlFiles.find(f => f.endsWith("index.html")) || htmlFiles[0];
+                    const guessHtml = htmlFiles.find(f => f === "index.html" || f.endsWith("index.html")) || htmlFiles[0];
                     document.getElementById("ghHtmlPath").value = guessHtml;
                 }
                 saveCfg();
@@ -376,7 +375,7 @@
         function detectIndentation(content, index) {
             const lineStart = content.lastIndexOf("\n", index - 1) + 1;
             const prefix = content.slice(lineStart, index);
-            return /^[ \t]*$/.test(prefix) ? prefix : "  ";
+            return /^[ \t]*$/.test(prefix) ? prefix : "";
         }
 
         function orientJsInsertion(jsContent, slug, entrySnippet) {
@@ -386,7 +385,7 @@
 
             if (match) {
                 const start = match.index;
-                const indent = detectIndentation(jsContent, start);
+                const indent = detectIndentation(jsContent, start) || "  ";
                 const openBrace = jsContent.indexOf("{", start);
                 let depth = 0, inStr = false, quote = "", esc = false;
 
@@ -403,24 +402,23 @@
                             const end = jsContent[i + 1] === "," ? i + 2 : i + 1;
                             const oriented = entrySnippet.replace(/\n/g, `\n${indent}`);
                             const updated = jsContent.slice(0, start) + oriented + jsContent.slice(end);
-                            return { updated, indentLabel: `Updated existing "${slug}" (${indent.length} spaces)`, focusPos: start };
+                            return { updated, indentLabel: `Updated existing "${slug}"`, focusPos: start };
                         }
                     }
                 }
             }
 
-            const dbMatch = /(?:const|let|var)\s+\w+\s*=\s*\{/.exec(jsContent);
-            const targetBraceIdx = dbMatch ? (dbMatch.index + dbMatch[0].length - 1) : jsContent.indexOf("{");
-            if (targetBraceIdx === -1) {
-                throw new Error("Could not find `{` object opening in JS file.");
+            // Explicitly lock onto `const movieDatabase = {`
+            const dbMatch = /(?:const|let|var|window\.)\s*movieDatabase\s*=\s*\{/.exec(jsContent);
+            if (!dbMatch) {
+                throw new Error("Could not find `const movieDatabase = {` in JS file.");
             }
 
-            const parentIndent = detectIndentation(jsContent, dbMatch ? dbMatch.index : targetBraceIdx);
-            const childIndent = parentIndent + "  ";
+            const insertPos = dbMatch.index + dbMatch[0].length;
+            const childIndent = "  ";
             const oriented = `\n${childIndent}${entrySnippet.replace(/\n/g, `\n${childIndent}`)}\n`;
-            const insertPos = targetBraceIdx + 1;
             const updated = jsContent.slice(0, insertPos) + oriented + jsContent.slice(insertPos);
-            return { updated, indentLabel: `Inserted at top (${childIndent.length} spaces)`, focusPos: insertPos };
+            return { updated, indentLabel: "Inside const movieDatabase = {", focusPos: dbMatch.index };
         }
 
         function orientHtmlInsertion(htmlContent, slug, cardSnippet) {
@@ -428,28 +426,31 @@
                 return { updated: htmlContent, indentLabel: "Already exists (Skipped)", focusPos: htmlContent.indexOf(slug) };
             }
 
-            const firstCard = /<a\b[^>]*class=["'][^"']*movie-link[^"']*["'][^>]*>/i.exec(htmlContent);
-            if (firstCard) {
-                const indent = detectIndentation(htmlContent, firstCard.index);
+            // Target the exact <div class="movie-grid" id="movieGrid"> and its first <a ... class="movie-link">
+            const gridDivMatch = /<div\b[^>]*id=["']movieGrid["'][^>]*>/i.exec(htmlContent);
+            const searchScopeStart = gridDivMatch ? gridDivMatch.index : 0;
+            const restHtml = htmlContent.slice(searchScopeStart);
+
+            const firstCardRel = /<a\b[^>]*class=["'][^"']*movie-link[^"']*["'][^>]*>/i.exec(restHtml);
+            if (firstCardRel) {
+                const absPos = searchScopeStart + firstCardRel.index;
+                const indent = detectIndentation(htmlContent, absPos);
                 const orientedCard = cardSnippet.replace(/\n/g, `\n${indent}`);
-                const updated = htmlContent.slice(0, firstCard.index) + `${orientedCard}\n\n${indent}` + htmlContent.slice(firstCard.index);
-                return { updated, indentLabel: `Above 1st .movie-link (${indent.length} spaces)`, focusPos: firstCard.index };
+                const updated = htmlContent.slice(0, absPos) + `${orientedCard}\n\n${indent}` + htmlContent.slice(absPos);
+                return { updated, indentLabel: "Inside #movieGrid above 1st card", focusPos: Math.max(0, absPos - 60) };
             }
 
-            const gridMatch = /<div\b[^>]*class=["'][^"']*(?:movies-grid|movie-grid|grid-container)[^"']*["'][^>]*>/i.exec(htmlContent);
-            if (gridMatch) {
-                const indent = detectIndentation(htmlContent, gridMatch.index) + "    ";
-                const orientedCard = cardSnippet.replace(/\n/g, `\n${indent}`);
-                const insertPos = gridMatch.index + gridMatch[0].length;
-                const updated = htmlContent.slice(0, insertPos) + `\n${indent}${orientedCard}\n` + htmlContent.slice(insertPos);
-                return { updated, indentLabel: `Inside grid container (${indent.length} spaces)`, focusPos: insertPos };
+            if (gridDivMatch) {
+                const insertPos = gridDivMatch.index + gridDivMatch[0].length;
+                const updated = htmlContent.slice(0, insertPos) + `\n${cardSnippet}\n` + htmlContent.slice(insertPos);
+                return { updated, indentLabel: "Inside #movieGrid", focusPos: gridDivMatch.index };
             }
 
-            throw new Error("Could not find `.movie-link` or grid container in HTML file.");
+            throw new Error("Could not find `<div class=\"movie-grid\" id=\"movieGrid\">` or `.movie-link` in HTML file.");
         }
 
-        function sliceContextWindow(text, pos, radius = 650) {
-            const start = Math.max(0, pos - 180);
+        function sliceContextWindow(text, pos, radius = 750) {
+            const start = Math.max(0, pos - 120);
             const end = Math.min(text.length, pos + radius);
             return (start > 0 ? "...\n" : "") + text.slice(start, end) + (end < text.length ? "\n..." : "");
         }
@@ -564,11 +565,11 @@
             try {
                 const pushed = [];
                 if ((mode === "both" || mode === "js_only") && cachedJsState) {
-                    const r = await putRepoFile(cfg, cfg.jsPath, cachedJsState.updated, cachedJsState.sha, `Test add JS: ${title} (${slug})`);
+                    const r = await putRepoFile(cfg, cfg.jsPath, cachedJsState.updated, cachedJsState.sha, `Add JS: ${title} (${slug})`);
                     pushed.push(`${cfg.jsPath} (${r.commit?.sha?.slice(0, 7)})`);
                 }
                 if ((mode === "both" || mode === "html_only") && cachedHtmlState && cachedHtmlState.updated !== cachedHtmlState.original) {
-                    const r = await putRepoFile(cfg, cfg.htmlPath, cachedHtmlState.updated, cachedHtmlState.sha, `Test add HTML: ${title} (${slug})`);
+                    const r = await putRepoFile(cfg, cfg.htmlPath, cachedHtmlState.updated, cachedHtmlState.sha, `Add HTML card: ${title} (${slug})`);
                     pushed.push(`${cfg.htmlPath} (${r.commit?.sha?.slice(0, 7)})`);
                 }
 
