@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>   
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Watch the latest movies and series for free on CineView.">
+    <title>🎬 CineView - Complete Library</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <header class="main-header">
+        <div class="logo-group">
+            <div class="logo">CineView</div>
+            <div class="search-box header-search">
+                <input type="text" placeholder="Search movies..." class="search-input">
+                <button class="search-button"><i class="fas fa-search"></i></button>
+            </div>
+        </div>
+        <meta name="profiton-domain-verification" content="656802fb84c22f069a773e88d9beac6425df889a06e061c0cbd71181a963aeef" />
+        <nav class="nav-links">
+            <a href="#">Home</a>
+            <a href="#movieGrid">Library</a>
+            <!-- Added Watchlist Count link -->
+            <a href="#myListSection" id="myListLink">My List <span id="watchlistCount" style="color: #e50914; font-weight: bold;"></span></a>
+        </nav>
+        <button class="menu-toggle"><i class="fas fa-bars"></i></button>
+    </header>
+
+    <main>
+        <!-- Hero Slider Section -->
+        <section class="hero-slider-section">
+            <div class="slider-content">
+                <div id="sliderBg" class="slider-bg-blur"></div>
+                <img id="sliderImg" src="" alt="Featured">
+                <div class="slider-overlay">
+                    <span class="trending-tag">🔥 Now Trending</span>
+                    <h1 id="sliderTitle">Loading...</h1>
+                    <p id="sliderTags"><span id="movieRating"></span></p> 
+                    <a href="#" id="playBtn" class="play-btn-circle"><i class="fas fa-play"></i></a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Genre Filters (Fixed Functionality) -->
+        <div class="filter-bar">
+            <button class="filter-chip active" data-filter="all" onclick="filterByCategory('all')">All</button>
+            <button class="filter-chip" data-filter="movie" onclick="filterByCategory('movie')">Movies</button>
+            <button class="filter-chip" data-filter="series" onclick="filterByCategory('series')">Series</button>
+            <button class="filter-chip" data-filter="2025" onclick="filterByCategory('2025')">2025 Hits</button>
+            <button class="filter-chip" data-filter="animated" onclick="filterByCategory('animated')">Animated</button>
+            <button class="filter-chip" data-filter="action" onclick="filterByCategory('action')">Action</button>
+        </div>
+
+        <!-- Top 10 Section (Numbered List) -->
+        <section class="top10-section">
+            <h2 class="section-title">🏆 Top 10 in India Today</h2>
+            <div class="top10-wrapper" id="top10Grid">
+                <!-- Numbers 1-10 will be generated here by app.js -->
+            </div>
+        </section>
+
+        <!-- My List Section (Watchlist) -->
+        <section id="myListSection" class="movie-section hidden">
+            <h2 class="section-title">💖 My Watchlist</h2>
+            <div class="movie-grid" id="myListGrid">
+                <!-- Hearted movies will appear here -->
+            </div>
+        </section>
+
+        <!-- Main Library Grid -->
+        <section class="movie-section">
+            <h2 class="section-title">✨ Explore Library</h2>
+            <!-- IMPORTANT: id="movieGrid" added here -->
+            <div class="movie-grid" id="movieGrid">
+
+                <a href="newplayer/player?id=panchayat-s5&tmdb=101352&type=series" class="movie-link" data-id="101352">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/pQmbRD8wVgKCzlZr3Lztg1IDLAR.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Panchayat - Season 5</h3>
+            <p>2020 | Comedy, Drama</p>
+        </div>
+    </div>
+</a>
+                <a href="newplayer/player?id=mookuthi-amman-2&tmdb=1327835&type=movie" class="movie-link" data-id="1327835">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/48gNsyQg8CCTdcGEcqIdXiZWqIu.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Mookuthi Amman 2</h3>
+            <p>2026 | Fantasy, Drama, Comedy</p>
+        </div>
+    </div>
+</a>
+                <a href="newplayer/player?id=scene&tmdb=1402181&type=movie" class="movie-link" data-id="1402181">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/kfc4w3OX8QsFm8f9MPUdmGheNl3.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Scene</h3>
+            <p>2026 | Comedy, Romance, Crime, Action</p>
+        </div>
+    </div>
+</a>
+
+                <a href="newplayer/player?id=spider-man-brand-new-day&tmdb=969681" class="movie-link" data-id="969681">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/iPOn6DinuVyLY17YM9mKuPofV08.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Spider-Man: Brand New Day</h3>
+            <p>2026 | Sci-Fi, Action, Adventure</p>
+        </div>
+    </div>
+                </a>
+                <a href="newplayer/player?id=the-paradise&tmdb=1376856" class="movie-link" data-id="1376856">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/nwfbqtbFbgqQuMfAtkesuCVHJjq.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>The Paradise</h3>
+            <p>2026 | Action, Thriller, Drama</p>
+        </div>
+    </div>
+                </a>
+                <a href="newplayer/player?id=before-i-go-to-sleep&tmdb=204922&type=movie" class="movie-link" data-id="204922">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/1sSWpTupVixOanIpZdLGzsKvcZS.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Before I Go to Sleep</h3>
+            <p>2014 | Thriller, Mystery</p>
+        </div>
+    </div>
+</a>
+                <a href="newplayer/player?id=jailer-2&tmdb=1234139&type=movie" class="movie-link" data-id="1234139">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/upwdEyhhYZ7pT2hD535fr2MGfpx.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Jailer 2</h3>
+            <p>2026 | Action, Comedy</p>
+        </div>
+    </div>
+</a>
+                
+                <a href="newplayer/player?id=dhurandhar-the-revenge&tmdb=1582770" class="movie-link" data-id="1582770">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/ov8vrRLZGoXHpYjSY9Vpv1tHJX7.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Dhurandhar: The Revenge</h3>
+            <p>2026 | Action, Crime, Thriller</p>
+        </div>
+    </div>
+                </a>
+                
+
+                
+                <a href="newplayer/player.html?id=avatarfaa" class="movie-link">
+                    <div class="movie-card"><div class="movie-poster-container"><img src="https://m.media-amazon.com/images/M/MV5BZDYxY2I1OGMtN2Y4MS00ZmU1LTgyNDAtODA0MzAyYjI0N2Y2XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" class="movie-poster"></div>
+                    <div class="movie-info"><h3>Avatar: Fire And Ash</h3><p>Action | 2025</p></div></div>
+                </a>
+                <a href="newplayer/player.html?id=chhava" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/9F4lPRLjfBjsu0zjWNOZQMa8a4V.jpg" class="movie-poster"></div>
+                    <div class="movie-info"><h3>Chhaava</h3><p>History | 2025</p></div></div>
+                </a>
+
+                <a href="newplayer/player?id=welcome-to-the-jungle&tmdb=1169516" class="movie-link" data-id="1169516">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/1JlfUuvvX5xLP2LIDah4JhWUtTx.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Welcome to the Jungle</h3>
+            <p>2026 | Action, Comedy, Adventure, Crime</p>
+        </div>
+    </div>
+                </a>
+                <a href="newplayer/player?id=the-notebook&tmdb=11036&type=movie" class="movie-link" data-id="11036">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/rNzQyW4f8B8cQeg7Dgj3n6eT5k9.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>The Notebook</h3>
+            <p>2004 | Romance, Drama</p>
+        </div>
+    </div>
+</a>
+
+                <a href="newplayer/player?id=rise-of-the-guardians&tmdb=81188" class="movie-link" data-id="81188">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/sW4qOa9yF0Ikg7lppncQ0n5UhKX.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Rise of the Guardians</h3>
+            <p>2012 | Movie</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=peddi&tmdb=1057265" class="movie-link" data-id="1057265">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/kJAJNNBYlbqAcpTDxBNnaILSMTy.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Peddi</h3>
+            <p>2026 | Action, Drama</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=drishyam-the-conclusion&tmdb=1269325" class="movie-link" data-id="1269325">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/67FsF2kpgEZ1T5Qos4adgqm9dLf.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Drishyam: The Conclusion</h3>
+            <p>2026 | Thriller, Drama, Mystery, Crime</p>
+        </div>
+    </div>
+</a>
+
+                <a href="newplayer/player?id=your-name-&tmdb=372058" class="movie-link" data-id="372058">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/q719jXXEzOoYaps6babgKnONONX.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Your Name.</h3>
+            <p>2016 | Movie | Animated </p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=panchayat-s4&tmdb=101352" class="movie-link" data-id="101352">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/sGjqP4lKCcvTgappoIb0N0ojR7T.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Panchayat - Season 4</h3>
+            <p>2020 | Comedy, Drama</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=k-g-f-chapter-2&tmdb=587412" class="movie-link" data-id="587412">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/khNVygolU0TxLIDWff5tQlAhZ23.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>K.G.F: Chapter 2</h3>
+            <p>2022 | Action, Thriller, Adventure, Crime</p>
+        </div>
+    </div>
+                </a>
+                
+                <a href="newplayer/player?id=suzume&tmdb=916224" class="movie-link" data-id="916224">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/yStW1TXF5s7Tbtu9KjIZEaWl6HL.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Suzume</h3>
+            <p>2022 | Animated, Drama, Adventure, Fantasy</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=house-of-the-dragon-s1&tmdb=94997" class="movie-link" data-id="94997">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/lx6hsqWXq4aVrXPjCqnMHFrGL5u.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>House of the Dragon - Season 1</h3>
+            <p>2022 | Sci-Fi & Fantasy, Drama, Action & Adventure</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=iron-man-2&tmdb=10138" class="movie-link" data-id="10138">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/6WBeq4fCfn7AN0o21W9qNcRF2l9.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Iron Man 2</h3>
+            <p>2010 | Adventure, Action, Sci-Fi</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=se7en&tmdb=807" class="movie-link" data-id="807">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/191nKfP0ehp3uIvWqgPbFmI4lv9.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Se7en</h3>
+            <p>1995 | Crime, Mystery, Thriller</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=bagheera&tmdb=777292" class="movie-link" data-id="777292">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/ziXyy0zgmwf4oTunSsUHDyOZBeC.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Bagheera</h3>
+            <p>2024 | Action, Adventure</p>
+        </div>
+    </div>
+                </a>
+                
+                
+                <a href="newplayer/player?id=border-2&tmdb=1213898" class="movie-link" data-id="1213898">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/q7ow2BdAeQIc6zVteJ0x1Uxmixt.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>Border 2</h3><p>2026 | Movie</p></div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=lokah-chapter-1-chandra&tmdb=1290190" class="movie-link" data-id="1290190">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/nRn6is4m5sikO1rSoCoRT2rYtXB.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Lokah Chapter 1: Chandra</h3>
+            <p>2025 | Action, Adventure, Fantasy</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=the-train-of-death&tmdb=1128936" class="movie-link" data-id="1128936">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/entDxWSkkzcutRm5S9pRWNmvyOJ.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>The Train of Death</h3>
+            <p>2024 | Movie | Horror | Action </p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=lyle-lyle-crocodile&tmdb=830784" class="movie-link" data-id="830784">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/dN6XnCEP3AO7N4XFOFyZ8V8kZF5.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Lyle, Lyle, Crocodile</h3>
+            <p>2022 | Comedy, Family, Music</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=hijack-1971&tmdb=1147710" class="movie-link" data-id="1147710">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/68jNkFi61MQjrJEqj2up5wZ4w5R.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Hijack 1971</h3>
+            <p>2024 | Action, Thriller, Crime</p>
+        </div>
+    </div>
+                </a>
+                <a href="newplayer/player?id=wanted&tmdb=1503879" class="movie-link" data-id="1503879">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/uUACJpxcFADB590MZRj2sSDMLcn.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Wanted</h3>
+            <p>2025 | Action, Western</p>
+        </div>
+    </div>
+</a>
+                <a href="newplayer/player?id=jana-nayagan&tmdb=1235877" class="movie-link" data-id="1235877">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/jt8pfSIdi47YpFMMWVRr8w5u2S0.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Jana Nayagan</h3>
+            <p>2026 | Action, Drama</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=uri-the-surgical-strike&tmdb=554600" class="movie-link" data-id="554600">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/yNySAgpAnWmPpYinim9E0tUzJWG.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Uri: The Surgical Strike</h3>
+            <p>2019 | Action, Drama, War</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=fight-club&tmdb=550" class="movie-link" data-id="550">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Fight Club</h3>
+            <p>1999 | Drama, Thriller</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=spider-man-into-the-spider-verse&tmdb=324857" class="movie-link" data-id="324857">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/iiZZdoQBEYBv6id8su7ImL0oCbD.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Spider-Man: Into the Spider-Verse</h3>
+            <p>2018 | Animated, Action, Adventure, Sci-Fi</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=k-g-f-chapter-2&tmdb=587412" class="movie-link" data-id="587412">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/khNVygolU0TxLIDWff5tQlAhZ23.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>K.G.F: Chapter 2</h3>
+            <p>2022 | Action, Thriller, Adventure, Crime</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=mersal&tmdb=456287" class="movie-link" data-id="456287">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/65Q1wpRPZ5E3UVUv2V5JBbJQCcj.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Mersal</h3>
+            <p>2017 | Thriller, Action, Crime</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=the-bluff&tmdb=799882" class="movie-link" data-id="799882">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/sojEzvfxR2DBcDSJyAisX8TWjov.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>The Bluff</h3>
+            <p>2026 | Action, Thriller</p>
+        </div>
+    </div>
+</a>
+                <a href="newplayer/player?id=marty-supreme&tmdb=1317288" class="movie-link" data-id="1317288">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/lYWEXbQgRTR4ZQleSXAgRbxAjvq.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Marty Supreme</h3>
+            <p>2025 | Drama, Thriller</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=migration&tmdb=940551" class="movie-link" data-id="940551">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/ldfCF9RhR40mppkzmftxapaHeTo.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Migration</h3>
+            <p>2023 | Family, Comedy, Adventure, Animated</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=how-to-train-your-dragon-2&tmdb=82702" class="movie-link" data-id="82702">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/d13Uj86LdbDLrfDoHR5aDOFYyJC.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>How to Train Your Dragon 2</h3>
+            <p>2014 | Fantasy, Action, Adventure, Animated, Comedy, Family</p>
+        </div>
+    </div>
+                </a>
+                
+
+                <a href="newplayer/player?id=ikkis&tmdb=1196946" class="movie-link" data-id="1196946">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/8PWu0V10nMqG5SrA13wLRXTD2fH.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Ikkis</h3>
+            <p>2026 | History, War, Drama</p>
+        </div>
+    </div>
+                </a>
+                <a href="newplayer/player?id=breaking-bad-s1&tmdb=1396" class="movie-link" data-id="1396">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/1BP4xYv9ZG4ZVHkL7ocOziBbSYH.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Breaking Bad - Season 1</h3>
+            <p>2008 | Drama, Crime</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=mercy&tmdb=1236153" class="movie-link" data-id="1236153">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/pyok1kZJCfyuFapYXzHcy7BLlQa.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Mercy</h3>
+            <p>2026 | Sci-Fi, Action, Thriller</p>
+        </div>
+    </div>
+</a>
+
+                <a href="newplayer/player?id=captain-america-civil-war&tmdb=271110" class="movie-link" data-id="271110">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/rAGiXaUfPzY7CDEyNKUofk3Kw2e.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Captain America: Civil War</h3>
+            <p>2016 | Adventure, Action, Sci-Fi</p>
+        </div>
+    </div>
+                </a>
+
+                
+                <a href="newplayer/player?id=suicide-squad-isekai-s1&tmdb=229926" class="movie-link" data-id="229926">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/mCEeR8Fidw9Ck5oySoe96snj0BZ.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Suicide Squad Isekai - Season 1</h3>
+            <p>2024 | Animated, Action & Adventure, Sci-Fi & Fantasy</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=insurgent&tmdb=262500" class="movie-link" data-id="262500">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/dP5Fb6YRfzmCQtRbHOr2kO7tJW9.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Insurgent</h3>
+            <p>2015 | Action, Sci-Fi, Thriller</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=shaitaan&tmdb=1187619" class="movie-link" data-id="1187619">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/oRvFzcagAcC6Q317xtV7QXzwBnj.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Shaitaan</h3>
+            <p>2024 | Thriller, Horror</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=vanaveera&tmdb=1588621" class="movie-link" data-id="1588621">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/gCrNwHpoZ0haxm0jZxc9JHgyLq7.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Vanaveera</h3>
+            <p>2026 | Drama, Action</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=the-wolf-of-wall-street&tmdb=106646" class="movie-link" data-id="106646">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/kW9LmvYHAaS9iA0tHmZVq8hQYoq.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>[18+]The Wolf of Wall Street</h3>
+            <p>2013 | Crime, Drama, Comedy</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=spy-x-family-code-white&tmdb=1062807" class="movie-link" data-id="1062807">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/xlIQf4y9eB14iYzNN142tROIWON.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>SPY x FAMILY CODE: White</h3>
+            <p>2023 | Animated, Comedy, Adventure, Action</p>
+        </div>
+    </div>
+                </a>
+
+                
+                <a href="newplayer/player?id=harry-potter-and-the-deathly-hallows-part-2&tmdb=12445" class="movie-link" data-id="12445">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/c54HpQmuwXjHq2C9wmoACjxoom3.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Harry Potter and the Deathly Hallows: Part 2</h3>
+            <p>2011 | Adventure, Fantasy</p>
+        </div>
+    </div>
+                </a>
+            <a href="newplayer/player?id=avengers-endgame&tmdb=299534" class="movie-link" data-id="299534">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/ulzhLuWrPK07P1YkdWQLZnQh1JL.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Avengers: Endgame</h3>
+            <p>2019 | Adventure, Sci-Fi, Action</p>
+        </div>
+    </div>
+            </a>
+
+                <a href="newplayer/player?id=ramayana-the-legend-of-prince-rama&tmdb=84092" class="movie-link" data-id="84092">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/l4MNBj7Zn2iVNfwBdm80Am0Ll7w.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Ramayana: The Legend of Prince Rama</h3>
+            <p>1993 | Animated, Action, Adventure, Fantasy</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=harry-potter-and-the-deathly-hallows-part-1&tmdb=12444" class="movie-link" data-id="12444">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/iGoXIpQb7Pot00EEdwpwPajheZ5.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Harry Potter and the Deathly Hallows: Part 1</h3>
+            <p>2010 | Adventure, Fantasy</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=one-piece-clockwork-island-adventure&tmdb=23446" class="movie-link" data-id="23446">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/phrVSY5cpUkybc0gU41crWi2XIP.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>One Piece: Clockwork Island Adventure</h3>
+            <p>2001 | Action, Animated, Adventure</p>
+        </div>
+    </div>
+                </a>
+                <a href="newplayer/player?id=the-boss-baby-family-business&tmdb=459151" class="movie-link" data-id="459151">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/kv2Qk9MKFFQo4WQPaYta599HkJP.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>The Boss Baby: Family Business</h3>
+            <p>2021 | Animated, Comedy, Adventure, Family</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=how-to-train-your-dragon&tmdb=10191" class="movie-link" data-id="10191">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/ygGmAO60t8GyqUo9xYeYxSZAR3b.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>How to Train Your Dragon</h3>
+            <p>2010 | Fantasy, Adventure, Animated, Family</p>
+        </div>
+    </div>
+                </a>
+                <a href="newplayer/player?id=minions-the-rise-of-gru&tmdb=438148" class="movie-link" data-id="438148">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/wKiOkZTN9lUUUNZLmtnwubZYONg.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Minions: The Rise of Gru</h3>
+            <p>2022 | Family, Comedy, Adventure, Animated, Sci-Fi, Fantasy</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=death-parade-s1&tmdb=61901" class="movie-link" data-id="61901">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/qeD9wDenN7CPA99FScSErJCvcWb.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Death Parade - Season 1</h3>
+            <p>2015 | Animated, Drama, Mystery</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=naruto-the-movie-ninja-clash-in-the-land-of-snow&tmdb=16907" class="movie-link" data-id="16907">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/eUNRUeSNzm8LktH4HRaYiAReB6R.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Naruto the Movie: Ninja Clash in the Land of Snow</h3>
+            <p>2004 | Comedy, Action, Animated, Adventure</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=96&tmdb=441717" class="movie-link" data-id="441717">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/nrVloCa2hCFOztRF1DZU2jnWIiQ.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>96</h3>
+            <p>2018 | Romance</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=dhurandhar&tmdb=1291608" class="movie-link" data-id="1291608">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/8FHOtUpNIk5ZPEay2N2EY5lrxkv.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>Dhurandhar</h3><p>2025 | Movie</p></div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=dj-duvvada-jagannadham&tmdb=443635" class="movie-link" data-id="443635">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/okq2Q1f2alXGWQMLsCi4wXoAXt4.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>DJ: Duvvada Jagannadham</h3>
+            <p>2017 | Action, Comedy, Crime</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=gustaakh-ishq&tmdb=1238164" class="movie-link" data-id="1238164">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/eEl28LCW1DsXTRhmdlo2vjuaP5X.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Gustaakh Ishq</h3>
+            <p>2025 | Movie | Romantic</p>
+        </div>
+    </div>
+                </a>
+                
+                <a href="newplayer/player?id=mrs-deshpande&tmdb=260846" class="movie-link" data-id="260846">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/7uZ9ZQHVfOACW7Got0wMg8ykGkz.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>Mrs. Deshpande</h3><p>2025 | Series</p></div>
+    </div>
+</a>
+                <a href="newplayer/player?id=the-spongebob-movie-search-for-squarepants&tmdb=991494" class="movie-link" data-id="991494">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/pDWYW9v8fmJdA7N0I1MOdQA3ETq.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>The SpongeBob Movie: Search for SquarePants</h3>
+            <p>2025 | Movie</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=one-piece-film-red&tmdb=900667" class="movie-link" data-id="900667">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/m80kPdrmmtEh9wlLroCp0bwUGH0.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>One Piece Film Red</h3>
+            <p>2022 | Movie</p>
+        </div>
+    </div>
+                </a>
+                
+                <a href="newplayer/player?id=animal&tmdb=781732" class="movie-link" data-id="781732">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/hr9rjR3J0xBBKmlJ4n3gHId9ccx.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Animal</h3>
+            <p>2023 | Movie</p>
+        </div>
+    </div>
+                </a>
+                <a href="newplayer/player?id=vadh-2&tmdb=1595507" class="movie-link" data-id="1595507">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/pOJAaLMsc7T5rwVDTA7SRg9SAEU.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Vadh 2</h3>
+            <p>2026 | Crime, Drama, Thriller</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=rangasthalam&tmdb=461126" class="movie-link" data-id="461126">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/yiEzDgBBFC25Zd6z0r7sMngn5vr.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Rangasthalam</h3>
+            <p>2018 | Action, Drama</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=sarrainodu&tmdb=374954" class="movie-link" data-id="374954">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/dYOlnzv8LmirzwtbXTU4ROGIebv.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Sarrainodu</h3>
+            <p>2016 | Action, Drama</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=theri&tmdb=370076" class="movie-link" data-id="370076">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/f6BhexotEqO3GejXa3FopBNGL6M.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Theri</h3>
+            <p>2016 | Action, Crime, Thriller</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=o-romeo&tmdb=1275574" class="movie-link" data-id="1275574">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/Apqc5JSXQtUJPcBGm6tBO6wQaoq.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>O'Romeo</h3>
+            <p>2026 | Crime, Drama, Action</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=the-astronaut&tmdb=1086260" class="movie-link" data-id="1086260">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/souvvkJHYhztC1UqZ8lEVUiJa3J.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>The Astronaut</h3>
+            <p>2025 | Sci-Fi, Horror, Thriller</p>
+        </div>
+    </div>
+                </a>
+                
+                <a href="newplayer/player?id=special-ops2&tmdb=100612" class="movie-link" data-id="100612">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/rTOGcNzVMYGezpx9AxX7ilzLNEp.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>Special Ops 2</h3><p>2025 | Series</p></div>
+    </div>
+                </a>
+                <a href="newplayer/player?id=kedarnath&tmdb=465656" class="movie-link" data-id="465656">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/viq6ltqew6ZU6dur1FUVKpf9tiZ.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>Kedarnath</h3><p>2018 | Movie</p></div>
+    </div>
+                </a>
+                
+                <a href="newplayer/player?id=special-ops-1-5-the-himmat-story&tmdb=138396" class="movie-link" data-id="138396">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/nH5LDmNofN4p5mldUxxhVzfn4sk.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>Special Ops 1.5 The Himmat Story</h3><p>2021 | Series</p></div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=demon-slayer-kimetsu-no-yaiba-infinity-castle&tmdb=1311031" class="movie-link" data-id="1311031">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/fWVSwgjpT2D78VUh6X8UBd2rorW.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Demon Slayer: Kimetsu no Yaiba Infinity Castle</h3>
+            <p>2025 | Movie</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=doctor&tmdb=673692" class="movie-link" data-id="673692">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/ySPT0USsuDFG9pqHjI50GYOeQmj.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Doctor</h3>
+            <p>2021 | Thriller, Comedy, Action</p>
+        </div>
+    </div>
+                </a>
+                <a href="newplayer/player?id=mark&tmdb=1510339" class="movie-link" data-id="1510339">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/6LTDv6XHiHN0N77QIFg2tidVvhh.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Mark</h3>
+            <p>2025 | Action, Thriller</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=jujutsu-kaisen-s1&tmdb=95479" class="movie-link" data-id="95479">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/fHQ2XHRdRix0rkDCShmGQ8c6d03.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>JUJUTSU KAISEN - Season 1</h3>
+            <p>2020 | Web Series</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=jujutsu-kaisen-s2&tmdb=95479" class="movie-link" data-id="95479">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRNLedtKonJc-_VedlguVLuQyGDbzAt6XNGDlc8iCsJ8vskP6h93Zmc4Ns&s=10" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>JUJUTSU KAISEN - Season 2</h3>
+            <p>2023 | Web Series</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=mahaan&tmdb=804337" class="movie-link" data-id="804337">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/aHBgBSHgpLHuX9jxUGISTAIDmyD.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Mahaan</h3>
+            <p>2022 | Movie</p>
+        </div>
+    </div>
+                </a>
+                
+                <a href="newplayer/player?id=making-true-detective&tmdb=1615709" class="movie-link" data-id="1615709">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/2DOB6Ta84XcOsZ7p2wQ42eZA6La.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>Making True Detective</h3><p>2014 | Series</p></div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=suzhal---the-vortex-s2&tmdb=200861" class="movie-link" data-id="200861">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/aScE4sIpKeHnGmmeOdN0AIvFRqp.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Suzhal - The Vortex - Season 2</h3>
+            <p>2022 | Web Series</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=spider-man&tmdb=557" class="movie-link" data-id="557">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/kjdJntyBeEvqm9w97QGBdxPptzj.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Spider-Man</h3>
+            <p>2002 | Movie</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=shiddat&tmdb=824744" class="movie-link" data-id="824744">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/dEXxQAspQzZsw9VEiuVWRDJnvvy.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Shiddat</h3>
+            <p>2021 | Romance, Drama</p>
+        </div>
+    </div>
+                </a>
+                
+                <a href="newplayer/player?id=the-fix&tmdb=931940" class="movie-link" data-id="931940">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/vY7bY2xZymoIOti4WM5K29OMzCS.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>The Fix</h3>
+            <p>2024 | Movie</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=death-note-s1&tmdb=13916" class="movie-link" data-id="13916">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/1BloDOEmKxPFzbCIuNCLmCrcx6L.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Death Note - Season 1</h3>
+            <p>2006 | Web Series</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=hotel-transylvania-transformania&tmdb=585083" class="movie-link" data-id="585083">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/teCy1egGQa0y8ULJvlrDHQKnxBL.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Hotel Transylvania: Transformania</h3>
+            <p>2022 | Movie | Animated</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=attack-on-titan-s1&tmdb=1429" class="movie-link" data-id="1429">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/3Npd9yTdy76kHzoFpL0SOIxE6Uv.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Attack on Titan - Season 1</h3>
+            <p>2013 | Animated, Sci-Fi & Fantasy, Action & Adventure</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=jurassic-world&tmdb=135397" class="movie-link" data-id="135397">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/rhr4y79GpxQF9IsfJItRXVaoGs4.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Jurassic World</h3>
+            <p>2015 | Movie | Action</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=stolen&tmdb=1156202" class="movie-link" data-id="1156202">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/xR5Endhjm4soY6fPgXY0jrpDZvL.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Stolen</h3>
+            <p>2023 | Movie | Action</p>
+        </div>
+    </div>
+                </a>
+                
+
+                <a href="newplayer/player?id=the-traitors&tmdb=271489" class="movie-link" data-id="271489">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/82gKEb78UPkYAMjXLSswwVzpCbI.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>The Traitors</h3><p>2025 | Series</p></div>
+    </div>
+                </a>
+                
+                
+                <a href="newplayer/player.html?id=babyjohn" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://upload.wikimedia.org/wikipedia/en/2/29/Baby_John_%28title_card%29.jpg" class="movie-poster"></div>
+                    <div class="movie-info"><h3>Baby John</h3><p>Action | 2024</p></div></div>
+                </a>
+                <a href="newplayer/player.html?id=og" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://m.media-amazon.com/images/M/MV5BM2IwMmZmZjYtZTQzMi00MWNlLWFlZTUtNTI4ZDdhZWE0OTFmXkEyXkFqcGc@._V1_.jpg" class="movie-poster"></div>
+                    <div class="movie-info"><h3>They Call Him OG</h3><p>Action | 2025</p></div></div>
+                </a>
+
+                <a href="newplayer/player?id=12th-fail&tmdb=1163258" class="movie-link" data-id="1163258">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/eebUPRI4Z5e1Z7Hev4JZAwMIFkX.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>12th Fail</h3><p>2023 | Movie</p></div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=45&tmdb=1382160" class="movie-link" data-id="1382160">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/luDTygZ6uAwaknc2isXZcz8YMvE.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>45</h3>
+            <p>2025 | Movie</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=rabbit-trap&tmdb=1193824" class="movie-link" data-id="1193824">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/sKnwnnmBpjo9BEskHtja6ToXUV1.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Rabbit Trap</h3>
+            <p>2025 | Movie</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=ujda-chaman&tmdb=636449" class="movie-link" data-id="636449">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/hybSFEHZcehPN8oRdb5YjaxRk2u.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>Ujda Chaman</h3><p>2019 | Movie</p></div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=jailer&tmdb=937020" class="movie-link" data-id="937020">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/pTmMxAHqX4vsIDE6HPPxOR0Q6TN.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Jailer</h3>
+            <p>2023 | Action, Crime, Thriller, Comedy, Adventure</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=taskaree-the-smuggler-s-web&tmdb=308482" class="movie-link" data-id="308482">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/25fKRXvQLBq4nXu9vjOVJcvCiiD.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>Taskaree: The Smuggler's Web</h3><p>2026 | Series</p></div>
+    </div>
+</a>
+
+                <a href="newplayer/player?id=puzzle&tmdb=492998" class="movie-link" data-id="492998">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/7CfijsjOsPKzz2Dd1zoMF5VPmZo.jpg" class="movie-poster" loading="lazy"></div>
+        <div class="movie-info"><h3>Puzzle</h3><p>2018 | Bollywood | HD</p></div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=train-to-busan&tmdb=396535" class="movie-link" data-id="396535">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/vNVFt6dtcqnI7hqa6LFBUibuFiw.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Train to Busan</h3>
+            <p>2016 | Movie</p>
+        </div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=squid-game&tmdb=93405" class="movie-link" data-id="93405">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/1QdXdRYfktUSONkl1oD5gc6Be0s.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>Squid Game</h3><p>2025 | Series</p></div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=cheekatilo&tmdb=1263037" class="movie-link" data-id="1263037">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/pO86EjZb7QyGYk5RW4Xm4UWe5Uv.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>Cheekatilo</h3><p>2026 | Movie</p></div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=silence-can-you-hear-it&tmdb=804005" class="movie-link" data-id="804005">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/9lxPuirAgtqHYG3JtIdfg7TucKn.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>Silence... Can You Hear It?</h3><p>2021 | Movie</p></div>
+    </div>
+                </a>
+                <a href="newplayer/player?id=space-gen-chandrayaan&tmdb=311632" class="movie-link" data-id="311632">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/d6WIr1vycFCCdYewgRf8dpWxQQE.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>Space Gen: Chandrayaan</h3><p>2026 | Series</p></div>
+    </div>
+                </a>
+                
+
+                <a href="newplayer/player?id=mitti-ek-nayi-pehchaan&tmdb=295719" class="movie-link" data-id="295719">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/443pEkTNjSY4Y8PjIzJfxSslRYw.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>Mitti – Ek Nayi Pehchaan</h3><p>2025 | Series</p></div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=tere-ishk-mein&tmdb=1142921" class="movie-link" data-id="1142921">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/7FsHlW9z7gDhDE4EXAE2WcXUVQj.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>Tere Ishk Mein</h3><p>2025 | Movie</p></div>
+    </div>
+                </a>
+                <a href="newplayer/player?id=777-charlie&tmdb=634120" class="movie-link" data-id="634120">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/qArPmXH0aWsT3SEtYl8XrU2Oz48.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>777 Charlie</h3><p>2022 | Movie</p></div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=ted&tmdb=72105" class="movie-link" data-id="72105">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/tZPTcdGTpxq4yJx1YxqBl0gthNz.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>Ted</h3><p>2012 | Movie</p></div>
+    </div>
+                </a>
+
+                <a href="newplayer/player.html?id=got1" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://i.pinimg.com/736x/cb/13/3d/cb133d3ccd5dd67463513d892173753c.jpg" class="movie-poster"></div>
+                    <div class="movie-info"><h3>Game Of Thrones S1</h3><p>Fantasy | Series</p></div></div>
+                </a>
+                
+                <a href="newplayer/player.html?id=got2" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQXcc4myHHLydYJrshVYmbcZMq-KgKTzHiBO9C1gETAu93BTTxxiA57dkk&s=10" class="movie-poster"></div>
+                    <div class="movie-info"><h3>Game Of Thrones S2</h3><p>Fantasy | Series</p></div></div>
+                </a>
+                <a href="newplayer/player.html?id=got3" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://upload.wikimedia.org/wikipedia/en/1/1d/Game_of_Thrones_Season_3.jpg" class="movie-poster"></div>
+                    <div class="movie-info"><h3>Game Of Thrones S3</h3><p>Fantasy | Series</p></div></div>
+                </a>
+                <a href="newplayer/player.html?id=stranger1" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://upload.wikimedia.org/wikipedia/en/b/b1/Stranger_Things_season_1.jpg" class="movie-poster"></div>
+                    <div class="movie-info"><h3>Stranger Things S1</h3><p>Sci-Fi | Series</p></div></div>
+                </a>
+
+                <a href="newplayer/player.html?id=kungfupanda" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://catimages.org/images/2025/06/23/Kung.Fu.Panda.2008.jpg" class="movie-poster"></div>
+                    <div class="movie-info"><h3>Kung Fu Panda</h3><p>Animated | 2008</p></div></div>
+                </a>
+                
+                <a href="newplayer/player?id=welcome-back&tmdb=357563" class="movie-link" data-id="357563">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/xnRIT3ggVcJxGWylKw85n6pteLp.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>Welcome Back</h3><p>2015 | Movie</p></div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=batti-gul-meter-chalu&tmdb=496334" class="movie-link" data-id="496334">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/1vu8ytRpXHYjmVQ2g7Ro5j5k61F.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>Batti Gul Meter Chalu</h3><p>2018 | Movie</p></div>
+    </div>
+                </a>
+                
+                <a href="newplayer/player?id=chernobyl&tmdb=87108" class="movie-link" data-id="87108">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/hlLXt2tOPT6RRnjiUmoxyG1LTFi.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>Chernobyl</h3><p>2019 | Series</p></div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=lubber-pandhu&tmdb=1097000" class="movie-link" data-id="1097000">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/jNyLZjIgaYVkBli2JihHwABlAPY.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>Lubber Pandhu</h3><p>2024 | Movie</p></div>
+    </div>
+                </a>
+                
+                <a href="newplayer/player.html?id=ratatouille" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTwnPmqAEdTgVyXk6jr93TfwiUzkAEyQSueyxLN7Z8eYaNmKlXBrWv2wW8&s=10" class="movie-poster"></div>
+                    <div class="movie-info"><h3>Ratatouille</h3><p>Animated | 2007</p></div></div>
+                </a>
+                <a href="newplayer/player.html?id=walle" data-id="tt0910970" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://upload.wikimedia.org/wikipedia/en/4/4c/WALL-E_poster.jpg" class="movie-poster"></div>
+                    <div class="movie-info"><h3>Wall-E</h3><p>Animated | 2008</p></div></div>
+
+                </a>
+
+                <a href="newplayer/player.html?id=raat-akeli-hai-the-bansal-murders&tmdb=1415974" class="movie-link" data-id="1415974">
+                    <div class="movie-card">
+                        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/8EpDSwnjMBc9dmTPEYBF4Bixmwf.jpg" class="movie-poster" loading="lazy"></div>
+                        <div class="movie-info"><h3>Raat Akeli Hai - The Bansal Murders</h3><p>2025 | Bollywood | HD</p></div>
+                    </div>
+                </a>
+
+                <a href="newplayer/player?id=bumblebee&tmdb=424783" class="movie-link" data-id="424783">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/fw02ONlDhrYjTSZV8XO6hhU3ds3.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>Bumblebee</h3><p>2018 | Movie</p></div>
+    </div>
+</a>
+
+                <a href="newplayer/player?id=special-ops&tmdb=100612" class="movie-link" data-id="100612">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/rTOGcNzVMYGezpx9AxX7ilzLNEp.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>Special Ops</h3><p>2020 | Series</p></div>
+    </div>
+</a>
+
+                <a href="newplayer/player?id=sitaare-zameen-par&tmdb=1190511" class="movie-link" data-id="1190511">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/adYjCJGSNiL7CIaDW3g0Bcg7r2Z.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>Sitaare Zameen Par</h3><p>2025 | Movie</p></div>
+    </div>
+                </a>
+
+                
+                <a href="newplayer/player?id=bigil&tmdb=563309" class="movie-link" data-id="563309">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/s4Yi1RbMyyN3hH2hElwvluP2rOG.jpg" class="movie-poster" loading="lazy"></div>
+        <div class="movie-info"><h3>Bigil</h3><p>2019 | Bollywood | HD</p></div>
+    </div>
+</a>
+
+                <a href="newplayer/player.html?id=zootopia" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://catimages.org/images/2025/04/03/Zootopia.2016..jpg" class="movie-poster"></div>
+                    <div class="movie-info"><h3>Zootopia</h3><p>Animated | 2016</p></div></div>
+                </a>
+
+                <a href="newplayer/player?id=super-30&tmdb=534075" class="movie-link" data-id="534075">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/n0LdZvEqZjnSQSHzzwryFBYjXk1.jpg" class="movie-poster" loading="lazy"></div>
+        <div class="movie-info"><h3>Super 30</h3><p>2019 | Bollywood | HD</p></div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=despicable-me-3&tmdb=324852" class="movie-link" data-id="324852">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/6t3YWl7hrr88lCEFlGVqW5yV99R.jpg" class="movie-poster" loading="lazy"></div>
+        <div class="movie-info"><h3>Despicable Me 3</h3><p>2017 | Bollywood | HD</p></div>
+    </div>
+</a>
+
+                <a href="newplayer/player?id=the-great-indian-kapil-show&tmdb=247769" class="movie-link" data-id="247769">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/3KMCmGDlYLlJ8zGOhCs6f3FZcnj.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>The Great Indian Kapil Show (season 4)</h3><p>2024 | Series</p></div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=dream-girl-2&tmdb=1025067" class="movie-link" data-id="1025067">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/gvNeqDNwZ8isym8CeHZsZk1QiSJ.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>Dream Girl 2</h3><p>2023 | Movie</p></div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=stree-2&tmdb=1112426" class="movie-link" data-id="1112426">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/nfnhwfUEFuSOxxf4jDdBlY6Lccw.jpg" class="movie-poster" loading="lazy"></div>
+        <div class="movie-info"><h3>Stree 2</h3><p>2024 | Bollywood | HD</p></div>
+    </div>
+</a>
+                <a href="newplayer/player?id=lucky-baskhar&tmdb=1239511" class="movie-link" data-id="1239511">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/a47JQFl9L7VDa79tEvnTOJe0rPa.jpg" class="movie-poster" loading="lazy"></div>
+        <div class="movie-info"><h3>Lucky Baskhar</h3><p>2024 | Bollywood | HD</p></div>
+    </div>
+</a>
+
+                <a href="newplayer/player?id=steal&tmdb=254071" class="movie-link" data-id="254071">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/6KmlaPhsohh3Ki9XJUq0jiUYbf3.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>Steal</h3><p>2026 | Series</p></div>
+    </div>
+                </a>
+
+                
+                <a href="newplayer/player?id=a-beautiful-mind&tmdb=453" class="movie-link" data-id="453">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/rEIg5yJdNOt9fmX4P8gU9LeNoTQ.jpg" class="movie-poster" loading="lazy"></div>
+        <div class="movie-info"><h3>A Beautiful Mind</h3><p>2001 | Bollywood | HD</p></div>
+    </div>
+</a>
+                <a href="newplayer/player?id=parasite&tmdb=496243" class="movie-link" data-id="496243">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>Parasite</h3><p>2019 | Movie</p></div>
+    </div>
+                </a>
+                
+                <a href="newplayer/player?id=rahu-ketu&tmdb=1457939" class="movie-link" data-id="1457939">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/zjgWWOIsEqYNSa1fGRr82mBo3gv.jpg" class="movie-poster" loading="lazy"></div>
+        <div class="movie-info"><h3>Rahu Ketu</h3><p>2026 | Bollywood | HD</p></div>
+    </div>
+</a>
+                <a href="newplayer/player?id=homebound&tmdb=1227739" class="movie-link" data-id="1227739">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/vyezjSvSdLO0bvr6jSNuFi6yuiw.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>Homebound</h3><p>2025 | Movie</p></div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=kabir-singh&tmdb=577328" class="movie-link" data-id="577328">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://upload.wikimedia.org/wikipedia/en/d/dc/Kabir_Singh.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>Kabir Singh</h3><p>2019 | Movie</p></div>
+    </div>
+                </a>
+                <a href="newplayer/player?id=the-rip&tmdb=1306368" class="movie-link" data-id="1306368">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/p4bW2sJKAwcHuLpfoZK7Zo63osA.jpg" class="movie-poster" loading="lazy"></div>
+        <div class="movie-info"><h3>The Rip</h3><p>2026 | Bollywood | HD</p></div>
+    </div>
+</a>
+                <a href="newplayer/player?id=luck&tmdb=585511" class="movie-link" data-id="585511">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/1HOYvwGFioUFL58UVvDRG6beEDm.jpg" class="movie-poster" loading="lazy"></div>
+        <div class="movie-info"><h3>Luck</h3><p>2022 | Bollywood | HD</p></div>
+    </div>
+</a>
+                <a href="newplayer/player?id=ranarangam&tmdb=612005" class="movie-link" data-id="612005">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/ofeya3VH7q9EtzdQMhTWY3GFhaT.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>Ranarangam</h3><p>2019 | Movie</p></div>
+    </div>
+</a>
+                <a href="newplayer/player?id=the-smashing-machine&tmdb=760329" class="movie-link" data-id="760329">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/mPuBDGrVIBGOymBxR6rO3iIvBSe.jpg" class="movie-poster" loading="lazy"></div>
+        <div class="movie-info"><h3>The Smashing Machine</h3><p>2025 | Bollywood | HD</p></div>
+    </div>
+</a>
+                <a href="newplayer/player?id=amaran&tmdb=927342" class="movie-link" data-id="927342">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/yj9DbvPWjytH2EvDpGuJwos69rn.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>Amaran</h3><p>2024 | Movie</p></div>
+    </div>
+                </a>
+
+                <a href="newplayer/player?id=ghost-rider-spirit-of-vengeance&tmdb=71676" class="movie-link" data-id="71676">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/fUJOWsjjE8u1r4YOLYe1RLYy7bm.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>Ghost Rider: Spirit of Vengeance</h3><p>2011 | Movie</p></div>
+    </div>
+                </a>
+                
+                <a href="newplayer/player?id=vritta&tmdb=1520294" class="movie-link" data-id="1520294">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/oNPao9volH0jAA1jULlQ6hCOmAe.jpg" class="movie-poster" loading="lazy"></div>
+        <div class="movie-info"><h3>Vritta</h3><p>2025 | Bollywood | HD</p></div>
+    </div>
+</a>
+                <a href="newplayer/player?id=spies-in-disguise&tmdb=431693" class="movie-link" data-id="431693">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/e7rWcrnuNej3JeVjqmRu0jVeRa4.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>Spies in Disguise</h3><p>2019 | Movie</p></div>
+    </div>
+                </a>
+                
+                <a href="newplayer/player?id=kung-fu-panda-4&tmdb=1011985" class="movie-link" data-id="1011985">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/kDp1vUBnMpe8ak4rjgl3cLELqjU.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>Kung Fu Panda 4</h3><p>2024 | Movie</p></div>
+    </div>
+                </a>
+                <a href="newplayer/player?id=lost-ladies&tmdb=1163194" class="movie-link" data-id="1163194">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/cGG5hCwPnMvuKzvUBnxo5y3DcVM.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>Lost Ladies</h3><p>2024 | Movie</p></div>
+    </div>
+</a>
+                <a href="newplayer/player?id=godzilla-minus-one&tmdb=940721" class="movie-link" data-id="940721">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/2E2WTX0TJEflAged6kzErwqX1kt.jpg" class="movie-poster" loading="lazy"></div>
+        <div class="movie-info"><h3>Godzilla Minus One</h3><p>2023 | Bollywood | HD</p></div>
+    </div>
+</a>
+                <a href="newplayer/player?id=liger&tmdb=787163" class="movie-link" data-id="787163">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/bBZJAdfmcwhyvkwK1XajnHECdoY.jpg" class="movie-poster"></div>
+        <div class="movie-info"><h3>Liger</h3><p>2022 | Movie</p></div>
+    </div>
+                </a>
+
+                <a href="newplayer/player.html?id=bahubali" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="images/2.jpg" class="movie-poster"></div>
+                    <div class="movie-info"><h3>Bahubali: The Epic</h3><p>Action | War</p></div></div>
+                </a>
+                <a href="newplayer/player.html?id=leo" data-id="tt15654328" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://upload.wikimedia.org/wikipedia/en/7/75/Leo_%282023_Indian_film%29.jpg" class="movie-poster"></div>
+                    <div class="movie-info"><h3>Leo</h3><p>Action | Crime</p></div></div>
+                </a>
+                <a href="newplayer/player.html?id=3idiots" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://m.media-amazon.com/images/I/81TeJPHjP-L._AC_UF1000,1000_QL80_.jpg" class="movie-poster"></div>
+                    <div class="movie-info"><h3>3Idiots</h3><p>Comedy | Drama</p></div></div>
+                </a>
+                <a href="newplayer/player?id=pushpa-the-rise&tmdb=690957" class="movie-link" data-id="690957">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/h6Pd89ngvl9quPVsx3KoJlQsvk9.jpg" class="movie-poster" loading="lazy"></div>
+        <div class="movie-info"><h3>Pushpa: The Rise</h3><p>2021 | Bollywood | HD</p></div>
+    </div>
+</a>
+                <a href="newplayer/player?id=dangal&tmdb=360814" class="movie-link" data-id="360814">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/cJRPOLEexI7qp2DKtFfCh7YaaUG.jpg" class="movie-poster" loading="lazy"></div>
+        <div class="movie-info"><h3>Dangal</h3><p>2016 | Bollywood | HD</p></div>
+    </div>
+</a>
+                <a href="newplayer/player.html?id=familyman3&tmdb=95440" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://catimages.org/images/2025/11/21/The-Family-Man-S03-Hindi-HDRip-ALL-Episodes.jpg" class="movie-poster"></div><div class="movie-info"><h3>Family Man S3</h3><p>Crime | Series</p></div></div></a>
+                <a href="newplayer/player?id=sankranthiki-vasthunam&tmdb=1380920" class="movie-link" data-id="1380920">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/gFa07KuR3tWFI6YFTeGz930zeMo.jpg" class="movie-poster" loading="lazy"></div>
+        <div class="movie-info"><h3>Sankranthiki Vasthunam</h3><p>2025 | Bollywood | HD</p></div>
+    </div>
+                </a>
+                <a href="newplayer/player.html?id=kapils3&tmdb=254558" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://catimages.org/images/2025/06/21/The-Great-Indian-Kapil-Show-2025-S03-HDHub4u.Ms.jpg" class="movie-poster"></div><div class="movie-info"><h3>The Kapil Show S3</h3><p>Comedy | Series</p></div></div></a>
+                <a href="newplayer/player.html?id=panchayats1&tmdb=100147" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/hmjIgLSh2bVcHDQqQ0f0xeen24x.jpg" class="movie-poster"></div><div class="movie-info"><h3>Panchayat S1</h3><p>Drama | Series</p></div></div></a>
+                <a href="newplayer/player.html?id=panchayats2&tmdb=100147" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/gRKDEpUPd2pp2msmwdgEW34V0SL.jpg" class="movie-poster"></div><div class="movie-info"><h3>Panchayat S2</h3><p>Drama | Series</p></div></div></a>
+                <a href="newplayer/player.html?id=panchayats3&tmdb=100147" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQYnHIyZn59WEBrdmnjj6XQIchRvDPV2HWvdRWpbgDWOwalJzrKAcF-DkEh&s=10" class="movie-poster"></div><div class="movie-info"><h3>Panchayat S3</h3><p>Drama | Series</p></div></div></a>
+                <a href="newplayer/player.html?id=stranger2&tmdb=66732" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://rukminim2.flixcart.com/image/480/640/jnamvm80/poster/h/w/r/large-stranger-things-season-2-poster-a3-13-x-19-inches-original-imafay3m5fddv8pg.jpeg?q=90" class="movie-poster"></div><div class="movie-info"><h3>Stranger Things S2</h3><p>Sci-Fi | Series</p></div></div></a>
+                <a href="newplayer/player.html?id=stranger3&tmdb=66732" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://images-cdn.ubuy.co.in/65f1068a040c0d18bb2bc623-netflix-stranger-things-season-3-one.jpg" class="movie-poster"></div><div class="movie-info"><h3>Stranger Things S3</h3><p>Sci-Fi | Series</p></div></div></a>
+                <a href="newplayer/player.html?id=stranger5&tmdb=66732" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/AaLrOh33YLkK1WLEB8Uml7FL8fm.jpg" class="movie-poster"></div><div class="movie-info"><h3>Stranger Things S5</h3><p>Sci-Fi | Series</p></div></div></a>
+                <a href="newplayer/player.html?id=interstallar" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://upload.wikimedia.org/wikipedia/en/b/bc/Interstellar_film_poster.jpg" class="movie-poster"></div>
+                    <div class="movie-info"><h3>Interstellar</h3><p>Sci-Fi | Mystery</p></div></div>
+                </a>
+
+                <a href="newplayer/player.html?id=2" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="images/1.jpg" class="movie-poster"></div><div class="movie-info"><h3>Free Birds</h3><p>Animated</p></div></div></a>
+                <a href="newplayer/player.html?id=ajey" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://upload.wikimedia.org/wikipedia/en/b/b7/Ajey-Poster.jpg" class="movie-poster"></div><div class="movie-info"><h3>Ajey: The Untold Story of a Yogi</h3><p>Drama</p></div></div></a>
+                <a href="newplayer/player.html?id=akhanda2" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR0SooyoLyOkvEgwlLQt8gDEgnVfZLul3k9NoTpTrk8sYWieHdkE2GR8tI&s=10" class="movie-poster"></div><div class="movie-info"><h3>Akhanda 2</h3><p>Action</p></div></div></a>
+                <a href="newplayer/player.html?id=beast" data-id="tt11301946" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT86juoHqNu02UX1Zg_bnnd4GlN7T847IC6Z5ohKJA9GX-xxSUTWDdIGeU&s=10" class="movie-poster"></div><div class="movie-info"><h3>Beast</h3><p>Action</p></div></div></a>
+                <a href="newplayer/player.html?id=bengalfiles" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://m.media-amazon.com/images/M/MV5BM2ViMGI2NmYtNmIyYS00MDA1LTg2MTgtMjY2ODJhYTllNWRhXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" class="movie-poster"></div><div class="movie-info"><h3>The Bengal Files</h3><p>History</p></div></div></a>
+                <a href="newplayer/player.html?id=bomb" data-id="tt28717622" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSlrAQUy4_NjW-qXq0i7b1y9T7Jr71YPige7_KdDPvWBlfnzaz0Oi-8jTY&s=10" class="movie-poster"></div><div class="movie-info"><h3>Bomb</h3><p>Adventure</p></div></div></a>
+                <a href="newplayer/player.html?id=chhichhore" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://m.media-amazon.com/images/M/MV5BMjFkYThiNDMtMmFhYS00ZjQ5LWJjZjMtZmQ3ODAxYmIwM2RlXkEyXkFqcGc@._V1_.jpg" class="movie-poster"></div><div class="movie-info"><h3>Chhichhore</h3><p>Drama</p></div></div></a>
+                <a href="newplayer/player.html?id=cuttputlli" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS4zMxl8JPG8OH_SCEaoNeKPzmFDqXjNG1G86Chgauf-d_ODm5SvmvK8YNt&s=10" class="movie-poster"></div><div class="movie-info"><h3>Cuttputlli</h3><p>Thriller</p></div></div></a>
+                <a href="newplayer/player.html?id=despicable4" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://m.media-amazon.com/images/M/MV5BNzY0ZTlhYzgtOTgzZC00ZTg2LTk4NTEtZDllM2E2NGE5Njg2XkEyXkFqcGc@._V1_.jpg" class="movie-poster"></div><div class="movie-info"><h3>Despicable 4</h3><p>Animated</p></div></div></a>
+                <a href="newplayer/player.html?id=dhol" data-id="tt0995035" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://upload.wikimedia.org/wikipedia/en/thumb/2/20/Dhol1.jpg/250px-Dhol1.jpg" class="movie-poster"></div><div class="movie-info"><h3>Dhol</h3><p>Comedy</p></div></div></a>
+                <a href="newplayer/player.html?id=ekdiwanekidiwaniyat" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="images/16.jpg" class="movie-poster"></div><div class="movie-info"><h3>Ek Diwane Ki Diwaniyat</h3><p>Romance</p></div></div></a>
+                <a href="newplayer/player.html?id=elio" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w400/w2ARwtc1zoh0pyfwmyhpZHwuXgK.jpg" class="movie-poster"></div><div class="movie-info"><h3>Elio</h3><p>Animated</p></div></div></a>
+                <a href="newplayer/player.html?id=enemy" data-id="tt13131186" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="images/3.jpg" class="movie-poster"></div><div class="movie-info"><h3>Enemy</h3><p>Action</p></div></div></a>
+                <a href="newplayer/player.html?id=ferdinand" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="images/4.jpg" class="movie-poster"></div><div class="movie-info"><h3>Ferdinand</h3><p>Animated</p></div></div></a>
+                <a href="newplayer/player.html?id=finaldestination" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/6WxhEvFsauuACfv8HyoVX6mZKFj.jpg" class="movie-poster"></div><div class="movie-info"><h3>Final Destination</h3><p>Horror</p></div></div></a>
+                <a href="newplayer/player.html?id=goat" data-id="tt27487934" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="images/18.jpg" class="movie-poster"></div><div class="movie-info"><h3>The Greatest Of All Time</h3><p>Action</p></div></div></a>
+                <a href="newplayer/player.html?id=haq" data-id="tt36642456" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://catimages.org/images/2025/11/07/HAQ-2025-HDHub4u.Ms.jpg" class="movie-poster"></div><div class="movie-info"><h3>HAQ</h3><p>Drama</p></div></div></a>
+                <a href="newplayer/player.html?id=iceage" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSrg9dnUnh40xWuzfWR7k3V8WiB2_I55MTpihu9gq8tYywWZiDA4xkwMiGA&s=10" class="movie-poster"></div><div class="movie-info"><h3>Ice Age</h3><p>Animated</p></div></div></a>
+                <a href="newplayer/player.html?id=idlikadai" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="images/5.jpg" class="movie-poster"></div><div class="movie-info"><h3>Idli Kadai</h3><p>Drama</p></div></div></a>
+                <a href="newplayer/player.html?id=it" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS50mRvA5Tb9MHlM4iesO23IQmsM3_EY3YaRhcuTUo4BXkW0DSeXTAbGkk&s=10" class="movie-poster"></div><div class="movie-info"><h3>IT</h3><p>Horror</p></div></div></a>
+                <a href="newplayer/player.html?id=jester" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="images/6.jpg" class="movie-poster"></div><div class="movie-info"><h3>The Jester</h3><p>Horror</p></div></div></a>
+                <a href="newplayer/player.html?id=johnyenglish" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w400/tCBxnZwLiY1BOKw3tH6AxHZdqPh.jpg" class="movie-poster"></div><div class="movie-info"><h3>Johnny English: Strikes Again</h3><p>Comedy</p></div></div></a>
+                <a href="newplayer/player.html?id=jollyllb3" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/bwRoU9p5GvjxgPfmIgsfcJ4ydng.jpg" class="movie-poster"></div><div class="movie-info"><h3>Jolly LLB 3</h3><p>Comedy</p></div></div></a>
+                <a href="newplayer/player.html?id=kaalidhar-laapata" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/a7ctu6C6f7tN87ve4HFDoELp7cH.jpg" class="movie-poster"></div><div class="movie-info"><h3>Kaalidhar Laapata</h3><p>Drama</p></div></div></a>
+                <a href="newplayer/player.html?id=kadaram" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="images/7.jpg" class="movie-poster"></div><div class="movie-info"><h3>Kadaram Kondan</h3><p>Action</p></div></div></a>
+                <a href="newplayer/player.html?id=kanata" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="images/8.jpg" class="movie-poster"></div><div class="movie-info"><h3>Kantara</h3><p>Action</p></div></div></a>
+                <a href="newplayer/player?id=five-nights-at-freddy-s-2&tmdb=1228246" class="movie-link" data-id="1228246">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/udAxQEORq2I5wxI97N2TEqdhzBE.jpg" class="movie-poster" loading="lazy"></div>
+        <div class="movie-info"><h3>Five Nights at Freddy's 2</h3><p>2025 | Bollywood | HD</p></div>
+    </div>
+</a>
+                <a href="newplayer/player.html?id=kashmirfiles" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://m.media-amazon.com/images/M/MV5BYTUwZTNjY2MtNmRjOC00YmI1LThlNWUtZTFkMDgzNTc5ODAwXkEyXkFqcGc@._V1_.jpg" class="movie-poster"></div><div class="movie-info"><h3>The Kashmir Files</h3><p>Drama</p></div></div></a>
+                <a href="newplayer/player.html?id=kishkindhapuri" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="images/9.jpg" class="movie-poster"></div><div class="movie-info"><h3>Kishkindhapuri</h3><p>Drama</p></div></div></a>
+                <a href="newplayer/player.html?id=kiskiskopyarkaru2" data-id="tt33307516" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://m.media-amazon.com/images/M/MV5BOTJkZDAxNTUtNGZhYy00Mjg5LTlhZTctZDQ3MjRhODRmYzI4XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" class="movie-poster"></div><div class="movie-info"><h3>Kis kisko Pyaar Karoon 2</h3><p>Comedy</p></div></div></a>
+                <a href="newplayer/player.html?id=kuruchetra" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="images/10.jpg" class="movie-poster"></div><div class="movie-info"><h3>Kuruchetra</h3><p>Action</p></div></div></a>
+                <a href="newplayer/player.html?id=madagascar" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://upload.wikimedia.org/wikipedia/en/3/36/Madagascar_Theatrical_Poster.jpg" class="movie-poster"></div><div class="movie-info"><h3>Madagascar</h3><p>Animated</p></div></div></a>
+                <a href="newplayer/player.html?id=mahavtar" data-id="tt34365591" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="images/11.jpg" class="movie-poster"></div><div class="movie-info"><h3>Mahavatar Narsimha</h3><p>Animated</p></div></div></a>
+                <a href="newplayer/player.html?id=memoriesofmurder"  class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p89594_p_v8_ag.jpg" class="movie-poster"></div><div class="movie-info"><h3>Memories of Murder</h3><p>Crime</p></div></div></a>
+                <a href="newplayer/player.html?id=msd" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://pix1.wapkizfile.info/download/7e07118c9ad8223a2d1d005fd3fdc96e/filmy4wap+wapkizs+com/M-S-Dhoni-The-Untold-Story-2016-Bollywood-Hindi-Full-Movie-BluRay-HD-ESub-(filmyfly.observer).jpg" class="movie-poster"></div><div class="movie-info"><h3>MS Dhoni: The Untold Story</h3><p>Biography</p></div></div></a>
+                <a href="newplayer/player.html?id=nezha" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://m.media-amazon.com/images/S/pv-target-images/29f1a9e3bb05411727c8327813a1c58c928e780338c4f1de55936b67780d8572.jpg" class="movie-poster"></div><div class="movie-info"><h3>Ne Zha</h3><p>Animated</p></div></div></a>
+                <a href="newplayer/player.html?id=padakkalam" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT_PBYt7QTtcJ-FhDCqHiDd84_lw2bFve8I_jqPLx-m_asz7YLX80ALs2E&s=10" class="movie-poster"></div><div class="movie-info"><h3>Padakkalam</h3><p>Drama</p></div></div></a>
+                <a href="newplayer/player.html?id=pravintambe" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR-jRvsYLBHQiOq0oiH4QHgOomTQfp213ym7jgzmxJxdF2OD7geyy89t0cO&s=10" class="movie-poster"></div><div class="movie-info"><h3>Pravin Tambe</h3><p>Sports</p></div></div></a>
+                <a href="newplayer/player.html?id=pushinboots" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://upload.wikimedia.org/wikipedia/en/7/78/Puss_in_Boots_The_Last_Wish_poster.jpg" class="movie-poster"></div><div class="movie-info"><h3>Puss in Boots</h3><p>Animated</p></div></div></a>
+                <a href="newplayer/player.html?id=raid" data-id="tt7363076" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://m.media-amazon.com/images/M/MV5BZDcwMWZiYjgtYWE5Zi00NDk0LTkyMDctYzgzMzA4YTZlZjBlXkEyXkFqcGc@._V1_.jpg" class="movie-poster"></div><div class="movie-info"><h3>Raid</h3><p>Action</p></div></div></a>
+                <a href="newplayer/player.html?id=raid2" data-id="tt28089700" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRSt3lM5lf1ze5Yx8nw1IOGK72HxXEWzSNfEJqdugPMHyD94hEVvHR5Hfxm&s=10" class="movie-poster"></div><div class="movie-info"><h3>Raid 2</h3><p>Action</p></div></div></a>
+                <a href="newplayer/player.html?id=saiyara" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="images/17.jpg" class="movie-poster"></div><div class="movie-info"><h3>Saiyara</h3><p>Romance</p></div></div></a>
+                <a href="newplayer/player?id=luck&tmdb=585511" class="movie-link" data-id="585511">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/1HOYvwGFioUFL58UVvDRG6beEDm.jpg" class="movie-poster" loading="lazy"></div>
+        <div class="movie-info"><h3>Luck</h3><p>2022 | Bollywood | HD</p></div>
+    </div>
+</a>
+                <a href="newplayer/player.html?id=salimohabbat" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTbhf_bUrTITA4rlncGcv7Yn8iJWJ_QZ65mDmaFnOwTr0OQiIpG0fDg0Trj&s=10" class="movie-poster"></div><div class="movie-info"><h3>Saali Mohabbat</h3><p>Action</p></div></div></a>
+                <a href="newplayer/player.html?id=stand-by-me-doremon-2" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="images/12.jpg" class="movie-poster"></div><div class="movie-info"><h3>Doraemon 2</h3><p>Animated</p></div></div></a>
+                <a href="newplayer/player.html?id=stephen" data-id="tt38681567" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://m.media-amazon.com/images/M/MV5BMTdiOTNhNjItMzk3ZC00YTBlLWE2YjQtZDQ4ZjYyOWNjZjA4XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" class="movie-poster"></div><div class="movie-info"><h3>Stephen</h3><p>Horror</p></div></div></a>
+                <a href="newplayer/player.html?id=strikingrescue" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT4eS6As9vD1v9dj49GMGk25nRQ6j0UqaTsRDYRr4h4dc63jSsF7iFf4cU&s=10" class="movie-poster"></div><div class="movie-info"><h3>Striking Rescue</h3><p>Action</p></div></div></a>
+                <a href="newplayer/player.html?id=teesmaarkhan" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://m.media-amazon.com/images/M/MV5BYjJiZmZkZGYtYjA1OC00MjRkLWFlYTgtYjM4ODBlYWI1MjQwXkEyXkFqcGc@._V1_.jpg" class="movie-poster"></div><div class="movie-info"><h3>Tees Maar Khan</h3><p>Comedy</p></div></div></a>
+                <a href="newplayer/player.html?id=texas-chainsaw" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="images/13.jpg" class="movie-poster"></div><div class="movie-info"><h3>Texas Chainsaw</h3><p>Horror</p></div></div></a>
+                <a href="newplayer/player.html?id=thamma" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQrNTel1Jb41WgqCGnOBv-8n6f_z0UfhMsL_dlyXqnE9Z-6Q6Phx5PzjmU&s=10" class="movie-poster"></div><div class="movie-info"><h3>Thamma</h3><p>Horror</p></div></div></a>
+                <a href="newplayer/player.html?id=theboy" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://imgshare.info/images/2025/07/20/The-Boy-2016.jpg" class="movie-poster"></div><div class="movie-info"><h3>The Boy</h3><p>Horror</p></div></div></a>
+                <a href="newplayer/player.html?id=tholu" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://m.media-amazon.com/images/M/MV5BZTQ1MmE3MjgtN2E4ZC00MTNlLThlZWQtYjIzZjIxZjI1YTkxXkEyXkFqcGc@._V1_.jpg" class="movie-poster"></div><div class="movie-info"><h3>Tholu Bommalata</h3><p>Drama</p></div></div></a>
+                <a href="newplayer/player.html?id=tomandjerry" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://imgshare.info/images/2025/08/11/Tom.and.Jerry.2021..jpg" class="movie-poster"></div><div class="movie-info"><h3>Tom & Jerry</h3><p>Animated</p></div></div></a>
+                <a href="newplayer/player.html?id=transformer" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://m.media-amazon.com/images/M/MV5BZWI1ZDY1YTQtMjRkNy00ZDZhLWE3OTItMTIwNzliY2Y1MTZhXkEyXkFqcGc@._V1_.jpg" class="movie-poster"></div><div class="movie-info"><h3>Transformers</h3><p>Animated</p></div></div></a>
+                <a href="newplayer/player.html?id=udaipur" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSR9j0YPFQWnZQ9EQuwPg-fmmUWplio8H1JwhuQgMq2s6V9DZv9uUFhH0qi&s=10" class="movie-poster"></div><div class="movie-info"><h3>Udaipur Files</h3><p>Drama</p></div></div></a>
+                <a href="newplayer/player.html?id=v" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://upload.wikimedia.org/wikipedia/en/b/b5/V_%28film%29.jpg" class="movie-poster"></div><div class="movie-info"><h3>V</h3><p>Thriller</p></div></div></a>
+                <a href="newplayer/player.html?id=vanvaas" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://images.justwatch.com/poster/323472518/s718/vanvaas.jpg" class="movie-poster"></div><div class="movie-info"><h3>Vanvaas</h3><p>Drama</p></div></div></a>
+                <a href="newplayer/player.html?id=vash" data-id="tt26331750" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="images/14.jpg" class="movie-poster"></div><div class="movie-info"><h3>Vash</h3><p>Horror</p></div></div></a>
+                <a href="newplayer/player.html?id=vash2" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="images/15.jpg" class="movie-poster"></div><div class="movie-info"><h3>Vash Level 2</h3><p>Horror</p></div></div></a>
+                <a href="newplayer/player.html?id=war2" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://m.media-amazon.com/images/M/MV5BNjY5OTg4NTYtZjVkZS00YTZmLWIwNDEtM2Y0ODQyMzM2NTJiXkEyXkFqcGc@._V1_.jpg" class="movie-poster"></div><div class="movie-info"><h3>War 2</h3><p>Action</p></div></div></a>
+                <a href="newplayer/player.html?id=wildrobot" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTFRDKmZfWky_Has4nb59nxC6Ta6Wlk_JFRraBgx4z0NaelG0cLseiInnI&s=10" class="movie-poster"></div><div class="movie-info"><h3>The Wild Robot</h3><p>Animated</p></div></div></a>
+                <a href="newplayer/player.html?id=zootopia2" class="movie-link"><div class="movie-card"><div class="movie-poster-container"><img src="https://images.justwatch.com/poster/336822920/s718/zootopia-2.jpg" class="movie-poster"></div><div class="movie-info"><h3>Zootopia 2</h3><p>Animated</p></div></div></a>
+
+            </div>
+         <!-- Moved requestBox inside the section for better layout -->
+            <div id="requestBox" class="hidden" style="text-align: center; padding: 40px 20px; background: #1a1a1a; border-radius: 12px; margin-top: 20px; border: 1px dashed #444;">
+                <h3 style="color: #0088cc;">🎬 Movie Not Found</h3>
+                <p style="color: #888;">We don't have this one yet. Want us to upload it?</p>
+                <button onclick="sendRequest()" id="reqBtn" style="background: #0088cc; color: white; border: none; padding: 12px 25px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-top: 10px;">
+                    🚀 Request this Movie
+                </button>
+            </div>
+        </section>
+    </main>
+    
+    <footer>
+        <a href="https://github.com/PriyanshuSingh120/priyanshusingh120.github.io" target="_blank"><img src="https://prigames.netlify.app/social/github.png" alt="github" ></a>
+        <a href="https://www.instagram.com/prigames.official/?hl=en" target="_blank"><img src="https://prigames.netlify.app/social/instagram.png" alt="instagram"></a>
+        <a href="https://t.me/prigames" target="_blank"><img src="https://prigames.netlify.app/social/telegram.png" alt="telegram"></a>
+    </footer>
+    
+    <script src="app.js"></script>    
+</body>
+</html> 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CineView Admin Pro | Multi-Server & Integrated Player</title>
+    <script src="https://js.puter.com/v2/"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: #0b0f1a; color: #e2e8f0; overflow-x: hidden; }
+        .glass-card { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .custom-scroll::-webkit-scrollbar { height: 4px; width: 4px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #3b82f6; border-radius: 10px; }
+        input, select, textarea { background: #0f172a !important; border: 1px solid #1e293b !important; color: white !important; }
+        input:focus, textarea:focus { border-color: #3b82f6 !important; outline: none; }
+        
+        .folder-card { border-left: 4px solid #fbbf24; background: rgba(251, 191, 36, 0.1) !important; }
+        .file-card { border-left: 4px solid #3b82f6; background: rgba(59, 130, 246, 0.1) !important; }
+        .vidara-card { border-left: 4px solid #10b981; background: rgba(16, 185, 129, 0.1) !important; }
+        
+        #toast {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            padding: 12px 24px; border-radius: 12px; z-index: 9999;
+            font-weight: bold; font-size: 11px; text-transform: uppercase;
+            display: none; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            max-width: 90vw; text-align: center;
+        }
+        .card-active:active { transform: scale(0.95); opacity: 0.8; }
+    </style>
+</head>
+<body class="p-4 md:p-10 font-sans">
+
+<div id="toast" class="bg-blue-600 text-white tracking-widest">Notification</div>
+
+<div class="max-w-6xl mx-auto space-y-6">
+    <!-- Header Section -->
+    <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+        <div>
+            <h1 class="text-4xl font-black italic text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-indigo-500 tracking-tighter">CINEVIEW PRO</h1>
+            <p class="text-slate-500 text-[10px] font-bold uppercase tracking-widest">Master Admin • Multi-Server & Integrated Player Manager</p>
+        </div>
+
+        <!-- Upload Status Switcher -->
+        <div class="flex bg-slate-900 p-1.5 rounded-2xl border border-slate-800 gap-1">
+            <button id="modeFirstBtn" onclick="setUploadMode('first')" class="px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider bg-blue-600 text-white transition-all">
+                🆕 First Time Upload
+            </button>
+            <button id="modeExistingBtn" onclick="setUploadMode('existing')" class="px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider text-slate-400 hover:text-white transition-all">
+                ➕ Already Uploaded (Add Server)
+            </button>
+        </div>
+    </div>
+
+    <!-- Already Uploaded Banner / Quick JS Loader -->
+    <div id="existingModeBanner" class="hidden glass-card rounded-3xl p-5 border border-amber-500/30 space-y-3">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2">
+            <div>
+                <h3 class="text-xs font-black text-amber-400 uppercase tracking-widest">⚡ Add New Server to Already Uploaded Title</h3>
+                <p class="text-[11px] text-slate-400">Select the movie/series below OR paste its existing JS block to auto-detect the next server number.</p>
+            </div>
+            <button onclick="document.getElementById('jsPasteDrawer').classList.toggle('hidden')" class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase">
+                📋 Paste Existing JS (Optional)
+            </button>
+        </div>
+        <div id="jsPasteDrawer" class="hidden space-y-2 pt-2 border-t border-slate-800">
+            <textarea id="importJSInput" rows="3" placeholder='Paste existing "slug": { ... } from player.js to merge new server automatically...' class="w-full p-3 rounded-xl text-xs font-mono"></textarea>
+            <button onclick="parseExistingJS()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-4 py-2 rounded-xl text-[10px] uppercase tracking-wider">
+                Merge Into Editor
+            </button>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Left Column: Search & Explorer -->
+        <div class="space-y-6">
+            <!-- Mode & TMDB Search -->
+            <div class="glass-card rounded-3xl p-6 space-y-4">
+                <div class="flex gap-2">
+                    <select id="contentType" onchange="toggleType()" class="w-32 p-3 rounded-xl text-xs font-bold outline-none cursor-pointer">
+                        <option value="movie">Movie</option>
+                        <option value="series">Series</option>
+                    </select>
+                    <input type="text" id="apiSearch" oninput="searchTMDB()" placeholder="Search Title or enter TMDB ID..." class="flex-grow p-3 rounded-xl text-sm outline-none">
+                </div>
+                <div id="tmdbResults" class="flex gap-3 overflow-x-auto pb-4 custom-scroll min-h-[140px]">
+                    <p class="text-slate-600 text-xs italic py-10 w-full text-center">Type title or ID to search...</p>
+                </div>
+                <div id="seasonWrapper" class="hidden bg-indigo-500/10 p-4 rounded-2xl border border-indigo-500/20">
+                    <label class="text-[10px] font-bold text-indigo-400 uppercase mb-2 block">Season Selector</label>
+                    <select id="seasonPicker" onchange="applySeason(this.value)" class="w-full p-3 rounded-xl text-xs outline-none"></select>
+                </div>
+            </div>
+
+            <!-- UNIFIED DUAL-HOST REMOTE UPLOADER (VIDARA = SERVER 1, ABYSS = SERVER 2) -->
+            <div class="glass-card rounded-3xl p-6 border border-emerald-500/30 space-y-4">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                    <div>
+                        <h3 class="text-xs font-black text-emerald-400 uppercase tracking-widest">☁️ Unified Remote Uploader</h3>
+                        <p class="text-[10px] text-slate-400">Auto-strips <code class="text-emerald-300">?usp=sharing</code> • Vidara → Server 1 | Abyss → Server 2</p>
+                    </div>
+                    <button onclick="document.getElementById('abyssAuthBox').classList.toggle('hidden')" class="text-[9px] bg-blue-500/20 hover:bg-blue-500/30 text-blue-300 border border-blue-500/30 px-2.5 py-1 rounded-lg font-black uppercase">
+                        🔑 Abyss Token
+                    </button>
+                </div>
+
+                <!-- Collapsible Abyss Bearer Token / Login Drawer (Saved in localStorage) -->
+                <div id="abyssAuthBox" class="hidden bg-slate-900/90 p-3.5 rounded-2xl border border-blue-500/20 space-y-2.5">
+                    <div class="flex justify-between items-center">
+                        <span class="text-[9px] font-black text-blue-400 uppercase tracking-wider">Abyss Bearer Token (Required for Remote Drive)</span>
+                        <span id="abyssTokenBadge" class="text-[9px] text-slate-500 font-mono">Not Set</span>
+                    </div>
+                    <input type="password" id="abyssBearerInput" oninput="saveAbyssToken(this.value)" placeholder="Paste Abyss JWT token (saved automatically)..." class="w-full p-2.5 rounded-xl text-xs font-mono">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+                        <input type="email" id="abyssLoginEmail" placeholder="Abyss email..." class="p-2 rounded-xl text-[11px]">
+                        <input type="password" id="abyssLoginPass" placeholder="Abyss password..." class="p-2 rounded-xl text-[11px]">
+                        <button onclick="fetchAbyssJwtToken()" class="bg-blue-600 hover:bg-blue-500 text-white font-black py-2 px-3 rounded-xl text-[10px] uppercase">
+                            Login &amp; Save Token
+                        </button>
+                    </div>
+                </div>
+
+                <div id="dualUploadStatus" class="text-[10px] text-slate-400 font-mono">Ready</div>
+
+                <!-- Single URL Input -->
+                <div class="space-y-2">
+                    <input 
+                        type="url" 
+                        id="dualRemoteUrlInput" 
+                        oninput="cleanDriveShareInput(this)" 
+                        placeholder="Paste Google Drive link (https://drive.google.com/file/d/.../view?usp=sharing) or direct URL..." 
+                        class="w-full p-3 rounded-xl text-xs font-mono"
+                    >
+                </div>
+
+                <!-- Destination Host Checkboxes & Trigger -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <div class="flex items-center gap-4">
+                        <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold text-emerald-300 select-none">
+                            <input type="checkbox" id="chkUploadVidara" checked class="w-4 h-4 rounded accent-emerald-500 cursor-pointer">
+                            <span>Vidara <span class="text-[9px] text-slate-400 font-normal">(Server 1)</span></span>
+                        </label>
+                        <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold text-blue-300 select-none">
+                            <input type="checkbox" id="chkUploadAbyss" checked class="w-4 h-4 rounded accent-blue-500 cursor-pointer">
+                            <span>Abyss <span class="text-[9px] text-slate-400 font-normal">(Server 2)</span></span>
+                        </label>
+                    </div>
+
+                    <button id="dualRemoteUploadBtn" onclick="runDualRemoteUpload()" class="bg-gradient-to-r from-emerald-600 to-blue-600 hover:from-emerald-500 hover:to-blue-500 text-white font-black px-5 py-2.5 rounded-xl text-[10px] uppercase tracking-wider shadow-lg transition-all">
+                        🚀 Upload to Selected
+                    </button>
+                </div>
+            </div>
+
+            <!-- SECTION 1: ABYSS LIBRARY (ROUTES TO SERVER 2) -->
+            <div class="glass-card rounded-3xl p-6 border border-blue-500/20">
+                <div class="flex justify-between items-center mb-4">
+                    <div class="flex items-center gap-2">
+                        <h3 class="text-xs font-black text-blue-400 uppercase tracking-widest">Abyss Library</h3>
+                        <button id="abyssBack" onclick="fetchAbyss(null)" class="hidden text-[9px] bg-slate-800 px-2 py-1 rounded text-white border border-slate-700">← ROOT</button>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="text-[9px] bg-blue-500/20 text-blue-400 border border-blue-500/30 px-2 py-0.5 rounded font-bold uppercase">Auto-Target: Server 2</span>
+                        <button onclick="fetchAbyss(currentFolderId)" class="text-[10px] text-blue-500 font-bold uppercase hover:underline">Refresh</button>
+                    </div>
+                </div>
+                <div id="abyssList" class="flex gap-3 overflow-x-auto pb-4 custom-scroll min-h-[110px]">
+                    <p class="text-slate-700 text-[10px] italic">Accessing resources...</p>
+                </div>
+                <div id="pathLabel" class="text-[9px] text-slate-500 mt-2 uppercase tracking-tighter italic font-bold">Location: Root</div>
+            </div>
+
+            <!-- SECTION 2: VIDARA LIBRARY (ROUTES TO SERVER 1) -->
+            <div class="glass-card rounded-3xl p-6 border border-emerald-500/20 space-y-4">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                    <div class="flex items-center gap-2">
+                        <h3 class="text-xs font-black text-emerald-400 uppercase tracking-widest">Vidara Library</h3>
+                        <button id="vidaraBack" onclick="fetchVidara(0)" class="hidden text-[9px] bg-slate-800 px-2 py-1 rounded text-white border border-slate-700">← ROOT</button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[9px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded font-bold uppercase">Auto-Target: Server 1</span>
+                        <button onclick="fetchVidara(currentVidaraFolderId)" class="text-[10px] text-emerald-400 font-bold uppercase hover:underline">Refresh</button>
+                    </div>
+                </div>
+
+                <!-- Vidara Search & Bulk Folder Import -->
+                <div class="flex gap-2">
+                    <input type="text" id="vidaraSearchInput" oninput="debounceVidaraSearch()" placeholder="Filter Vidara files by title..." class="flex-grow p-2.5 rounded-xl text-xs outline-none">
+                    <button id="vidaraImportAllBtn" onclick="importAllVidaraFolder()" class="hidden bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-xl text-[9px] font-black uppercase tracking-wider whitespace-nowrap">
+                        + Import All Eps (Srv 1)
+                    </button>
+                </div>
+
+                <!-- Vidara Horizontal Browser -->
+                <div id="vidaraList" class="flex gap-3 overflow-x-auto pb-4 custom-scroll min-h-[110px]">
+                    <p class="text-slate-700 text-[10px] italic">Loading Vidara library...</p>
+                </div>
+                <div id="vidaraPathLabel" class="text-[9px] text-slate-500 uppercase tracking-tighter italic font-bold">Location: Root</div>
+            </div>
+
+            <!-- Quick Iframe / Embed Code Extractor -->
+            <div class="glass-card rounded-3xl p-6 space-y-3 border border-indigo-500/20">
+                <div class="flex justify-between items-center">
+                    <label class="text-[10px] font-black text-indigo-400 uppercase tracking-widest">⚡ Quick Iframe / Embed Extractor</label>
+                    <span class="text-[9px] text-slate-500 font-bold">Auto-extracts src="..." from &lt;div&gt;/&lt;iframe&gt;</span>
+                </div>
+                <div class="flex gap-2">
+                    <input type="text" id="rawEmbedInput" placeholder='Paste <div...><iframe src="https://vidara.so/v/..."> or raw URL...' class="flex-grow p-3 rounded-xl text-xs font-mono">
+                    <button onclick="injectQuickEmbed()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-black px-4 py-2 rounded-xl text-[10px] uppercase tracking-wider whitespace-nowrap">
+                        + Add to Server
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Meta & Multi-Server Form -->
+        <div class="glass-card rounded-3xl p-6 space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+                <div class="col-span-2">
+                    <label class="text-[10px] font-bold text-slate-500 uppercase">Title</label>
+                    <input type="text" id="mName" oninput="updateOutputs()" class="w-full p-3 rounded-xl text-sm outline-none">
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-slate-500 uppercase">Slug / ID</label>
+                    <input type="text" id="mId" oninput="updateOutputs()" class="w-full p-3 rounded-xl text-sm outline-none">
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-slate-500 uppercase">Year</label>
+                    <input type="text" id="mYear" oninput="updateOutputs()" class="w-full p-3 rounded-xl text-sm outline-none">
+                </div>
+            </div>
+
+            <!-- Genre & Poster -->
+            <div id="firstTimeMetaFields" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="text-[10px] font-bold text-slate-500 uppercase">Genres (Comma separated)</label>
+                    <input type="text" id="mGenre" placeholder="Action, Animated, Sci-Fi" oninput="updateOutputs()" class="w-full p-3 rounded-xl text-sm outline-none">
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-slate-500 uppercase">Poster URL</label>
+                    <input type="text" id="mImg" oninput="updateOutputs()" class="w-full p-3 rounded-xl text-sm outline-none">
+                </div>
+            </div>
+
+            <!-- IMDb ID & HDPlay4u Default Server Bar -->
+            <div class="bg-purple-500/10 p-3.5 rounded-2xl border border-purple-500/25 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2 flex-grow">
+                    <label for="mImdb" class="text-[10px] font-black text-purple-300 uppercase whitespace-nowrap">IMDb ID:</label>
+                    <input type="text" id="mImdb" oninput="syncHdPlay4uServer(true)" placeholder="tt1726592" class="w-36 p-2 rounded-xl text-xs font-mono">
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] font-bold text-purple-200 select-none ml-1">
+                        <input type="checkbox" id="chkAutoHdPlay4u" checked onchange="syncHdPlay4uServer(true)" class="w-3.5 h-3.5 rounded accent-purple-500 cursor-pointer">
+                        <span>Auto HDPlay4u</span>
+                    </label>
+                </div>
+                <button type="button" onclick="syncHdPlay4uServer(true)" class="bg-purple-600 hover:bg-purple-500 text-white px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-wider">
+                    ⚡ Sync HDPlay4u
+                </button>
+            </div>
+
+            <!-- MULTI-SERVER SECTION -->
+            <div class="bg-slate-900/90 p-4 rounded-2xl border border-slate-800 space-y-4">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                    <div id="serverTabs" class="flex flex-wrap gap-1.5"></div>
+                    <button onclick="addServer()" class="bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase">
+                        + Add Server
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-800">
+                    <div>
+                        <label class="text-[9px] font-bold text-slate-500 uppercase block mb-1">Server Label</label>
+                        <input type="text" id="activeServerName" oninput="renameActiveServer(this.value)" class="w-full p-2.5 rounded-xl text-xs font-bold">
+                    </div>
+                    <div>
+                        <label class="text-[9px] font-bold text-slate-500 uppercase block mb-1">Player Type (For this Server)</label>
+                        <select id="activeServerMode" onchange="changeServerMode(this.value)" class="w-full p-2.5 rounded-xl text-xs font-bold cursor-pointer">
+                            <option value="single">🎬 Direct Single Player (Integrated / Movie)</option>
+                            <option value="episodes">📺 Episode-Wise List (Separate Ep Links)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Single / Integrated Player Box -->
+                <div id="singlePlayerBox">
+                    <div class="flex justify-between items-center mb-1">
+                        <label class="text-[10px] font-bold text-slate-400 uppercase">
+                            Direct Embed URL / &lt;iframe&gt; for <span class="activeServerLabel text-blue-400">Server 1</span>
+                        </label>
+                        <span class="text-[9px] text-emerald-400 font-bold">No external Ep dropdown needed</span>
+                    </div>
+                    <input type="text" id="mSrc" placeholder='Paste https://vidara.so/v/... or full <div><iframe>...</iframe></div>' oninput="handleSingleLinkInput(this.value)" class="w-full p-3 rounded-xl text-xs font-mono">
+                </div>
+
+                <!-- Episode-Wise Box -->
+                <div id="episodeListBox" class="hidden">
+                    <div class="flex justify-between items-center mb-1">
+                        <label class="text-[10px] font-bold text-slate-400 uppercase">
+                            Episode Links for <span class="activeServerLabel text-blue-400">Server 1</span> (1 per line)
+                        </label>
+                        <button onclick="clearEps()" class="text-[9px] text-red-500 font-bold uppercase">Clear List</button>
+                    </div>
+                    <textarea id="mEpisodes" rows="4" oninput="handleEpisodeLinksInput(this.value)" placeholder="Paste episode URLs or <iframe> codes line-by-line..." class="w-full p-3 rounded-xl text-xs outline-none font-mono"></textarea>
+                </div>
+
+                <div class="flex justify-end">
+                    <button id="removeServerBtn" onclick="removeActiveServer()" class="hidden text-[10px] text-red-400 hover:text-red-300 font-bold uppercase">
+                        🗑️ Delete This Server
+                    </button>
+                </div>
+            </div>
+            
+            <input type="hidden" id="mTmdb">
+
+            <!-- Telegram Action -->
+            <button id="telegramBtn" onclick="triggerTelegram()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-black py-4 rounded-2xl shadow-xl shadow-blue-900/30 transition-all uppercase tracking-widest text-sm flex items-center justify-center gap-3">
+                📢 SEND TO TELEGRAM
+            </button>
+        </div>
+    </div>
+
+    <!-- Codes Output Area -->
+    <div class="glass-card rounded-3xl p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+            <div class="flex justify-between items-center mb-2">
+                <label id="outJSLabel" class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">JavaScript Data Object (Full Entry)</label>
+                <button onclick="copyText('outJS')" class="text-[10px] text-blue-400 font-bold uppercase hover:underline">Copy JS</button>
+            </div>
+            <textarea id="outJS" rows="11" readonly class="w-full p-4 rounded-2xl text-[10px] font-mono text-blue-400 outline-none" onclick="this.select()"></textarea>
+        </div>
+        <div>
+            <div class="flex justify-between items-center mb-2">
+                <label id="outHTMLLabel" class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">HTML Card Snippet</label>
+                <button onclick="copyText('outHTML')" class="text-[10px] text-indigo-400 font-bold uppercase hover:underline">Copy HTML</button>
+            </div>
+            <textarea id="outHTML" rows="11" readonly class="w-full p-4 rounded-2xl text-[10px] font-mono text-indigo-400 outline-none" onclick="this.select()"></textarea>
+        </div>
+    </div>
+</div>
+
+<script>
+/**
+ * Configuration & State
+ */
+const TMDB_API = 'dc691868b09daaabe9acc238ed898cf7';
+const ABYSS_API = '391ea7f7e967589e017d3b3924b1c33f';
+const VIDARA_API = '0994a9acdbc4a067e60f3e00355ad4f943103790088a2a6e22cc72f0a1e2086b';
+const TG_TOKEN = '7287243554:AAHa43wD_V2roGLep1aQgKHn0vqXHYlFp-M';
+const TG_CHAT = '-1003605866054';
+const IMG_BASE = 'https://image.tmdb.org/t/p/w500';
+
+const GENRE_MAP = {
+    28: "Action", 12: "Adventure", 16: "Animated", 35: "Comedy", 80: "Crime", 
+    99: "Documentary", 18: "Drama", 10751: "Family", 14: "Fantasy", 36: "History", 
+    27: "Horror", 10402: "Music", 9648: "Mystery", 10749: "Romance", 878: "Sci-Fi", 
+    10770: "TV Movie", 53: "Thriller", 10752: "War", 37: "Western", 10759: "Action & Adventure",
+    10762: "Kids", 10763: "News", 10764: "Reality", 10765: "Sci-Fi & Fantasy", 
+    10766: "Soap", 10767: "Talk", 10768: "War & Politics"
+};
+
+let currentSeasons = [];
+let selectedMovie = null;
+let selectedSeasonNum = null;
+let selectedSeasonEpCount = 0;
+let currentFolderId = null;
+
+// Vidara state
+let currentVidaraFolderId = 0;
+let currentVidaraVideos = [];
+let vidaraSearchTimer = null;
+
+// 'first' = First Time Upload | 'existing' = Already Uploaded (Add Server 2/3)
+let uploadMode = 'first';
+let hasLoadedFullExistingObj = false;
+
+// Each server holds: { name: "Server 1", mode: "single" | "episodes", src: "", episodes: [], isHdPlay4u?: boolean }
+let servers = [
+    { name: "Server 1", mode: "single", src: "", episodes: [] }
+];
+let activeServerIndex = 0;
+
+window.onload = () => {
+    loadSavedAbyssToken();
+    renderServerTabs();
+    fetchAbyss();
+    fetchVidara(0);
+    updateOutputs();
+};
+
+function showToast(msg, color = "bg-blue-600") {
+    const toast = document.getElementById('toast');
+    toast.innerText = msg;
+    toast.className = `${color} text-white tracking-widest px-6 py-3 rounded-xl`;
+    toast.style.display = 'block';
+    setTimeout(() => { toast.style.display = 'none'; }, 3500);
+}
+
+function copyText(id) {
+    const el = document.getElementById(id);
+    el.select();
+    navigator.clipboard.writeText(el.value);
+    showToast("Copied to Clipboard!", "bg-emerald-600");
+}
+
+async function safeParseResponse(res) {
+    let rawText = "";
+    try {
+        rawText = await res.text();
+    } catch (e) {
+        rawText = "";
+    }
+    if (!rawText || !rawText.trim()) return { _empty: true };
+    try {
+        return JSON.parse(rawText);
+    } catch (e) {
+        return { _raw: rawText };
+    }
+}
+
+/**
+ * Abyss JWT Bearer Token Management
+ */
+function loadSavedAbyssToken() {
+    try {
+        const saved = localStorage.getItem('cineview_abyss_jwt') || '';
+        if (saved) {
+            document.getElementById('abyssBearerInput').value = saved;
+            document.getElementById('abyssTokenBadge').innerText = 'Saved ✓';
+            document.getElementById('abyssTokenBadge').className = 'text-[9px] text-emerald-400 font-bold';
+        }
+    } catch (_) {}
+}
+
+function saveAbyssToken(val) {
+    const clean = (val || '').trim();
+    try { localStorage.setItem('cineview_abyss_jwt', clean); } catch (_) {}
+    const badge = document.getElementById('abyssTokenBadge');
+    if (clean) {
+        badge.innerText = 'Saved ✓';
+        badge.className = 'text-[9px] text-emerald-400 font-bold';
+    } else {
+        badge.innerText = 'Not Set';
+        badge.className = 'text-[9px] text-slate-500 font-mono';
+    }
+}
+
+async function fetchAbyssJwtToken() {
+    const email = document.getElementById('abyssLoginEmail').value.trim();
+    const password = document.getElementById('abyssLoginPass').value;
+    if (!email || !password) return showToast("Enter Abyss email & password!", "bg-amber-600");
+
+    try {
+        const res = await puter.net.fetch('https://api.abyss.to/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        });
+        const data = await safeParseResponse(res);
+        if (data?.token) {
+            document.getElementById('abyssBearerInput').value = data.token;
+            saveAbyssToken(data.token);
+            showToast("Abyss Token Saved!", "bg-emerald-600");
+        } else {
+            showToast(data?.message || `Login failed (${res.status})`, "bg-red-600");
+        }
+    } catch (e) {
+        showToast("Abyss login error!", "bg-red-600");
+    }
+}
+
+function setUploadMode(mode) {
+    uploadMode = mode;
+    const isExisting = mode === 'existing';
+
+    document.getElementById('modeFirstBtn').className = isExisting
+        ? "px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider text-slate-400 hover:text-white transition-all"
+        : "px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider bg-blue-600 text-white transition-all";
+
+    document.getElementById('modeExistingBtn').className = isExisting
+        ? "px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider bg-amber-500 text-slate-950 transition-all"
+        : "px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider text-slate-400 hover:text-white transition-all";
+
+    document.getElementById('existingModeBanner').classList.toggle('hidden', !isExisting);
+    document.getElementById('firstTimeMetaFields').classList.toggle('hidden', isExisting && !hasLoadedFullExistingObj);
+
+    if (isExisting && servers.length === 1 && !servers[0].src && servers[0].episodes.length === 0) {
+        servers[0].name = "Server 2";
+        renderServerTabs();
+    } else if (!isExisting && servers.length === 1 && servers[0].name === "Server 2") {
+        servers[0].name = "Server 1";
+        renderServerTabs();
+    }
+
+    updateOutputs();
+}
+
+function extractCleanUrl(raw) {
+    if (!raw) return "";
+    const trimmed = raw.trim();
+    const iframeMatch = trimmed.match(/<iframe[^>]+src=["']([^"']+)["']/i);
+    if (iframeMatch && iframeMatch[1]) {
+        return iframeMatch[1].trim();
+    }
+    return trimmed;
+}
+
+/**
+ * Multi-Server Management
+ */
+function renderServerTabs() {
+    const container = document.getElementById('serverTabs');
+    container.innerHTML = '';
+
+    servers.forEach((srv, idx) => {
+        const btn = document.createElement('button');
+        const isActive = idx === activeServerIndex;
+        btn.className = `px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all ${
+            isActive 
+            ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/40' 
+            : 'bg-slate-800 text-slate-400 hover:text-white'
+        }`;
+        const badge = srv.mode === 'episodes' ? '📺' : '🎬';
+        btn.innerText = `${badge} ${srv.name}`;
+        btn.onclick = () => switchServer(idx);
+        container.appendChild(btn);
+    });
+
+    const current = servers[activeServerIndex];
+    document.getElementById('activeServerName').value = current.name;
+    document.getElementById('activeServerMode').value = current.mode;
+    document.querySelectorAll('.activeServerLabel').forEach(el => el.innerText = current.name);
+
+    const isEpMode = current.mode === 'episodes';
+    document.getElementById('singlePlayerBox').classList.toggle('hidden', isEpMode);
+    document.getElementById('episodeListBox').classList.toggle('hidden', !isEpMode);
+
+    document.getElementById('removeServerBtn').classList.toggle('hidden', servers.length <= 1);
+
+    document.getElementById('mSrc').value = current.src || "";
+    document.getElementById('mEpisodes').value = (current.episodes || []).join('\n');
+}
+
+function switchServer(idx) {
+    activeServerIndex = idx;
+    renderServerTabs();
+}
+
+function changeServerMode(newMode) {
+    servers[activeServerIndex].mode = newMode;
+    renderServerTabs();
+    updateOutputs();
+}
+
+function addServer() {
+    const nextNum = servers.length + (uploadMode === 'existing' && !hasLoadedFullExistingObj ? 2 : 1);
+    servers.push({ name: `Server ${nextNum}`, mode: 'single', src: "", episodes: [] });
+    activeServerIndex = servers.length - 1;
+    renderServerTabs();
+    updateOutputs();
+    showToast(`Added Server ${nextNum}`);
+}
+
+function renameActiveServer(newName) {
+    servers[activeServerIndex].name = newName || `Server ${activeServerIndex + 1}`;
+    renderServerTabs();
+    updateOutputs();
+}
+
+function removeActiveServer() {
+    if (servers.length <= 1) return;
+    servers.splice(activeServerIndex, 1);
+    activeServerIndex = Math.max(0, activeServerIndex - 1);
+    renderServerTabs();
+    updateOutputs();
+    showToast("Server Removed", "bg-red-600");
+}
+
+function handleSingleLinkInput(val) {
+    const clean = extractCleanUrl(val);
+    if (clean !== val) {
+        document.getElementById('mSrc').value = clean;
+        showToast("Extracted Iframe SRC!");
+    }
+    servers[activeServerIndex].src = clean;
+    updateOutputs();
+}
+
+function handleEpisodeLinksInput(val) {
+    const lines = val.split('\n');
+    const cleanedLines = lines.map(line => extractCleanUrl(line));
+    
+    if (lines.some((l, i) => l.trim() !== cleanedLines[i] && l.includes('<iframe'))) {
+        document.getElementById('mEpisodes').value = cleanedLines.join('\n');
+        showToast("Extracted Episode SRC!");
+    }
+    
+    servers[activeServerIndex].episodes = cleanedLines.filter(l => l !== "");
+    updateOutputs();
+}
+
+function injectQuickEmbed() {
+    const raw = document.getElementById('rawEmbedInput').value;
+    const clean = extractCleanUrl(raw);
+    if (!clean) return showToast("Paste a link or iframe first!", "bg-orange-600");
+
+    const currentSrv = servers[activeServerIndex];
+    if (currentSrv.mode === 'single') {
+        currentSrv.src = clean;
+        document.getElementById('mSrc').value = clean;
+    } else {
+        currentSrv.episodes.push(clean);
+        document.getElementById('mEpisodes').value = currentSrv.episodes.join('\n');
+    }
+
+    document.getElementById('rawEmbedInput').value = '';
+    updateOutputs();
+    showToast(`Added to ${currentSrv.name}!`, "bg-indigo-600");
+}
+
+function parseExistingJS() {
+    let raw = document.getElementById('importJSInput').value.trim();
+    if (!raw) return showToast("Paste JS code first!", "bg-orange-600");
+
+    try {
+        raw = raw.replace(/,\s*$/, '');
+        const keyMatch = raw.match(/^["']?([^"':\s]+)["']?\s*:\s*(\{[\s\S]*\})$/);
+        let slug = "";
+        let objStr = raw;
+
+        if (keyMatch) {
+            slug = keyMatch[1];
+            objStr = keyMatch[2];
+        }
+
+        const parsed = new Function(`return (${objStr})`)();
+        const isSeries = Boolean(parsed.isSeries || parsed.type === 'series' || (parsed.episodes && parsed.episodes.length > 0));
+        
+        document.getElementById('contentType').value = isSeries ? 'series' : 'movie';
+        document.getElementById('mName').value = parsed.title || "";
+        document.getElementById('mId').value = slug || (parsed.title || "").toLowerCase().replace(/[^a-z0-9]/g, '-');
+        document.getElementById('mYear').value = parsed.year || "";
+        document.getElementById('mGenre').value = parsed.genre || "";
+        document.getElementById('mImg').value = parsed.img || "";
+        document.getElementById('mTmdb').value = parsed.tmdb || "";
+        if (parsed.imdb) document.getElementById('mImdb').value = parsed.imdb;
+
+        if (Array.isArray(parsed.servers) && parsed.servers.length > 0) {
+            servers = parsed.servers.map((s, i) => {
+                const hasEps = Array.isArray(s.episodes) && s.episodes.length > 0;
+                const isHd = /hdplay4u\.tv/i.test(s.src || '') || (hasEps && /hdplay4u\.tv/i.test(s.episodes[0] || ''));
+                return {
+                    name: s.name || `Server ${i + 1}`,
+                    mode: hasEps ? 'episodes' : 'single',
+                    src: s.src || "",
+                    episodes: hasEps ? [...s.episodes] : [],
+                    isHdPlay4u: isHd
+                };
+            });
+        } else {
+            const hasEps = Array.isArray(parsed.episodes) && parsed.episodes.length > 0;
+            servers = [{
+                name: "Server 1",
+                mode: hasEps ? 'episodes' : 'single',
+                src: parsed.src || "",
+                episodes: hasEps ? [...parsed.episodes] : []
+            }];
+        }
+
+        const nextNum = servers.length + 1;
+        servers.push({ name: `Server ${nextNum}`, mode: "single", src: "", episodes: [] });
+        activeServerIndex = servers.length - 1;
+        hasLoadedFullExistingObj = true;
+        document.getElementById('firstTimeMetaFields').classList.remove('hidden');
+
+        selectedMovie = { id: parsed.tmdb, title: parsed.title, name: parsed.title };
+        renderServerTabs();
+        updateOutputs();
+        showToast(`Loaded! Ready to add Server ${nextNum}`, "bg-amber-600");
+    } catch (e) {
+        console.error(e);
+        showToast("Invalid JS Object Format!", "bg-red-600");
+    }
+}
+
+function toggleType() {
+    const isSeries = document.getElementById('contentType').value === 'series';
+    document.getElementById('seasonWrapper').classList.add('hidden');
+    document.getElementById('tmdbResults').innerHTML = '<p class="text-slate-600 text-xs italic py-10 w-full text-center">Type title or ID to search...</p>';
+    selectedSeasonNum = null;
+    selectedSeasonEpCount = 0;
+    
+    if (uploadMode === 'first' && servers.length === 1 && !servers[0].src && servers[0].episodes.length === 0) {
+        servers[0].mode = isSeries ? 'episodes' : 'single';
+        renderServerTabs();
+    }
+
+    currentFolderId = null;
+    fetchAbyss();
+    fetchVidara(currentVidaraFolderId);
+    syncHdPlay4uServer(false);
+    updateOutputs();
+}
+
+function clearEps() {
+    servers[activeServerIndex].episodes = [];
+    document.getElementById('mEpisodes').value = '';
+    updateOutputs();
+}
+
+/**
+ * ==========================================
+ * DEFAULT HDPLAY4U SERVER AUTO-GENERATOR
+ * Movie:  https://hdplay4u.tv/{imdbId}
+ * Series: https://hdplay4u.tv/series/{imdbId}/s-{01}/ep-{01..N}
+ * ==========================================
+ */
+function pad2(num) {
+    return String(num).padStart(2, '0');
+}
+
+function buildHdPlay4uPayload(imdbId, isSeries, seasonNum, epCount) {
+    const cleanImdb = imdbId.trim();
+    if (!isSeries) {
+        return {
+            mode: 'single',
+            src: `https://hdplay4u.tv/${cleanImdb}`,
+            episodes: []
+        };
+    }
+
+    const sNum = Number(seasonNum) || 1;
+    const totalEps = Math.max(Number(epCount) || 1, 1);
+    const epUrls = [];
+    for (let ep = 1; ep <= totalEps; ep++) {
+        epUrls.push(`https://hdplay4u.tv/series/${cleanImdb}/s-${pad2(sNum)}/ep-${pad2(ep)}`);
+    }
+    return {
+        mode: 'episodes',
+        src: '',
+        episodes: epUrls
+    };
+}
+
+function syncHdPlay4uServer(notify = false) {
+    const autoEnabled = document.getElementById('chkAutoHdPlay4u').checked;
+    const imdbId = document.getElementById('mImdb').value.trim();
+    const isSeries = document.getElementById('contentType').value === 'series';
+
+    // Locate existing HDPlay4u server if present
+    let hdIdx = servers.findIndex(s => s.isHdPlay4u || /hdplay4u/i.test(s.name) || /hdplay4u\.tv/i.test(s.src || '') || (s.episodes && /hdplay4u\.tv/i.test(s.episodes[0] || '')));
+
+    if (!autoEnabled || !imdbId) {
+        if (hdIdx !== -1 && !autoEnabled) {
+            servers.splice(hdIdx, 1);
+            if (servers.length === 0) {
+                servers.push({ name: "Server 1", mode: isSeries ? 'episodes' : 'single', src: "", episodes: [] });
+            }
+            activeServerIndex = Math.min(activeServerIndex, servers.length - 1);
+            renderServerTabs();
+            updateOutputs();
+        }
+        return;
+    }
+
+    // Ensure Vidara (Server 1) & Abyss (Server 2) slots exist first so HDPlay4u becomes Server 3 by default
+    const defaultMode = isSeries ? 'episodes' : 'single';
+    if (!servers[0]) servers[0] = { name: "Server 1", mode: defaultMode, src: "", episodes: [] };
+    if (!servers[1]) servers[1] = { name: "Server 2", mode: defaultMode, src: "", episodes: [] };
+
+    const payload = buildHdPlay4uPayload(imdbId, isSeries, selectedSeasonNum, selectedSeasonEpCount);
+
+    if (hdIdx === -1) {
+        const nextNum = servers.length + 1;
+        servers.push({
+            name: `Server ${nextNum} (HDPlay4u)`,
+            mode: payload.mode,
+            src: payload.src,
+            episodes: payload.episodes,
+            isHdPlay4u: true
+        });
+        hdIdx = servers.length - 1;
+    } else {
+        servers[hdIdx].mode = payload.mode;
+        servers[hdIdx].src = payload.src;
+        servers[hdIdx].episodes = payload.episodes;
+        servers[hdIdx].isHdPlay4u = true;
+    }
+
+    renderServerTabs();
+    updateOutputs();
+    if (notify) {
+        showToast(`Synced HDPlay4u (${imdbId})!`, "bg-purple-600");
+    }
+}
+
+/**
+ * ==========================================
+ * UNIFIED REMOTE UPLOADER & SERVER SLOTS
+ * Vidara = Server 1 (index 0) | Abyss = Server 2 (index 1)
+ * ==========================================
+ */
+function sanitizeShareUrl(rawUrl) {
+    if (!rawUrl) return "";
+    let cleaned = rawUrl.trim();
+    cleaned = cleaned.replace(/([?&])usp=sharing(&.*)?$/i, '');
+    if (/drive\.google\.com/i.test(cleaned)) {
+        cleaned = cleaned.split('?')[0];
+    }
+    return cleaned;
+}
+
+function cleanDriveShareInput(inputEl) {
+    const cleaned = sanitizeShareUrl(inputEl.value);
+    if (cleaned !== inputEl.value) {
+        inputEl.value = cleaned;
+    }
+}
+
+function extractDriveFileId(input) {
+    const trimmed = sanitizeShareUrl(input);
+    const patterns = [
+        /\/file\/d\/([a-zA-Z0-9_-]+)/,
+        /[?&]id=([a-zA-Z0-9_-]+)/,
+        /\/d\/([a-zA-Z0-9_-]+)/
+    ];
+    for (const rx of patterns) {
+        const match = trimmed.match(rx);
+        if (match && match[1]) return match[1];
+    }
+    return null;
+}
+
+function ensureHostServerSlot(host) {
+    const isSeries = document.getElementById('contentType').value === 'series';
+    const defaultMode = isSeries ? 'episodes' : 'single';
+
+    if (host === 'vidara') {
+        if (!servers[0]) {
+            servers[0] = { name: "Server 1", mode: defaultMode, src: "", episodes: [] };
+        }
+        if (!servers[0].name) servers[0].name = "Server 1";
+        return 0;
+    }
+
+    if (host === 'abyss') {
+        if (!servers[0]) {
+            servers[0] = { name: "Server 1", mode: defaultMode, src: "", episodes: [] };
+        }
+        if (!servers[1]) {
+            servers[1] = { name: "Server 2", mode: defaultMode, src: "", episodes: [] };
+        }
+        if (!servers[1].name) servers[1].name = "Server 2";
+        return 1;
+    }
+    return activeServerIndex;
+}
+
+function assignLinkToHostServer(host, embedUrl) {
+    const idx = ensureHostServerSlot(host);
+    const isSeries = document.getElementById('contentType').value === 'series';
+    const targetSrv = servers[idx];
+
+    if (isSeries) {
+        targetSrv.mode = 'episodes';
+        targetSrv.episodes.push(embedUrl);
+    } else {
+        targetSrv.mode = 'single';
+        targetSrv.src = embedUrl;
+    }
+
+    activeServerIndex = idx;
+    renderServerTabs();
+    updateOutputs();
+    return targetSrv.name;
+}
+
+async function runDualRemoteUpload() {
+    const inputEl = document.getElementById('dualRemoteUrlInput');
+    const cleanUrl = sanitizeShareUrl(inputEl.value);
+    inputEl.value = cleanUrl;
+
+    const sendVidara = document.getElementById('chkUploadVidara').checked;
+    const sendAbyss = document.getElementById('chkUploadAbyss').checked;
+    const statusEl = document.getElementById('dualUploadStatus');
+    const btn = document.getElementById('dualRemoteUploadBtn');
+
+    if (!cleanUrl) {
+        return showToast("Paste a remote URL first!", "bg-orange-600");
+    }
+    if (!sendVidara && !sendAbyss) {
+        return showToast("Tick at least Vidara or Abyss!", "bg-orange-600");
+    }
+
+    btn.disabled = true;
+    statusEl.innerText = "Uploading...";
+    const tasks = [];
+
+    // 1. Vidara Remote Upload -> Routes to Server 1
+    if (sendVidara) {
+        tasks.push((async () => {
+            const res = await puter.net.fetch(
+                `https://api.vidara.so/v1/upload/url?api_key=${VIDARA_API}&url=${encodeURIComponent(cleanUrl)}`
+            );
+            const data = await safeParseResponse(res);
+            const filecode = data?.data?.filecode || data?.result?.filecode;
+            if (data.status === 200 && filecode) {
+                const embedUrl = `https://vidara.so/v/${filecode}`;
+                assignLinkToHostServer('vidara', embedUrl);
+                return `Vidara → Server 1 (${filecode})`;
+            }
+            throw new Error(`Vidara: ${data.msg || data._raw || 'Upload failed'}`);
+        })());
+    }
+
+    // 2. Abyss Remote Upload -> Routes to Server 2
+    if (sendAbyss) {
+        tasks.push((async () => {
+            const driveId = extractDriveFileId(cleanUrl);
+            if (!driveId) {
+                throw new Error("Abyss remote requires a valid Google Drive link/ID");
+            }
+
+            const bearer = document.getElementById('abyssBearerInput').value.trim();
+            const headers = {};
+            let endpoint = `https://api.abyss.to/v1/remote/drive/${encodeURIComponent(driveId)}`;
+
+            if (bearer) {
+                headers['Authorization'] = `Bearer ${bearer}`;
+            } else {
+                endpoint += `?key=${ABYSS_API}`;
+            }
+
+            const res = await puter.net.fetch(endpoint, { method: 'POST', headers });
+            const data = await safeParseResponse(res);
+
+            if (res.status === 401 || res.status === 403) {
+                document.getElementById('abyssAuthBox').classList.remove('hidden');
+                throw new Error("Abyss requires Bearer Token (click 🔑 Abyss Token above)");
+            }
+
+            if (data?.id) {
+                const embedUrl = `https://player.abyssplayer.com/${data.id}`;
+                assignLinkToHostServer('abyss', embedUrl);
+                return `Abyss → Server 2 (${data.id})`;
+            }
+
+            if (res.ok && data._empty) {
+                return `Abyss → Queued! Check Abyss Library below`;
+            }
+
+            throw new Error(`Abyss (${res.status}): ${data?.message || data?._raw || 'Remote failed'}`);
+        })());
+    }
+
+    const results = await Promise.allSettled(tasks);
+    const succeeded = results.filter(r => r.status === 'fulfilled').map(r => r.value);
+    const failed = results.filter(r => r.status === 'rejected').map(r => r.reason.message);
+
+    if (succeeded.length > 0) {
+        inputEl.value = '';
+        statusEl.innerText = succeeded.join(' | ');
+        showToast(succeeded.join(' • '), "bg-emerald-600");
+        if (sendVidara) fetchVidara(currentVidaraFolderId);
+        if (sendAbyss) fetchAbyss(currentFolderId);
+    }
+
+    if (failed.length > 0) {
+        console.error("Remote upload errors:", failed);
+        if (succeeded.length === 0) statusEl.innerText = failed[0];
+        showToast(failed.join(' | '), "bg-red-600");
+    }
+
+    btn.disabled = false;
+}
+
+/**
+ * ==========================================
+ * SECTION 1: ABYSS LIBRARY FUNCTIONS (SERVER 2)
+ * ==========================================
+ */
+async function fetchAbyss(folderId = null) {
+    currentFolderId = folderId;
+    const list = document.getElementById('abyssList');
+    const backBtn = document.getElementById('abyssBack');
+    const type = document.getElementById('contentType').value;
+    const pathLabel = document.getElementById('pathLabel');
+    
+    list.innerHTML = '<p class="text-blue-500 animate-pulse text-[10px] uppercase font-bold py-10 w-full text-center">Syncing Abyss...</p>';
+    
+    if (type === 'movie') {
+        backBtn.classList.add('hidden');
+        pathLabel.innerText = "Browsing: Root Files";
+        try {
+            const res = await puter.net.fetch(`https://api.abyss.to/v1/resources?key=${ABYSS_API}&type=files&maxResults=20`);
+            const data = await safeParseResponse(res);
+            list.innerHTML = '';
+            (data.items || []).forEach(file => {
+                const div = document.createElement('div');
+                div.className = 'flex-shrink-0 w-36 glass-card p-3 rounded-2xl cursor-pointer hover:border-blue-500 transition-all file-card';
+                div.onclick = () => {
+                    const link = `https://player.abyssplayer.com/${file.id}`;
+                    const srvName = assignLinkToHostServer('abyss', link);
+                    showToast(`Added to ${srvName} (Abyss)!`);
+                };
+                div.innerHTML = `<div class="text-[8px] text-blue-500 font-black mb-1 uppercase tracking-widest">File</div><div class="text-[10px] font-bold truncate">${file.name}</div>`;
+                list.appendChild(div);
+            });
+        } catch (e) { list.innerHTML = '<p class="text-red-500 text-[10px] py-10 w-full text-center">Error loading Abyss.</p>'; }
+        return;
+    }
+
+    folderId ? backBtn.classList.remove('hidden') : backBtn.classList.add('hidden');
+    pathLabel.innerText = folderId ? `Location: Subfolder (${folderId})` : "Location: Root folders";
+
+    try {
+        let url = `https://api.abyss.to/v1/resources?key=${ABYSS_API}&maxResults=100`;
+        if (folderId) url += `&folderId=${folderId}`;
+        const res = await puter.net.fetch(url);
+        const data = await safeParseResponse(res);
+        list.innerHTML = '';
+        (data.items || []).forEach(item => {
+            const isFolder = item.isDir === true;
+            if (!folderId && !isFolder) return;
+            if (folderId && isFolder) return;
+            const div = document.createElement('div');
+            div.className = `flex-shrink-0 w-36 glass-card p-3 rounded-2xl cursor-pointer hover:border-slate-500 transition-all card-active ${isFolder ? 'folder-card' : 'file-card'}`;
+            div.onclick = () => {
+                if (isFolder) fetchAbyss(item.id);
+                else {
+                    const embedLink = `https://player.abyssplayer.com/${item.id}`;
+                    const srvName = assignLinkToHostServer('abyss', embedLink);
+                    showToast(`Ep Added to ${srvName} (Abyss)!`);
+                }
+            };
+            div.innerHTML = `<div class="text-[18px] mb-1">${isFolder ? '📁' : '🎞️'}</div><div class="text-[10px] font-bold truncate">${item.name}</div>`;
+            list.appendChild(div);
+        });
+    } catch (e) { list.innerHTML = '<p class="text-red-500 text-[10px] py-10 w-full text-center font-bold">API Sync Failed.</p>'; }
+}
+
+/**
+ * ==========================================
+ * SECTION 2: VIDARA LIBRARY FUNCTIONS (SERVER 1)
+ * ==========================================
+ */
+function debounceVidaraSearch() {
+    clearTimeout(vidaraSearchTimer);
+    vidaraSearchTimer = setTimeout(() => {
+        fetchVidara(currentVidaraFolderId);
+    }, 350);
+}
+
+async function fetchVidara(fldId = 0) {
+    currentVidaraFolderId = fldId;
+    const list = document.getElementById('vidaraList');
+    const backBtn = document.getElementById('vidaraBack');
+    const pathLabel = document.getElementById('vidaraPathLabel');
+    const importAllBtn = document.getElementById('vidaraImportAllBtn');
+    const searchTitle = document.getElementById('vidaraSearchInput').value.trim();
+    const isSeries = document.getElementById('contentType').value === 'series';
+
+    list.innerHTML = '<p class="text-emerald-400 animate-pulse text-[10px] uppercase font-bold py-10 w-full text-center">Syncing Vidara...</p>';
+    backBtn.classList.toggle('hidden', fldId === 0 && !searchTitle);
+
+    try {
+        let folders = [];
+        if (fldId === 0 && !searchTitle) {
+            const fRes = await puter.net.fetch(`https://api.vidara.so/v1/folder/list?api_key=${VIDARA_API}`);
+            const fData = await safeParseResponse(fRes);
+            folders = fData?.result?.folders || [];
+        }
+
+        let vUrl = `https://api.vidara.so/v1/video/list?api_key=${VIDARA_API}&page=1&limit=100`;
+        if (searchTitle) {
+            vUrl += `&title=${encodeURIComponent(searchTitle)}`;
+        } else if (fldId > 0) {
+            vUrl += `&fld_id=${fldId}`;
+        }
+
+        const vRes = await puter.net.fetch(vUrl);
+        const vData = await safeParseResponse(vRes);
+        const videos = vData?.result?.videos || [];
+        currentVidaraVideos = videos;
+
+        list.innerHTML = '';
+        importAllBtn.classList.toggle('hidden', !(isSeries && videos.length > 0 && (fldId > 0 || searchTitle)));
+
+        if (searchTitle) {
+            pathLabel.innerText = `Search: "${searchTitle}" (${videos.length} found)`;
+        } else if (fldId > 0) {
+            pathLabel.innerText = `Location: Folder ID #${fldId} (${videos.length} files)`;
+        } else {
+            pathLabel.innerText = `Location: Root (${folders.length} folders, ${videos.length} files)`;
+        }
+
+        folders.forEach(folder => {
+            const div = document.createElement('div');
+            div.className = 'flex-shrink-0 w-36 glass-card p-3 rounded-2xl cursor-pointer hover:border-amber-400 transition-all card-active folder-card';
+            div.onclick = () => fetchVidara(folder.fld_id);
+            div.innerHTML = `
+                <div class="flex justify-between items-center mb-1">
+                    <span class="text-[16px]">📁</span>
+                    <span class="text-[8px] text-amber-400 font-black uppercase">${folder.videos || 0} vids</span>
+                </div>
+                <div class="text-[10px] font-bold truncate">${folder.name}</div>
+            `;
+            list.appendChild(div);
+        });
+
+        videos.forEach(video => {
+            const embedUrl = video.link || `https://vidara.so/v/${video.filecode}`;
+            const div = document.createElement('div');
+            div.className = 'flex-shrink-0 w-40 glass-card p-3 rounded-2xl cursor-pointer hover:border-emerald-400 transition-all card-active vidara-card';
+            div.onclick = () => {
+                const srvName = assignLinkToHostServer('vidara', embedUrl);
+                showToast(`Added "${video.title}" to ${srvName} (Vidara)!`, "bg-emerald-600");
+            };
+            div.innerHTML = `
+                <div class="flex justify-between items-center mb-1">
+                    <span class="text-[8px] text-emerald-400 font-black uppercase tracking-widest">Vidara</span>
+                    <span class="text-[8px] text-slate-400 font-mono">${video.filecode}</span>
+                </div>
+                <div class="text-[10px] font-bold truncate" title="${video.title}">${video.title}</div>
+            `;
+            list.appendChild(div);
+        });
+
+        if (folders.length === 0 && videos.length === 0) {
+            list.innerHTML = '<p class="text-slate-600 text-[10px] italic py-10 w-full text-center">No Vidara folders or videos found.</p>';
+        }
+    } catch (e) {
+        console.error("Vidara sync failed:", e);
+        list.innerHTML = '<p class="text-red-500 text-[10px] py-10 w-full text-center font-bold">Vidara API Sync Failed.</p>';
+    }
+}
+
+function importAllVidaraFolder() {
+    if (!currentVidaraVideos || currentVidaraVideos.length === 0) {
+        return showToast("No videos to import!", "bg-orange-600");
+    }
+
+    const sorted = [...currentVidaraVideos].sort((a, b) =>
+        (a.title || "").localeCompare(b.title || "", undefined, { numeric: true, sensitivity: 'base' })
+    );
+
+    const idx = ensureHostServerSlot('vidara');
+    const targetSrv = servers[idx];
+    targetSrv.mode = 'episodes';
+    targetSrv.episodes = sorted.map(v => v.link || `https://vidara.so/v/${v.filecode}`);
+
+    activeServerIndex = idx;
+    renderServerTabs();
+    updateOutputs();
+    showToast(`Imported ${sorted.length} Episodes to ${targetSrv.name} (Vidara)!`, "bg-emerald-600");
+}
+
+/**
+ * ==========================================
+ * TMDB SEARCH & METADATA (+ EXTERNAL IMDB ID)
+ * ==========================================
+ */
+async function searchTMDB() {
+    const query = document.getElementById('apiSearch').value.trim();
+    const type = document.getElementById('contentType').value === 'series' ? 'tv' : 'movie';
+    const resDiv = document.getElementById('tmdbResults');
+    
+    if (query.length < 2) return;
+
+    resDiv.innerHTML = '<p class="text-blue-500 animate-pulse text-xs italic py-10 w-full text-center">Searching via Puter...</p>';
+
+    const isNumeric = /^\d+$/.test(query);
+
+    try {
+        let results = [];
+        if (isNumeric) {
+            const res = await puter.net.fetch(`https://api.themoviedb.org/3/${type}/${query}?api_key=${TMDB_API}`);
+            if (res.ok) {
+                const data = await safeParseResponse(res);
+                results = [data];
+            }
+        } else {
+            const res = await puter.net.fetch(`https://api.themoviedb.org/3/search/${type}?api_key=${TMDB_API}&query=${encodeURIComponent(query)}`);
+            const data = await safeParseResponse(res);
+            results = data.results ? data.results.slice(0, 10) : [];
+        }
+
+        resDiv.innerHTML = '';
+        if (results.length === 0) {
+            resDiv.innerHTML = '<p class="text-slate-600 text-xs italic py-10 w-full text-center">No results found.</p>';
+            return;
+        }
+
+        results.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'flex-shrink-0 w-24 text-center space-y-2 cursor-pointer group';
+            const poster = item.poster_path ? IMG_BASE + item.poster_path : 'https://via.placeholder.com/200x300';
+            const year = (item.release_date || item.first_air_date || 'N/A').split('-')[0];
+            
+            card.onclick = () => selectMovie(item, poster, year);
+            card.innerHTML = `
+                <img src="${poster}" class="w-full h-36 object-cover rounded-xl border border-slate-800 group-hover:border-blue-500 transition-all shadow-lg">
+                <p class="text-[9px] font-bold truncate uppercase tracking-tighter">${item.title || item.name}</p>
+            `;
+            resDiv.appendChild(card);
+        });
+    } catch (e) {
+        console.error("TMDB search via Puter failed:", e);
+        resDiv.innerHTML = '<p class="text-red-500 text-xs italic py-10 w-full text-center">Search Error via Puter.</p>';
+    }
+}
+
+async function selectMovie(item, poster, year) {
+    selectedMovie = item;
+    hasLoadedFullExistingObj = false;
+    selectedSeasonNum = null;
+    selectedSeasonEpCount = 0;
+
+    const title = item.title || item.name;
+    const isSeries = document.getElementById('contentType').value === 'series';
+    const tmdbType = isSeries ? 'tv' : 'movie';
+
+    document.getElementById('mName').value = title;
+    document.getElementById('mImg').value = poster;
+    document.getElementById('mYear').value = year;
+    document.getElementById('mTmdb').value = item.id;
+    document.getElementById('mId').value = title.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-');
+    document.getElementById('mImdb').value = '';
+
+    let genreNames = [];
+    if (item.genres) {
+        genreNames = item.genres.map(g => g.name === "Animation" ? "Animated" : g.name);
+    } else if (item.genre_ids) {
+        genreNames = item.genre_ids.map(id => GENRE_MAP[id] || "").filter(n => n !== "");
+    }
+    document.getElementById('mGenre').value = genreNames.join(", ");
+
+    try {
+        const res = await puter.net.fetch(`https://api.themoviedb.org/3/${tmdbType}/${item.id}?api_key=${TMDB_API}&append_to_response=external_ids`);
+        const data = await safeParseResponse(res);
+
+        const imdbId = data?.external_ids?.imdb_id || data?.imdb_id || '';
+        if (imdbId) {
+            document.getElementById('mImdb').value = imdbId;
+        }
+
+        if (isSeries) {
+            currentSeasons = data.seasons || [];
+            const picker = document.getElementById('seasonPicker');
+            picker.innerHTML = '<option value="">-- Choose Season --</option>';
+            currentSeasons.forEach(s => {
+                if (s.season_number === 0) return;
+                picker.innerHTML += `<option value="${s.season_number}">${s.name} (${s.episode_count} Eps)</option>`;
+            });
+            document.getElementById('seasonWrapper').classList.remove('hidden');
+
+            // Default to Season 1 immediately if available
+            const firstSeason = currentSeasons.find(s => s.season_number === 1) || currentSeasons.find(s => s.season_number > 0);
+            if (firstSeason) {
+                selectedSeasonNum = firstSeason.season_number;
+                selectedSeasonEpCount = firstSeason.episode_count || 1;
+            }
+        }
+
+        if (imdbId) {
+            syncHdPlay4uServer(true);
+        }
+    } catch (e) {
+        console.error("TMDB details/external_ids fetch failed:", e);
+    }
+
+    updateOutputs();
+}
+
+function applySeason(num) {
+    if (!num || !selectedMovie) return;
+    const s = currentSeasons.find(i => i.season_number == num);
+    if (!s) return;
+
+    selectedSeasonNum = s.season_number;
+    selectedSeasonEpCount = s.episode_count || 1;
+
+    document.getElementById('mName').value = `${selectedMovie.name} - Season ${num}`;
+    document.getElementById('mId').value = `${selectedMovie.name.toLowerCase().replace(/[^a-z0-9]/g, '-')}-s${num}`;
+    
+    const seriesPoster = selectedMovie.poster_path ? IMG_BASE + selectedMovie.poster_path : document.getElementById('mImg').value;
+    document.getElementById('mImg').value = s.poster_path ? (IMG_BASE + s.poster_path) : seriesPoster;
+    
+    syncHdPlay4uServer(true);
+    updateOutputs();
+}
+
+function formatServerEntry(srv) {
+    if (srv.mode === 'episodes') {
+        return {
+            name: srv.name,
+            episodes: srv.episodes.filter(l => l.trim() !== "")
+        };
+    } else {
+        return {
+            name: srv.name,
+            src: srv.src.trim()
+        };
+    }
+}
+
+function updateOutputs() {
+    const type = document.getElementById('contentType').value;
+    const name = document.getElementById('mName').value;
+    const id = document.getElementById('mId').value;
+    const img = document.getElementById('mImg').value;
+    const year = document.getElementById('mYear').value;
+    const tmdb = document.getElementById('mTmdb').value;
+    const imdb = document.getElementById('mImdb').value.trim();
+    const genre = document.getElementById('mGenre').value;
+    const isSeries = type === 'series';
+
+    const formattedServers = servers
+        .map(formatServerEntry)
+        .filter(s => (s.src && s.src !== "") || (s.episodes && s.episodes.length > 0));
+
+    // CASE A: Already Uploaded Mode (without full JS pasted)
+    if (uploadMode === 'existing' && !hasLoadedFullExistingObj) {
+        document.getElementById('outJSLabel').innerText = `Add Inside "${id || 'movie-slug'}" in player.js`;
+        const serverSnippet = formattedServers.map(s => JSON.stringify(s, null, 2)).join(',\n');
+        
+        document.getElementById('outJS').value = `// Paste inside "${id || 'your-movie-id'}" object in movieDatabase:\n"servers": [\n${serverSnippet}\n],`;
+        document.getElementById('outHTML').value = `/* Already Uploaded Mode!\n   No new HTML card needed since "${name || id}" is already on your homepage.\n   Just paste the "servers" property on the left into "${id || 'your-movie-id'}" inside player.js! */`;
+        return;
+    }
+
+    // CASE B: First Time Upload OR Merged Full Object
+    document.getElementById('outJSLabel').innerText = "JavaScript Data Object (Full Entry)";
+
+    let movieObj = { 
+        title: name, 
+        img: img, 
+        year: year, 
+        genre: genre, 
+        tmdb: tmdb,
+        ...(imdb ? { imdb: imdb } : {}),
+        isSeries: isSeries
+    };
+
+    if (formattedServers.length > 0) {
+        const primary = formattedServers[0];
+        if (primary.episodes) {
+            movieObj.episodes = primary.episodes;
+        } else if (primary.src) {
+            movieObj.src = primary.src;
+        }
+
+        if (formattedServers.length > 1 || (isSeries && primary.src)) {
+            movieObj.servers = formattedServers;
+        }
+    } else {
+        if (isSeries) movieObj.episodes = [];
+        else movieObj.src = "";
+    }
+
+    document.getElementById('outJS').value = `"${id}": ${JSON.stringify(movieObj, null, 2)},`;
+    document.getElementById('outHTML').value = `<a href="newplayer/player?id=${id}&tmdb=${tmdb}&type=${type}" class="movie-link" data-id="${tmdb}">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="${img}" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>${name}</h3>
+            <p>${year} | ${genre || (type === 'movie' ? 'Movie' : 'Web Series')}</p>
+        </div>
+    </div>
+</a>`;
+}
+
+async function triggerTelegram() {
+    const name = document.getElementById('mName').value;
+    const img = document.getElementById('mImg').value;
+    const id = document.getElementById('mId').value;
+    const genre = document.getElementById('mGenre').value;
+
+    if (!name || !img) return showToast("Title & Poster required!", "bg-orange-600");
+
+    const header = uploadMode === 'existing'
+        ? `⚡ *NEW SERVER ADDED ON CINEVIEW*`
+        : `🎬 *NEW ON CINEVIEW*`;
+
+    const msg = `${header} \n\n🍿 *${name}*\n🏷️ ${genre}\n\n🔗 [WATCH NOW](https://prigames.netlify.app/movies/newplayer/player?id=${id})`;
+    try {
+        const res = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendPhoto`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chat_id: TG_CHAT, photo: img, caption: msg, parse_mode: 'Markdown' })
+        });
+        if (res.ok) showToast("Posted to Telegram!", "bg-green-600");
+        else showToast("Telegram API Error", "bg-red-600");
+    } catch (e) { showToast("Telegram Failed", "bg-red-600"); }
+}
+</script>
+</body>
+</html>
