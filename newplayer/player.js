@@ -1,6 +1,30 @@
 const TMDB_API_KEY = 'dc691868b09daaabe9acc238ed898cf7';
 
 const movieDatabase = {
+  "dnk": {
+    "title": "DNK",
+    "img": "https://image.tmdb.org/t/p/w500/3KrtkdQJa8QHnydwBOaaQ9oW3Lk.jpg",
+    "year": "2026",
+    "genre": "Comedy, Crime",
+    "tmdb": "1641520",
+    "isSeries": false,
+    "src": "https://hdplay4u.tv/tt43738410",
+    "servers": [
+      {
+        "name": "Server 1(HDPlay4u)",
+        "src": "https://hdplay4u.tv/tt43738410"
+      },
+      {
+        "name": "Server 2 (Abyss)",
+        "src": "https://player.abyssplayer.com/pn3IeMJcG"
+      },
+      {
+        "name": "Server 3 (VOE)",
+        "src": "https://voe.sx/e/wcwov04007pd"
+      }
+    ]
+  },
+
   
 
     // --- SERIES DATABASE ADDITION ---
