@@ -1,6 +1,8 @@
 const TMDB_API_KEY = 'dc691868b09daaabe9acc238ed898cf7';
 
 const movieDatabase = {
+  
+
     // --- SERIES DATABASE ADDITION ---
     "pushpa-the-rise": { "title": "Pushpa: The Rise", "src": "https://short.icu/BFqd9jO7g", "year": "2021", "img": "https://image.tmdb.org/t/p/w500/h6Pd89ngvl9quPVsx3KoJlQsvk9.jpg" },
     "got2": { 
