@@ -10,10 +10,10 @@ exports.handler = async (event) => {
     return { statusCode: 405, body: JSON.stringify({ error: 'Method Not Allowed' }) };
   }
 
-  const token = process.env.GITHUB_TOKEN;
-  const owner = process.env.GITHUB_OWNER || 'PriyanshuSingh120';
-  const repo = process.env.GITHUB_REPO || 'cineview';
-  const branch = process.env.GITHUB_BRANCH || 'main';
+  const token = process.env.GH_TOKEN;
+  const owner = process.env.GH_OWNER || 'PriyanshuSingh120';
+  const repo = process.env.GH_REPO || 'cineview';
+  const branch = process.env.GH_BRANCH || 'main';
 
   if (!token) {
     return { statusCode: 500, body: JSON.stringify({ error: 'GITHUB_TOKEN env secret is not configured' }) };
