@@ -1,6 +1,32 @@
 const TMDB_API_KEY = 'dc691868b09daaabe9acc238ed898cf7';
 
 const movieDatabase = {
+    "ramayana-rise-of-a-legend": {
+  "title": "Ramayana: Rise of a Legend",
+  "img": "https://image.tmdb.org/t/p/w500/vBQ7wks68OhJKlb3RnXSl2yXBXK.jpg",
+  "year": "2026",
+  "genre": "Action, Adventure, Fantasy",
+  "tmdb": "656908",
+  "imdb": "tt27988879",
+  "download": "https://drive.google.com/file/d/1hk9BrQNKgjzQHpWRzngeOwmaBoAHhZDh/view?usp=sharing",
+  "isSeries": false,
+  "src": "https://vidara.to/bQ9yjSQv5SMN",
+  "servers": [
+    {
+      "name": "Server 1",
+      "src": "https://vidara.to/bQ9yjSQv5SMN"
+    },
+    {
+      "name": "Server 2",
+      "src": "https://player.abyssplayer.com/VhhS-lvd0"
+    },
+    {
+      "name": "Server 3 (HDPlay4u)",
+      "src": "https://hdplay4u.tv/tt27988879"
+    }
+  ]
+},
+
     // --- SERIES DATABASE ADDITION ---
     "pushpa-the-rise": { "title": "Pushpa: The Rise", "src": "https://short.icu/BFqd9jO7g", "year": "2021", "img": "https://image.tmdb.org/t/p/w500/h6Pd89ngvl9quPVsx3KoJlQsvk9.jpg" },
     "got2": { 
