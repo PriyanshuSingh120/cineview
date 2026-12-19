@@ -1,32 +1,6 @@
 const TMDB_API_KEY = 'dc691868b09daaabe9acc238ed898cf7';
 
 const movieDatabase = {
-  "dnk": {
-    "title": "DNK",
-    "img": "https://image.tmdb.org/t/p/w500/3KrtkdQJa8QHnydwBOaaQ9oW3Lk.jpg",
-    "year": "2026",
-    "genre": "Comedy, Crime",
-    "tmdb": "1641520",
-    "isSeries": false,
-    "src": "https://hdplay4u.tv/tt43738410",
-    "servers": [
-      {
-        "name": "Server 1(HDPlay4u)",
-        "src": "https://hdplay4u.tv/tt43738410"
-      },
-      {
-        "name": "Server 2 (Abyss)",
-        "src": "https://player.abyssplayer.com/pn3IeMJcG"
-      },
-      {
-        "name": "Server 3 (VOE)",
-        "src": "https://voe.sx/e/wcwov04007pd"
-      }
-    ]
-  },
-
-  
-
     // --- SERIES DATABASE ADDITION ---
     "pushpa-the-rise": { "title": "Pushpa: The Rise", "src": "https://short.icu/BFqd9jO7g", "year": "2021", "img": "https://image.tmdb.org/t/p/w500/h6Pd89ngvl9quPVsx3KoJlQsvk9.jpg" },
     "got2": { 
@@ -76,6 +50,53 @@ const movieDatabase = {
     {
       "name": "Server 3 (HDPlay4u)",
       "src": "https://hdplay4u.tv/tt1726592"
+    }
+  ]
+},
+    "avengers-doomsday": {
+  "title": "Avengers: Doomsday",
+  "img": "https://image.tmdb.org/t/p/w500/jzPwsojjFStf5lR5Nm07w2hH56G.jpg",
+  "year": "2026",
+  "genre": "Sci-Fi, Action, Adventure",
+  "tmdb": "1003596",
+  "imdb": "tt21357150",
+  "isSeries": false,
+  "src": "https://vidara.to/e/hrt7ZMd54C2V",
+  "servers": [
+    {
+      "name": "Server 1(Better Quality)",
+      "src": "https://vidara.to/e/hrt7ZMd54C2V" 
+    },
+    {
+      "name": "Server 2 (Smooth)",
+      "src": "https://hdplay4u.tv/tt21357150"
+    },
+    {
+      "name": "Server 3",
+      "src": "https://player.abyssplayer.com/UvJVejRcZ"
+    },
+  ]
+},
+    "o-m-operation-mole": {
+  "title": "O.M: Operation Mole",
+  "img": "https://image.tmdb.org/t/p/w500/mDZvQNZbDe61PVkx6jTRWh1I4OQ.jpg",
+  "year": "2026",
+  "genre": "Crime, Action, Thriller",
+  "tmdb": "1384528",
+  "isSeries": false,
+  "src": "https://hdplay4u.tv/tt34515768",
+  "servers": [
+    {
+      "name": "Server 5 (HDPlay4u)",
+      "src": "https://hdplay4u.tv/tt34515768"
+    },
+    {
+      "name": "Server 2 (Abyss)",
+      "src": "https://player.abyssplayer.com/CSrY8PNFc"
+    },
+    {
+      "name": "Server 4 (FileMoon)",
+      "src": "https://filemoon.org/2WVGrwwBmkx7/embed"
     }
   ]
 },
@@ -1783,29 +1804,58 @@ async function fetchMetaData(title, id, isSeries, updateTitle) {
     }
 }
 
+
 function generateRecommendations(currentId) {
     const grid = document.getElementById('recommendationGrid');
     if (!grid || typeof movieDatabase === 'undefined') return;
 
-    const keys = Object.keys(movieDatabase).filter(k => k !== currentId);
-    const shuffled = keys.sort(() => 0.5 - Math.random()).slice(0, 10);
-    grid.innerHTML = "";
+    const currentMovie = movieDatabase[currentId];
+    const currentGenres = (currentMovie && currentMovie.genre)
+        ? currentMovie.genre.toLowerCase().split(',').map(g => g.trim()).filter(Boolean)
+        : [];
+    const currentType = currentMovie
+        ? Boolean(currentMovie.isSeries || currentMovie.type === 'series' || (currentMovie.episodes && currentMovie.episodes.length > 0))
+        : null;
 
-    shuffled.forEach(k => {
+    // Prioritize titles sharing genres or type, then fill with shuffled picks
+    const allKeys = Object.keys(movieDatabase).filter(k => k !== currentId);
+    const scored = allKeys.map(k => {
         const item = movieDatabase[k];
         const isTv = Boolean(item.isSeries || item.type === 'series' || (item.episodes && item.episodes.length > 0));
+        const itemGenres = (item.genre || '').toLowerCase();
+        let score = Math.random(); // small jitter for variety
+
+        if (currentType !== null && isTv === currentType) score += 1.5;
+        currentGenres.forEach(g => {
+            if (itemGenres.includes(g)) score += 2;
+        });
+
+        return { key: k, item, isTv, score };
+    });
+
+    const picks = scored.sort((a, b) => b.score - a.score).slice(0, 20);
+    grid.innerHTML = "";
+
+    picks.forEach(({ key, item, isTv }) => {
         const card = document.createElement('a');
-        const finalHref = item.tmdb 
-            ? `player.html?id=${k}&tmdb=${item.tmdb}&type=${isTv ? 'series' : 'movie'}` 
-            : `player.html?id=${k}`;
+        const finalHref = item.tmdb
+            ? `player.html?id=${key}&tmdb=${item.tmdb}&type=${isTv ? 'series' : 'movie'}`
+            : `player.html?id=${key}`;
+        const yearText = item.year || (isTv ? 'Series' : 'Movie');
+        const typeLabel = isTv ? 'Series' : 'Movie';
+
         card.href = finalHref;
         card.className = 'movie-link';
         card.innerHTML = `
             <div class="movie-card">
                 <div class="movie-poster-container">
-                    <img src="${item.img}" class="movie-poster" loading="lazy">
+                    <span class="rec-badge">${typeLabel}</span>
+                    <img src="${item.img}" class="movie-poster" loading="lazy" alt="${item.title}">
                 </div>
-                <div class="movie-info"><h3>${item.title}</h3></div>
+                <div class="movie-info">
+                    <h3>${item.title}</h3>
+                    <p>${yearText} • ${typeLabel}</p>
+                </div>
             </div>
         `;
         grid.appendChild(card);
