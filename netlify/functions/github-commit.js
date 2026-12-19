@@ -16,7 +16,7 @@ exports.handler = async (event) => {
   const branch = process.env.GH_BRANCH || 'main';
 
   if (!token) {
-    return { statusCode: 500, body: JSON.stringify({ error: 'GITHUB_TOKEN env secret is not configured' }) };
+    return { statusCode: 500, body: JSON.stringify({ error: 'GH_TOKEN env secret is not configured' }) };
   }
 
   try {
