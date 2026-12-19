@@ -1387,8 +1387,8 @@ const STREAM_PROVIDERS = [
         name: "VidLink",
         icon: "fas fa-bolt",
         getUrl: (id, isTv, s, e) => {
-            const base = isTv 
-                ? `https://vidlink.pro/tv/${id}/${s}/${e}` 
+            const base = isTv
+                ? `https://vidlink.pro/tv/${id}/${s}/${e}`
                 : `https://vidlink.pro/movie/${id}`;
             const params = new URLSearchParams({
                 primaryColor: 'e50914',
@@ -1405,40 +1405,40 @@ const STREAM_PROVIDERS = [
         id: "2embed",
         name: "2Embed",
         icon: "fas fa-server",
-        getUrl: (id, isTv, s, e) => 
-            isTv ? `https://www.2embed.cc/embedtv/${id}&s=${s}&e=${e}` 
+        getUrl: (id, isTv, s, e) =>
+            isTv ? `https://www.2embed.cc/embedtv/${id}&s=${s}&e=${e}`
                  : `https://www.2embed.cc/embed/${id}`
     },
     {
         id: "videm",
         name: "VidEm",
         icon: "fas fa-play-circle",
-        getUrl: (id, isTv, s, e) => 
-            isTv ? `https://videm.xyz/embed/tv/${id}/${s}/${e}?autoplay=true` 
+        getUrl: (id, isTv, s, e) =>
+            isTv ? `https://videm.xyz/embed/tv/${id}/${s}/${e}?autoplay=true`
                  : `https://videm.xyz/embed/movie/${id}?autoplay=true`
     },
     {
         id: "vidcore",
         name: "VidCore",
         icon: "fas fa-film",
-        getUrl: (id, isTv, s, e) => 
-            isTv ? `https://vidcore.io/tv/${id}/${s}/${e}?autoplay=true` 
+        getUrl: (id, isTv, s, e) =>
+            isTv ? `https://vidcore.io/tv/${id}/${s}/${e}?autoplay=true`
                  : `https://vidcore.io/movie/${id}?autoplay=true`
     },
     {
         id: "vidlove",
         name: "VidLove",
         icon: "fas fa-heart",
-        getUrl: (id, isTv, s, e) => 
-            isTv ? `https://player.vidlove.cc/embed/tv/${id}-${s}-${e}?autoplay=true` 
+        getUrl: (id, isTv, s, e) =>
+            isTv ? `https://player.vidlove.cc/embed/tv/${id}-${s}-${e}?autoplay=true`
                  : `https://player.vidlove.cc/embed/movie/${id}?autoplay=true`
     },
     {
         id: "vixsrc",
         name: "VixSrc",
         icon: "fas fa-tv",
-        getUrl: (id, isTv, s, e) => 
-            isTv ? `https://vixsrc.to/tv/${id}/${s}/${e}?autoplay=true` 
+        getUrl: (id, isTv, s, e) =>
+            isTv ? `https://vixsrc.to/tv/${id}/${s}/${e}?autoplay=true`
                  : `https://vixsrc.to/movie/${id}?autoplay=true`
     }
 ];
@@ -1456,6 +1456,53 @@ function updatePageAndDisplayTitle(title) {
     const fullTitle = `${title} | Cineview Premium Player`;
     if (pageTitle) pageTitle.innerText = fullTitle;
     document.title = fullTitle;
+}
+
+/**
+ * Resolves the latest download URL from movieDatabase or ../downloads.json
+ * Matches by slug ID or TMDB ID; if multiple entries match, picks the newest updatedAt.
+ */
+async function resolveDownloadUrl(movieId, tmdbId, fallbackUrl = '') {
+    const dlWrapper = document.getElementById('downloadBtnWrapper');
+    const dlBtn = document.getElementById('downloadBtn');
+    if (!dlWrapper || !dlBtn) return;
+
+    let finalUrl = (fallbackUrl || '').trim();
+
+    try {
+        const res = await fetch('../downloads.json?t=' + Date.now());
+        if (res.ok) {
+            const db = await res.json();
+            const candidates = [];
+
+            if (movieId && db[movieId]?.download) {
+                candidates.push(db[movieId]);
+            }
+            if (tmdbId) {
+                const tmdbStr = String(tmdbId).trim();
+                Object.values(db).forEach(item => {
+                    if (item && item.download && String(item.tmdb || '').trim() === tmdbStr) {
+                        candidates.push(item);
+                    }
+                });
+            }
+
+            if (candidates.length > 0) {
+                candidates.sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
+                finalUrl = candidates[0].download.trim();
+            }
+        }
+    } catch (err) {
+        console.warn('Could not load ../downloads.json:', err);
+    }
+
+    if (finalUrl) {
+        dlBtn.href = finalUrl;
+        dlWrapper.style.display = 'block';
+    } else {
+        dlBtn.href = '#';
+        dlWrapper.style.display = 'none';
+    }
 }
 
 async function initPlayer() {
@@ -1487,19 +1534,15 @@ async function initPlayer() {
 
         updatePageAndDisplayTitle(movie.title);
 
-        // Show download button if database entry contains a download URL
+        // Show download button if DB entry OR ../downloads.json has a download URL
         const downloadUrl = (movie.download || movie.downloadUrl || movie.download_url || '').trim();
-        if (dlWrapper && dlBtn && downloadUrl) {
-            dlBtn.href = downloadUrl;
-            dlWrapper.style.display = 'block';
-        }
+        resolveDownloadUrl(movieId, currentTmdbId, downloadUrl);
 
         // 1. Load custom servers (Supports both full servers array AND appending Server 2/3 to legacy entries)
         const hasLegacyEpisodes = Array.isArray(movie.episodes) && movie.episodes.length > 0;
         const hasLegacySingle = Boolean(movie.src);
 
         if (Array.isArray(movie.servers) && movie.servers.length > 0) {
-            // Check if legacy Server 1 exists separately and isn't already the first item in movie.servers
             const firstCustomUrl = movie.servers[0].src || (movie.servers[0].episodes && movie.servers[0].episodes[0]);
             const legacyPrimaryUrl = hasLegacyEpisodes ? movie.episodes[0] : movie.src;
 
@@ -1577,7 +1620,7 @@ async function initPlayer() {
 
         fetchMetaData(movie.title, movie.tmdb, currentIsSeries, false);
         generateRecommendations(movieId);
-    } 
+    }
     // ================================================================
     // SCENARIO 2: External Search / TMDB ID only (No DB entry)
     // ================================================================
@@ -1587,6 +1630,9 @@ async function initPlayer() {
         currentTmdbId = tmdbId;
 
         updatePageAndDisplayTitle(title);
+
+        // Check ../downloads.json even for external TMDB-only titles
+        resolveDownloadUrl(movieId, tmdbId, '');
 
         STREAM_PROVIDERS.forEach(prov => {
             activeServerList.push({
@@ -1653,10 +1699,8 @@ function switchServer(serverId) {
     currentActiveServer = serverId;
     setActiveButtonUI(serverId);
 
-    // If switching to any Custom Server (Server 1, Server 2, Server 3, etc.)
     if (target.isCustom) {
         if (target.episodes && target.episodes.length > 0) {
-            // Clamp episode index if Server 2 has fewer episodes than currentEpisode
             if (currentEpisode > target.episodes.length) {
                 currentEpisode = 1;
             }
@@ -1668,9 +1712,7 @@ function switchServer(serverId) {
             player.src = target.src;
             if (selectorArea) selectorArea.style.display = 'none';
         }
-    } 
-    // If switching to an external TMDB provider (VidLink, 2Embed, etc.)
-    else {
+    } else {
         const newUrl = target.getUrl(currentTmdbId, currentIsSeries, currentSeason, currentEpisode);
         target.url = newUrl;
         player.src = newUrl;
@@ -1700,12 +1742,12 @@ function setupCustomEpisodes(episodesList) {
 
     if (episodesList && episodesList.length > 0) {
         if (selectorArea) selectorArea.style.display = 'flex';
-        if (seasonSelect) seasonSelect.style.display = 'none'; // Custom DB entries are per-season
-        
+        if (seasonSelect) seasonSelect.style.display = 'none';
+
         if (episodeSelect) {
             episodeSelect.innerHTML = "";
             episodesList.forEach((url, i) => {
-                let opt = document.createElement('option');
+                const opt = document.createElement('option');
                 opt.value = i + 1;
                 opt.innerText = `Episode ${i + 1}`;
                 episodeSelect.appendChild(opt);
@@ -1738,7 +1780,7 @@ async function setupExternalEpisodes(tmdbId) {
             const seasonsToRender = validSeasons.length > 0 ? validSeasons : data.seasons;
 
             seasonsToRender.forEach(s => {
-                let opt = document.createElement('option');
+                const opt = document.createElement('option');
                 opt.value = s.season_number;
                 opt.innerText = s.name || `Season ${s.season_number}`;
                 seasonSelect.appendChild(opt);
@@ -1763,7 +1805,7 @@ async function loadTmdbEpisodes(tmdbId, seasonNumber) {
         episodeSelect.innerHTML = "";
         if (data.episodes && data.episodes.length > 0) {
             data.episodes.forEach(ep => {
-                let opt = document.createElement('option');
+                const opt = document.createElement('option');
                 opt.value = ep.episode_number;
                 opt.innerText = `Ep ${ep.episode_number}: ${ep.name || 'Episode ' + ep.episode_number}`;
                 episodeSelect.appendChild(opt);
@@ -1790,16 +1832,13 @@ function onEpisodeChange(val) {
 
     const activeServer = activeServerList.find(s => s.id === currentActiveServer);
 
-    // If currently on a Custom Server (Server 1, Server 2, etc.)
     if (activeServer && activeServer.isCustom) {
         if (activeServer.episodes && activeServer.episodes[currentEpisode - 1]) {
             const epUrl = activeServer.episodes[currentEpisode - 1];
             activeServer.url = epUrl;
             player.src = epUrl;
         }
-    } 
-    // If currently on an External TMDB Server
-    else if (activeServer && activeServer.getUrl) {
+    } else if (activeServer && activeServer.getUrl) {
         const updatedUrl = activeServer.getUrl(currentTmdbId, currentIsSeries, currentSeason, currentEpisode);
         activeServer.url = updatedUrl;
         player.src = updatedUrl;
@@ -1811,7 +1850,7 @@ async function fetchMetaData(title, id, isSeries, updateTitle) {
 
     const type = isSeries ? 'tv' : 'movie';
     const cleanTitle = title.replace(/Season \d+/i, '').replace(/\[.*?\]/g, '').trim();
-    let url = id 
+    const url = id
         ? `https://api.themoviedb.org/3/${type}/${id}?api_key=${TMDB_API_KEY}&language=en-US`
         : `https://api.themoviedb.org/3/search/multi?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(cleanTitle)}&language=en-US`;
 
@@ -1841,7 +1880,6 @@ async function fetchMetaData(title, id, isSeries, updateTitle) {
     }
 }
 
-
 function generateRecommendations(currentId) {
     const grid = document.getElementById('recommendationGrid');
     if (!grid || typeof movieDatabase === 'undefined') return;
@@ -1854,13 +1892,12 @@ function generateRecommendations(currentId) {
         ? Boolean(currentMovie.isSeries || currentMovie.type === 'series' || (currentMovie.episodes && currentMovie.episodes.length > 0))
         : null;
 
-    // Prioritize titles sharing genres or type, then fill with shuffled picks
     const allKeys = Object.keys(movieDatabase).filter(k => k !== currentId);
     const scored = allKeys.map(k => {
         const item = movieDatabase[k];
         const isTv = Boolean(item.isSeries || item.type === 'series' || (item.episodes && item.episodes.length > 0));
         const itemGenres = (item.genre || '').toLowerCase();
-        let score = Math.random(); // small jitter for variety
+        let score = Math.random();
 
         if (currentType !== null && isTv === currentType) score += 1.5;
         currentGenres.forEach(g => {
