@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>CineView Admin Pro | Multi-Server & Integrated Player</title>
+    <title>CineView Admin Pro | Multi-Server & Auto Download</title>
     <script src="https://js.puter.com/v2/"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -37,7 +37,7 @@
     <div class="flex flex-col md:flex-row justify-between items-center gap-4">
         <div>
             <h1 class="text-4xl font-black italic text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-indigo-500 tracking-tighter">CINEVIEW PRO</h1>
-            <p class="text-slate-500 text-[10px] font-bold uppercase tracking-widest">Master Admin • Multi-Server & Integrated Player Manager</p>
+            <p class="text-slate-500 text-[10px] font-bold uppercase tracking-widest">Master Admin • Multi-Server & Auto Download Manager</p>
         </div>
 
         <!-- Upload Status Switcher -->
@@ -91,12 +91,12 @@
                 </div>
             </div>
 
-            <!-- UNIFIED DUAL-HOST REMOTE UPLOADER (VIDARA = SERVER 1, ABYSS = SERVER 2) -->
+            <!-- UNIFIED DUAL-HOST REMOTE UPLOADER (VIDARA = SERVER 1, ABYSS = SERVER 2, AUTO DOWNLOAD URL) -->
             <div class="glass-card rounded-3xl p-6 border border-emerald-500/30 space-y-4">
                 <div class="flex flex-wrap justify-between items-center gap-2">
                     <div>
                         <h3 class="text-xs font-black text-emerald-400 uppercase tracking-widest">☁️ Unified Remote Uploader</h3>
-                        <p class="text-[10px] text-slate-400">Auto-strips <code class="text-emerald-300">?usp=sharing</code> • Vidara → Server 1 | Abyss → Server 2</p>
+                        <p class="text-[10px] text-slate-400">URL auto-sets as <span class="text-teal-300 font-bold">Download URL</span> &amp; saves to <code class="text-emerald-300">downloads.json</code></p>
                     </div>
                     <button onclick="document.getElementById('abyssAuthBox').classList.toggle('hidden')" class="text-[9px] bg-blue-500/20 hover:bg-blue-500/30 text-blue-300 border border-blue-500/30 px-2.5 py-1 rounded-lg font-black uppercase">
                         🔑 Abyss Token
@@ -121,13 +121,13 @@
 
                 <div id="dualUploadStatus" class="text-[10px] text-slate-400 font-mono">Ready</div>
 
-                <!-- Single URL Input -->
+                <!-- Single URL Input (Auto-syncs to Download URL & downloads.json) -->
                 <div class="space-y-2">
                     <input 
                         type="url" 
                         id="dualRemoteUrlInput" 
-                        oninput="cleanDriveShareInput(this)" 
-                        placeholder="Paste Google Drive link (https://drive.google.com/file/d/.../view?usp=sharing) or direct URL..." 
+                        oninput="cleanDriveShareInput(this); syncDownloadFromRemote(this.value);" 
+                        placeholder="Paste Google Drive link or direct URL (auto-becomes Download URL)..." 
                         class="w-full p-3 rounded-xl text-xs font-mono"
                     >
                 </div>
@@ -241,6 +241,15 @@
                 </div>
             </div>
 
+            <!-- Direct Auto-Synced Download URL Field -->
+            <div class="bg-teal-500/10 p-3.5 rounded-2xl border border-teal-500/30 space-y-1.5">
+                <div class="flex justify-between items-center">
+                    <label for="mDownload" class="text-[10px] font-black text-teal-300 uppercase tracking-wider">⬇️ Download URL (Auto-filled from Remote Upload)</label>
+                    <span id="downloadSyncBadge" class="text-[9px] text-teal-400 font-mono">Auto-Sync ON</span>
+                </div>
+                <input type="url" id="mDownload" oninput="updateOutputs()" placeholder="Auto-filled when you paste a remote upload link..." class="w-full p-2.5 rounded-xl text-xs font-mono">
+            </div>
+
             <!-- IMDb ID & HDPlay4u Default Server Bar -->
             <div class="bg-purple-500/10 p-3.5 rounded-2xl border border-purple-500/25 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-2 flex-grow">
@@ -318,7 +327,7 @@
     </div>
 
     <!-- Codes Output Area -->
-    <div class="glass-card rounded-3xl p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="glass-card rounded-3xl p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
         <div>
             <div class="flex justify-between items-center mb-2">
                 <label id="outJSLabel" class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">JavaScript Data Object (Full Entry)</label>
@@ -332,6 +341,16 @@
                 <button onclick="copyText('outHTML')" class="text-[10px] text-indigo-400 font-bold uppercase hover:underline">Copy HTML</button>
             </div>
             <textarea id="outHTML" rows="11" readonly class="w-full p-4 rounded-2xl text-[10px] font-mono text-indigo-400 outline-none" onclick="this.select()"></textarea>
+        </div>
+        <div>
+            <div class="flex justify-between items-center mb-2">
+                <label class="text-[10px] font-bold text-teal-400 uppercase tracking-widest">downloads.json Entry</label>
+                <div class="flex gap-3">
+                    <button onclick="copyText('outJSON')" class="text-[10px] text-teal-400 font-bold uppercase hover:underline">Copy JSON</button>
+                    <button onclick="downloadJsonFile()" class="text-[10px] text-emerald-400 font-bold uppercase hover:underline">Save .json</button>
+                </div>
+            </div>
+            <textarea id="outJSON" rows="11" readonly class="w-full p-4 rounded-2xl text-[10px] font-mono text-teal-300 outline-none" onclick="this.select()"></textarea>
         </div>
     </div>
 </div>
@@ -371,6 +390,14 @@ let vidaraSearchTimer = null;
 let uploadMode = 'first';
 let hasLoadedFullExistingObj = false;
 
+// Accumulated downloads.json map (persisted in localStorage so all uploaded entries stay saved)
+let downloadsDb = {};
+try {
+    downloadsDb = JSON.parse(localStorage.getItem('cineview_downloads_json') || '{}');
+} catch (_) {
+    downloadsDb = {};
+}
+
 // Each server holds: { name: "Server 1", mode: "single" | "episodes", src: "", episodes: [], isHdPlay4u?: boolean }
 let servers = [
     { name: "Server 1", mode: "single", src: "", episodes: [] }
@@ -400,19 +427,33 @@ function copyText(id) {
     showToast("Copied to Clipboard!", "bg-emerald-600");
 }
 
+function downloadJsonFile() {
+    const blob = new Blob([JSON.stringify(downloadsDb, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'downloads.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("Saved downloads.json!", "bg-emerald-600");
+}
+
+function syncDownloadFromRemote(url) {
+    const clean = sanitizeShareUrl(url);
+    const dlInput = document.getElementById('mDownload');
+    const badge = document.getElementById('downloadSyncBadge');
+    if (dlInput && clean) {
+        dlInput.value = clean;
+        if (badge) badge.innerText = "Synced ✓";
+        updateOutputs();
+    }
+}
+
 async function safeParseResponse(res) {
     let rawText = "";
-    try {
-        rawText = await res.text();
-    } catch (e) {
-        rawText = "";
-    }
+    try { rawText = await res.text(); } catch (e) { rawText = ""; }
     if (!rawText || !rawText.trim()) return { _empty: true };
-    try {
-        return JSON.parse(rawText);
-    } catch (e) {
-        return { _raw: rawText };
-    }
+    try { return JSON.parse(rawText); } catch (e) { return { _raw: rawText }; }
 }
 
 /**
@@ -531,23 +572,13 @@ function renderServerTabs() {
     const isEpMode = current.mode === 'episodes';
     document.getElementById('singlePlayerBox').classList.toggle('hidden', isEpMode);
     document.getElementById('episodeListBox').classList.toggle('hidden', !isEpMode);
-
     document.getElementById('removeServerBtn').classList.toggle('hidden', servers.length <= 1);
-
     document.getElementById('mSrc').value = current.src || "";
     document.getElementById('mEpisodes').value = (current.episodes || []).join('\n');
 }
 
-function switchServer(idx) {
-    activeServerIndex = idx;
-    renderServerTabs();
-}
-
-function changeServerMode(newMode) {
-    servers[activeServerIndex].mode = newMode;
-    renderServerTabs();
-    updateOutputs();
-}
+function switchServer(idx) { activeServerIndex = idx; renderServerTabs(); }
+function changeServerMode(newMode) { servers[activeServerIndex].mode = newMode; renderServerTabs(); updateOutputs(); }
 
 function addServer() {
     const nextNum = servers.length + (uploadMode === 'existing' && !hasLoadedFullExistingObj ? 2 : 1);
@@ -586,12 +617,10 @@ function handleSingleLinkInput(val) {
 function handleEpisodeLinksInput(val) {
     const lines = val.split('\n');
     const cleanedLines = lines.map(line => extractCleanUrl(line));
-    
     if (lines.some((l, i) => l.trim() !== cleanedLines[i] && l.includes('<iframe'))) {
         document.getElementById('mEpisodes').value = cleanedLines.join('\n');
         showToast("Extracted Episode SRC!");
     }
-    
     servers[activeServerIndex].episodes = cleanedLines.filter(l => l !== "");
     updateOutputs();
 }
@@ -624,11 +653,7 @@ function parseExistingJS() {
         const keyMatch = raw.match(/^["']?([^"':\s]+)["']?\s*:\s*(\{[\s\S]*\})$/);
         let slug = "";
         let objStr = raw;
-
-        if (keyMatch) {
-            slug = keyMatch[1];
-            objStr = keyMatch[2];
-        }
+        if (keyMatch) { slug = keyMatch[1]; objStr = keyMatch[2]; }
 
         const parsed = new Function(`return (${objStr})`)();
         const isSeries = Boolean(parsed.isSeries || parsed.type === 'series' || (parsed.episodes && parsed.episodes.length > 0));
@@ -641,6 +666,7 @@ function parseExistingJS() {
         document.getElementById('mImg').value = parsed.img || "";
         document.getElementById('mTmdb').value = parsed.tmdb || "";
         if (parsed.imdb) document.getElementById('mImdb').value = parsed.imdb;
+        if (parsed.download) document.getElementById('mDownload').value = parsed.download;
 
         if (Array.isArray(parsed.servers) && parsed.servers.length > 0) {
             servers = parsed.servers.map((s, i) => {
@@ -706,37 +732,22 @@ function clearEps() {
 }
 
 /**
- * ==========================================
  * DEFAULT HDPLAY4U SERVER AUTO-GENERATOR
- * Movie:  https://hdplay4u.tv/{imdbId}
- * Series: https://hdplay4u.tv/series/{imdbId}/s-{01}/ep-{01..N}
- * ==========================================
  */
-function pad2(num) {
-    return String(num).padStart(2, '0');
-}
+function pad2(num) { return String(num).padStart(2, '0'); }
 
 function buildHdPlay4uPayload(imdbId, isSeries, seasonNum, epCount) {
     const cleanImdb = imdbId.trim();
     if (!isSeries) {
-        return {
-            mode: 'single',
-            src: `https://hdplay4u.tv/${cleanImdb}`,
-            episodes: []
-        };
+        return { mode: 'single', src: `https://hdplay4u.tv/${cleanImdb}`, episodes: [] };
     }
-
     const sNum = Number(seasonNum) || 1;
     const totalEps = Math.max(Number(epCount) || 1, 1);
     const epUrls = [];
     for (let ep = 1; ep <= totalEps; ep++) {
         epUrls.push(`https://hdplay4u.tv/series/${cleanImdb}/s-${pad2(sNum)}/ep-${pad2(ep)}`);
     }
-    return {
-        mode: 'episodes',
-        src: '',
-        episodes: epUrls
-    };
+    return { mode: 'episodes', src: '', episodes: epUrls };
 }
 
 function syncHdPlay4uServer(notify = false) {
@@ -744,7 +755,6 @@ function syncHdPlay4uServer(notify = false) {
     const imdbId = document.getElementById('mImdb').value.trim();
     const isSeries = document.getElementById('contentType').value === 'series';
 
-    // Locate existing HDPlay4u server if present
     let hdIdx = servers.findIndex(s => s.isHdPlay4u || /hdplay4u/i.test(s.name) || /hdplay4u\.tv/i.test(s.src || '') || (s.episodes && /hdplay4u\.tv/i.test(s.episodes[0] || '')));
 
     if (!autoEnabled || !imdbId) {
@@ -760,7 +770,6 @@ function syncHdPlay4uServer(notify = false) {
         return;
     }
 
-    // Ensure Vidara (Server 1) & Abyss (Server 2) slots exist first so HDPlay4u becomes Server 3 by default
     const defaultMode = isSeries ? 'episodes' : 'single';
     if (!servers[0]) servers[0] = { name: "Server 1", mode: defaultMode, src: "", episodes: [] };
     if (!servers[1]) servers[1] = { name: "Server 2", mode: defaultMode, src: "", episodes: [] };
@@ -769,14 +778,7 @@ function syncHdPlay4uServer(notify = false) {
 
     if (hdIdx === -1) {
         const nextNum = servers.length + 1;
-        servers.push({
-            name: `Server ${nextNum} (HDPlay4u)`,
-            mode: payload.mode,
-            src: payload.src,
-            episodes: payload.episodes,
-            isHdPlay4u: true
-        });
-        hdIdx = servers.length - 1;
+        servers.push({ name: `Server ${nextNum} (HDPlay4u)`, mode: payload.mode, src: payload.src, episodes: payload.episodes, isHdPlay4u: true });
     } else {
         servers[hdIdx].mode = payload.mode;
         servers[hdIdx].src = payload.src;
@@ -786,16 +788,11 @@ function syncHdPlay4uServer(notify = false) {
 
     renderServerTabs();
     updateOutputs();
-    if (notify) {
-        showToast(`Synced HDPlay4u (${imdbId})!`, "bg-purple-600");
-    }
+    if (notify) showToast(`Synced HDPlay4u (${imdbId})!`, "bg-purple-600");
 }
 
 /**
- * ==========================================
  * UNIFIED REMOTE UPLOADER & SERVER SLOTS
- * Vidara = Server 1 (index 0) | Abyss = Server 2 (index 1)
- * ==========================================
  */
 function sanitizeShareUrl(rawUrl) {
     if (!rawUrl) return "";
@@ -809,18 +806,12 @@ function sanitizeShareUrl(rawUrl) {
 
 function cleanDriveShareInput(inputEl) {
     const cleaned = sanitizeShareUrl(inputEl.value);
-    if (cleaned !== inputEl.value) {
-        inputEl.value = cleaned;
-    }
+    if (cleaned !== inputEl.value) inputEl.value = cleaned;
 }
 
 function extractDriveFileId(input) {
     const trimmed = sanitizeShareUrl(input);
-    const patterns = [
-        /\/file\/d\/([a-zA-Z0-9_-]+)/,
-        /[?&]id=([a-zA-Z0-9_-]+)/,
-        /\/d\/([a-zA-Z0-9_-]+)/
-    ];
+    const patterns = [/\/file\/d\/([a-zA-Z0-9_-]+)/, /[?&]id=([a-zA-Z0-9_-]+)/, /\/d\/([a-zA-Z0-9_-]+)/];
     for (const rx of patterns) {
         const match = trimmed.match(rx);
         if (match && match[1]) return match[1];
@@ -831,22 +822,14 @@ function extractDriveFileId(input) {
 function ensureHostServerSlot(host) {
     const isSeries = document.getElementById('contentType').value === 'series';
     const defaultMode = isSeries ? 'episodes' : 'single';
-
     if (host === 'vidara') {
-        if (!servers[0]) {
-            servers[0] = { name: "Server 1", mode: defaultMode, src: "", episodes: [] };
-        }
+        if (!servers[0]) servers[0] = { name: "Server 1", mode: defaultMode, src: "", episodes: [] };
         if (!servers[0].name) servers[0].name = "Server 1";
         return 0;
     }
-
     if (host === 'abyss') {
-        if (!servers[0]) {
-            servers[0] = { name: "Server 1", mode: defaultMode, src: "", episodes: [] };
-        }
-        if (!servers[1]) {
-            servers[1] = { name: "Server 2", mode: defaultMode, src: "", episodes: [] };
-        }
+        if (!servers[0]) servers[0] = { name: "Server 1", mode: defaultMode, src: "", episodes: [] };
+        if (!servers[1]) servers[1] = { name: "Server 2", mode: defaultMode, src: "", episodes: [] };
         if (!servers[1].name) servers[1].name = "Server 2";
         return 1;
     }
@@ -857,7 +840,6 @@ function assignLinkToHostServer(host, embedUrl) {
     const idx = ensureHostServerSlot(host);
     const isSeries = document.getElementById('contentType').value === 'series';
     const targetSrv = servers[idx];
-
     if (isSeries) {
         targetSrv.mode = 'episodes';
         targetSrv.episodes.push(embedUrl);
@@ -865,7 +847,6 @@ function assignLinkToHostServer(host, embedUrl) {
         targetSrv.mode = 'single';
         targetSrv.src = embedUrl;
     }
-
     activeServerIndex = idx;
     renderServerTabs();
     updateOutputs();
@@ -882,70 +863,50 @@ async function runDualRemoteUpload() {
     const statusEl = document.getElementById('dualUploadStatus');
     const btn = document.getElementById('dualRemoteUploadBtn');
 
-    if (!cleanUrl) {
-        return showToast("Paste a remote URL first!", "bg-orange-600");
-    }
-    if (!sendVidara && !sendAbyss) {
-        return showToast("Tick at least Vidara or Abyss!", "bg-orange-600");
-    }
+    if (!cleanUrl) return showToast("Paste a remote URL first!", "bg-orange-600");
+    if (!sendVidara && !sendAbyss) return showToast("Tick at least Vidara or Abyss!", "bg-orange-600");
+
+    // Automatically lock the remote upload URL as the Download URL & save into downloads.json
+    syncDownloadFromRemote(cleanUrl);
 
     btn.disabled = true;
     statusEl.innerText = "Uploading...";
     const tasks = [];
 
-    // 1. Vidara Remote Upload -> Routes to Server 1
     if (sendVidara) {
         tasks.push((async () => {
-            const res = await puter.net.fetch(
-                `https://api.vidara.so/v1/upload/url?api_key=${VIDARA_API}&url=${encodeURIComponent(cleanUrl)}`
-            );
+            const res = await puter.net.fetch(`https://api.vidara.so/v1/upload/url?api_key=${VIDARA_API}&url=${encodeURIComponent(cleanUrl)}`);
             const data = await safeParseResponse(res);
             const filecode = data?.data?.filecode || data?.result?.filecode;
             if (data.status === 200 && filecode) {
-                const embedUrl = `https://vidara.so/v/${filecode}`;
-                assignLinkToHostServer('vidara', embedUrl);
+                assignLinkToHostServer('vidara', `https://vidara.so/v/${filecode}`);
                 return `Vidara → Server 1 (${filecode})`;
             }
             throw new Error(`Vidara: ${data.msg || data._raw || 'Upload failed'}`);
         })());
     }
 
-    // 2. Abyss Remote Upload -> Routes to Server 2
     if (sendAbyss) {
         tasks.push((async () => {
             const driveId = extractDriveFileId(cleanUrl);
-            if (!driveId) {
-                throw new Error("Abyss remote requires a valid Google Drive link/ID");
-            }
-
+            if (!driveId) throw new Error("Abyss remote requires a valid Google Drive link/ID");
             const bearer = document.getElementById('abyssBearerInput').value.trim();
             const headers = {};
             let endpoint = `https://api.abyss.to/v1/remote/drive/${encodeURIComponent(driveId)}`;
-
-            if (bearer) {
-                headers['Authorization'] = `Bearer ${bearer}`;
-            } else {
-                endpoint += `?key=${ABYSS_API}`;
-            }
+            if (bearer) headers['Authorization'] = `Bearer ${bearer}`;
+            else endpoint += `?key=${ABYSS_API}`;
 
             const res = await puter.net.fetch(endpoint, { method: 'POST', headers });
             const data = await safeParseResponse(res);
-
             if (res.status === 401 || res.status === 403) {
                 document.getElementById('abyssAuthBox').classList.remove('hidden');
                 throw new Error("Abyss requires Bearer Token (click 🔑 Abyss Token above)");
             }
-
             if (data?.id) {
-                const embedUrl = `https://player.abyssplayer.com/${data.id}`;
-                assignLinkToHostServer('abyss', embedUrl);
+                assignLinkToHostServer('abyss', `https://player.abyssplayer.com/${data.id}`);
                 return `Abyss → Server 2 (${data.id})`;
             }
-
-            if (res.ok && data._empty) {
-                return `Abyss → Queued! Check Abyss Library below`;
-            }
-
+            if (res.ok && data._empty) return `Abyss → Queued! Check Abyss Library below`;
             throw new Error(`Abyss (${res.status}): ${data?.message || data?._raw || 'Remote failed'}`);
         })());
     }
@@ -956,7 +917,7 @@ async function runDualRemoteUpload() {
 
     if (succeeded.length > 0) {
         inputEl.value = '';
-        statusEl.innerText = succeeded.join(' | ');
+        statusEl.innerText = succeeded.join(' | ') + ' • Download URL saved';
         showToast(succeeded.join(' • '), "bg-emerald-600");
         if (sendVidara) fetchVidara(currentVidaraFolderId);
         if (sendAbyss) fetchAbyss(currentFolderId);
@@ -972,9 +933,7 @@ async function runDualRemoteUpload() {
 }
 
 /**
- * ==========================================
  * SECTION 1: ABYSS LIBRARY FUNCTIONS (SERVER 2)
- * ==========================================
  */
 async function fetchAbyss(folderId = null) {
     currentFolderId = folderId;
@@ -996,8 +955,7 @@ async function fetchAbyss(folderId = null) {
                 const div = document.createElement('div');
                 div.className = 'flex-shrink-0 w-36 glass-card p-3 rounded-2xl cursor-pointer hover:border-blue-500 transition-all file-card';
                 div.onclick = () => {
-                    const link = `https://player.abyssplayer.com/${file.id}`;
-                    const srvName = assignLinkToHostServer('abyss', link);
+                    const srvName = assignLinkToHostServer('abyss', `https://player.abyssplayer.com/${file.id}`);
                     showToast(`Added to ${srvName} (Abyss)!`);
                 };
                 div.innerHTML = `<div class="text-[8px] text-blue-500 font-black mb-1 uppercase tracking-widest">File</div><div class="text-[10px] font-bold truncate">${file.name}</div>`;
@@ -1025,8 +983,7 @@ async function fetchAbyss(folderId = null) {
             div.onclick = () => {
                 if (isFolder) fetchAbyss(item.id);
                 else {
-                    const embedLink = `https://player.abyssplayer.com/${item.id}`;
-                    const srvName = assignLinkToHostServer('abyss', embedLink);
+                    const srvName = assignLinkToHostServer('abyss', `https://player.abyssplayer.com/${item.id}`);
                     showToast(`Ep Added to ${srvName} (Abyss)!`);
                 }
             };
@@ -1037,15 +994,11 @@ async function fetchAbyss(folderId = null) {
 }
 
 /**
- * ==========================================
  * SECTION 2: VIDARA LIBRARY FUNCTIONS (SERVER 1)
- * ==========================================
  */
 function debounceVidaraSearch() {
     clearTimeout(vidaraSearchTimer);
-    vidaraSearchTimer = setTimeout(() => {
-        fetchVidara(currentVidaraFolderId);
-    }, 350);
+    vidaraSearchTimer = setTimeout(() => { fetchVidara(currentVidaraFolderId); }, 350);
 }
 
 async function fetchVidara(fldId = 0) {
@@ -1069,11 +1022,8 @@ async function fetchVidara(fldId = 0) {
         }
 
         let vUrl = `https://api.vidara.so/v1/video/list?api_key=${VIDARA_API}&page=1&limit=100`;
-        if (searchTitle) {
-            vUrl += `&title=${encodeURIComponent(searchTitle)}`;
-        } else if (fldId > 0) {
-            vUrl += `&fld_id=${fldId}`;
-        }
+        if (searchTitle) vUrl += `&title=${encodeURIComponent(searchTitle)}`;
+        else if (fldId > 0) vUrl += `&fld_id=${fldId}`;
 
         const vRes = await puter.net.fetch(vUrl);
         const vData = await safeParseResponse(vRes);
@@ -1083,25 +1033,17 @@ async function fetchVidara(fldId = 0) {
         list.innerHTML = '';
         importAllBtn.classList.toggle('hidden', !(isSeries && videos.length > 0 && (fldId > 0 || searchTitle)));
 
-        if (searchTitle) {
-            pathLabel.innerText = `Search: "${searchTitle}" (${videos.length} found)`;
-        } else if (fldId > 0) {
-            pathLabel.innerText = `Location: Folder ID #${fldId} (${videos.length} files)`;
-        } else {
-            pathLabel.innerText = `Location: Root (${folders.length} folders, ${videos.length} files)`;
-        }
+        pathLabel.innerText = searchTitle
+            ? `Search: "${searchTitle}" (${videos.length} found)`
+            : fldId > 0
+                ? `Location: Folder ID #${fldId} (${videos.length} files)`
+                : `Location: Root (${folders.length} folders, ${videos.length} files)`;
 
         folders.forEach(folder => {
             const div = document.createElement('div');
             div.className = 'flex-shrink-0 w-36 glass-card p-3 rounded-2xl cursor-pointer hover:border-amber-400 transition-all card-active folder-card';
             div.onclick = () => fetchVidara(folder.fld_id);
-            div.innerHTML = `
-                <div class="flex justify-between items-center mb-1">
-                    <span class="text-[16px]">📁</span>
-                    <span class="text-[8px] text-amber-400 font-black uppercase">${folder.videos || 0} vids</span>
-                </div>
-                <div class="text-[10px] font-bold truncate">${folder.name}</div>
-            `;
+            div.innerHTML = `<div class="flex justify-between items-center mb-1"><span class="text-[16px]">📁</span><span class="text-[8px] text-amber-400 font-black uppercase">${folder.videos || 0} vids</span></div><div class="text-[10px] font-bold truncate">${folder.name}</div>`;
             list.appendChild(div);
         });
 
@@ -1113,13 +1055,7 @@ async function fetchVidara(fldId = 0) {
                 const srvName = assignLinkToHostServer('vidara', embedUrl);
                 showToast(`Added "${video.title}" to ${srvName} (Vidara)!`, "bg-emerald-600");
             };
-            div.innerHTML = `
-                <div class="flex justify-between items-center mb-1">
-                    <span class="text-[8px] text-emerald-400 font-black uppercase tracking-widest">Vidara</span>
-                    <span class="text-[8px] text-slate-400 font-mono">${video.filecode}</span>
-                </div>
-                <div class="text-[10px] font-bold truncate" title="${video.title}">${video.title}</div>
-            `;
+            div.innerHTML = `<div class="flex justify-between items-center mb-1"><span class="text-[8px] text-emerald-400 font-black uppercase tracking-widest">Vidara</span><span class="text-[8px] text-slate-400 font-mono">${video.filecode}</span></div><div class="text-[10px] font-bold truncate" title="${video.title}">${video.title}</div>`;
             list.appendChild(div);
         });
 
@@ -1133,49 +1069,34 @@ async function fetchVidara(fldId = 0) {
 }
 
 function importAllVidaraFolder() {
-    if (!currentVidaraVideos || currentVidaraVideos.length === 0) {
-        return showToast("No videos to import!", "bg-orange-600");
-    }
-
-    const sorted = [...currentVidaraVideos].sort((a, b) =>
-        (a.title || "").localeCompare(b.title || "", undefined, { numeric: true, sensitivity: 'base' })
-    );
-
+    if (!currentVidaraVideos || currentVidaraVideos.length === 0) return showToast("No videos to import!", "bg-orange-600");
+    const sorted = [...currentVidaraVideos].sort((a, b) => (a.title || "").localeCompare(b.title || "", undefined, { numeric: true, sensitivity: 'base' }));
     const idx = ensureHostServerSlot('vidara');
-    const targetSrv = servers[idx];
-    targetSrv.mode = 'episodes';
-    targetSrv.episodes = sorted.map(v => v.link || `https://vidara.so/v/${v.filecode}`);
-
+    servers[idx].mode = 'episodes';
+    servers[idx].episodes = sorted.map(v => v.link || `https://vidara.so/v/${v.filecode}`);
     activeServerIndex = idx;
     renderServerTabs();
     updateOutputs();
-    showToast(`Imported ${sorted.length} Episodes to ${targetSrv.name} (Vidara)!`, "bg-emerald-600");
+    showToast(`Imported ${sorted.length} Episodes to ${servers[idx].name} (Vidara)!`, "bg-emerald-600");
 }
 
 /**
- * ==========================================
- * TMDB SEARCH & METADATA (+ EXTERNAL IMDB ID)
- * ==========================================
+ * TMDB SEARCH & METADATA
  */
 async function searchTMDB() {
     const query = document.getElementById('apiSearch').value.trim();
     const type = document.getElementById('contentType').value === 'series' ? 'tv' : 'movie';
     const resDiv = document.getElementById('tmdbResults');
-    
     if (query.length < 2) return;
 
     resDiv.innerHTML = '<p class="text-blue-500 animate-pulse text-xs italic py-10 w-full text-center">Searching via Puter...</p>';
-
     const isNumeric = /^\d+$/.test(query);
 
     try {
         let results = [];
         if (isNumeric) {
             const res = await puter.net.fetch(`https://api.themoviedb.org/3/${type}/${query}?api_key=${TMDB_API}`);
-            if (res.ok) {
-                const data = await safeParseResponse(res);
-                results = [data];
-            }
+            if (res.ok) results = [await safeParseResponse(res)];
         } else {
             const res = await puter.net.fetch(`https://api.themoviedb.org/3/search/${type}?api_key=${TMDB_API}&query=${encodeURIComponent(query)}`);
             const data = await safeParseResponse(res);
@@ -1193,12 +1114,8 @@ async function searchTMDB() {
             card.className = 'flex-shrink-0 w-24 text-center space-y-2 cursor-pointer group';
             const poster = item.poster_path ? IMG_BASE + item.poster_path : 'https://via.placeholder.com/200x300';
             const year = (item.release_date || item.first_air_date || 'N/A').split('-')[0];
-            
             card.onclick = () => selectMovie(item, poster, year);
-            card.innerHTML = `
-                <img src="${poster}" class="w-full h-36 object-cover rounded-xl border border-slate-800 group-hover:border-blue-500 transition-all shadow-lg">
-                <p class="text-[9px] font-bold truncate uppercase tracking-tighter">${item.title || item.name}</p>
-            `;
+            card.innerHTML = `<img src="${poster}" class="w-full h-36 object-cover rounded-xl border border-slate-800 group-hover:border-blue-500 transition-all shadow-lg"><p class="text-[9px] font-bold truncate uppercase tracking-tighter">${item.title || item.name}</p>`;
             resDiv.appendChild(card);
         });
     } catch (e) {
@@ -1225,21 +1142,15 @@ async function selectMovie(item, poster, year) {
     document.getElementById('mImdb').value = '';
 
     let genreNames = [];
-    if (item.genres) {
-        genreNames = item.genres.map(g => g.name === "Animation" ? "Animated" : g.name);
-    } else if (item.genre_ids) {
-        genreNames = item.genre_ids.map(id => GENRE_MAP[id] || "").filter(n => n !== "");
-    }
+    if (item.genres) genreNames = item.genres.map(g => g.name === "Animation" ? "Animated" : g.name);
+    else if (item.genre_ids) genreNames = item.genre_ids.map(id => GENRE_MAP[id] || "").filter(Boolean);
     document.getElementById('mGenre').value = genreNames.join(", ");
 
     try {
         const res = await puter.net.fetch(`https://api.themoviedb.org/3/${tmdbType}/${item.id}?api_key=${TMDB_API}&append_to_response=external_ids`);
         const data = await safeParseResponse(res);
-
         const imdbId = data?.external_ids?.imdb_id || data?.imdb_id || '';
-        if (imdbId) {
-            document.getElementById('mImdb').value = imdbId;
-        }
+        if (imdbId) document.getElementById('mImdb').value = imdbId;
 
         if (isSeries) {
             currentSeasons = data.seasons || [];
@@ -1251,17 +1162,13 @@ async function selectMovie(item, poster, year) {
             });
             document.getElementById('seasonWrapper').classList.remove('hidden');
 
-            // Default to Season 1 immediately if available
             const firstSeason = currentSeasons.find(s => s.season_number === 1) || currentSeasons.find(s => s.season_number > 0);
             if (firstSeason) {
                 selectedSeasonNum = firstSeason.season_number;
                 selectedSeasonEpCount = firstSeason.episode_count || 1;
             }
         }
-
-        if (imdbId) {
-            syncHdPlay4uServer(true);
-        }
+        if (imdbId) syncHdPlay4uServer(true);
     } catch (e) {
         console.error("TMDB details/external_ids fetch failed:", e);
     }
@@ -1273,42 +1180,32 @@ function applySeason(num) {
     if (!num || !selectedMovie) return;
     const s = currentSeasons.find(i => i.season_number == num);
     if (!s) return;
-
     selectedSeasonNum = s.season_number;
     selectedSeasonEpCount = s.episode_count || 1;
-
     document.getElementById('mName').value = `${selectedMovie.name} - Season ${num}`;
     document.getElementById('mId').value = `${selectedMovie.name.toLowerCase().replace(/[^a-z0-9]/g, '-')}-s${num}`;
-    
     const seriesPoster = selectedMovie.poster_path ? IMG_BASE + selectedMovie.poster_path : document.getElementById('mImg').value;
     document.getElementById('mImg').value = s.poster_path ? (IMG_BASE + s.poster_path) : seriesPoster;
-    
     syncHdPlay4uServer(true);
     updateOutputs();
 }
 
 function formatServerEntry(srv) {
     if (srv.mode === 'episodes') {
-        return {
-            name: srv.name,
-            episodes: srv.episodes.filter(l => l.trim() !== "")
-        };
-    } else {
-        return {
-            name: srv.name,
-            src: srv.src.trim()
-        };
+        return { name: srv.name, episodes: srv.episodes.filter(l => l.trim() !== "") };
     }
+    return { name: srv.name, src: srv.src.trim() };
 }
 
 function updateOutputs() {
     const type = document.getElementById('contentType').value;
     const name = document.getElementById('mName').value;
-    const id = document.getElementById('mId').value;
+    const id = document.getElementById('mId').value.trim();
     const img = document.getElementById('mImg').value;
     const year = document.getElementById('mYear').value;
     const tmdb = document.getElementById('mTmdb').value;
     const imdb = document.getElementById('mImdb').value.trim();
+    const download = document.getElementById('mDownload').value.trim();
     const genre = document.getElementById('mGenre').value;
     const isSeries = type === 'series';
 
@@ -1316,13 +1213,29 @@ function updateOutputs() {
         .map(formatServerEntry)
         .filter(s => (s.src && s.src !== "") || (s.episodes && s.episodes.length > 0));
 
+    // Persist entry into downloads.json map under the same slug ID
+    if (id && download) {
+        downloadsDb[id] = {
+            title: name || id,
+            download: download,
+            ...(tmdb ? { tmdb: tmdb } : {}),
+            updatedAt: new Date().toISOString()
+        };
+        try { localStorage.setItem('cineview_downloads_json', JSON.stringify(downloadsDb)); } catch (_) {}
+    }
+
+    const outJsonEl = document.getElementById('outJSON');
+    if (outJsonEl) {
+        outJsonEl.value = JSON.stringify(downloadsDb, null, 2);
+    }
+
     // CASE A: Already Uploaded Mode (without full JS pasted)
     if (uploadMode === 'existing' && !hasLoadedFullExistingObj) {
         document.getElementById('outJSLabel').innerText = `Add Inside "${id || 'movie-slug'}" in player.js`;
         const serverSnippet = formattedServers.map(s => JSON.stringify(s, null, 2)).join(',\n');
-        
-        document.getElementById('outJS').value = `// Paste inside "${id || 'your-movie-id'}" object in movieDatabase:\n"servers": [\n${serverSnippet}\n],`;
-        document.getElementById('outHTML').value = `/* Already Uploaded Mode!\n   No new HTML card needed since "${name || id}" is already on your homepage.\n   Just paste the "servers" property on the left into "${id || 'your-movie-id'}" inside player.js! */`;
+        const dlLine = download ? `"download": ${JSON.stringify(download)},\n` : '';
+        document.getElementById('outJS').value = `// Paste inside "${id || 'your-movie-id'}" object in movieDatabase:\n${dlLine}"servers": [\n${serverSnippet}\n],`;
+        document.getElementById('outHTML').value = `/* Already Uploaded Mode!\n   No new HTML card needed since "${name || id}" is already on your homepage.\n   Just paste the snippet on the left into "${id || 'your-movie-id'}" inside player.js! */`;
         return;
     }
 
@@ -1336,20 +1249,15 @@ function updateOutputs() {
         genre: genre, 
         tmdb: tmdb,
         ...(imdb ? { imdb: imdb } : {}),
+        ...(download ? { download: download } : {}),
         isSeries: isSeries
     };
 
     if (formattedServers.length > 0) {
         const primary = formattedServers[0];
-        if (primary.episodes) {
-            movieObj.episodes = primary.episodes;
-        } else if (primary.src) {
-            movieObj.src = primary.src;
-        }
-
-        if (formattedServers.length > 1 || (isSeries && primary.src)) {
-            movieObj.servers = formattedServers;
-        }
+        if (primary.episodes) movieObj.episodes = primary.episodes;
+        else if (primary.src) movieObj.src = primary.src;
+        if (formattedServers.length > 1 || (isSeries && primary.src)) movieObj.servers = formattedServers;
     } else {
         if (isSeries) movieObj.episodes = [];
         else movieObj.src = "";
@@ -1375,10 +1283,7 @@ async function triggerTelegram() {
 
     if (!name || !img) return showToast("Title & Poster required!", "bg-orange-600");
 
-    const header = uploadMode === 'existing'
-        ? `⚡ *NEW SERVER ADDED ON CINEVIEW*`
-        : `🎬 *NEW ON CINEVIEW*`;
-
+    const header = uploadMode === 'existing' ? `⚡ *NEW SERVER ADDED ON CINEVIEW*` : `🎬 *NEW ON CINEVIEW*`;
     const msg = `${header} \n\n🍿 *${name}*\n🏷️ ${genre}\n\n🔗 [WATCH NOW](https://prigames.netlify.app/movies/newplayer/player?id=${id})`;
     try {
         const res = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendPhoto`, {
@@ -1391,216 +1296,5 @@ async function triggerTelegram() {
     } catch (e) { showToast("Telegram Failed", "bg-red-600"); }
 }
 </script>
-
-<!-- ===== CINEVIEW GITHUB AUTO-COMMIT & DOWNLOAD URL PANEL ===== -->
-<div id="cineviewGhPanel" style="max-width:960px;margin:28px auto;padding:22px;background:#11131a;border:1px solid #2b2f3f;border-radius:16px;color:#fff;font-family:'Plus Jakarta Sans',Inter,sans-serif;">
-  <h3 style="margin:0 0 10px;font-size:18px;display:flex;align-items:center;gap:8px;">
-    <span>&#128640;</span> Download URL &amp; GitHub Auto-Commit
-  </h3>
-  <p style="margin:0 0 16px;font-size:13px;color:#9aa3b2;line-height:1.5;">
-    Optional Download URL add karo (agar doge tabhi player.html me Download button dikhega). Commit ke liye <strong>Netlify Environment Secret</strong> (<code>/.netlify/functions/github-commit</code>) automatically use hoga; local testing ke liye fallback token bhi de sakte ho.
-  </p>
-
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px;">
-    <div>
-      <label style="display:block;font-size:12px;color:#b8c0cc;margin-bottom:5px;">Entry ID (movieDatabase key)</label>
-      <input id="ghEntryId" type="text" placeholder="e.g. pushpa-2" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid #30364a;background:#0a0c10;color:#fff;box-sizing:border-box;">
-    </div>
-    <div>
-      <label style="display:block;font-size:12px;color:#b8c0cc;margin-bottom:5px;">Title</label>
-      <input id="ghTitle" type="text" placeholder="Movie / Series Title" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid #30364a;background:#0a0c10;color:#fff;box-sizing:border-box;">
-    </div>
-    <div>
-      <label style="display:block;font-size:12px;color:#b8c0cc;margin-bottom:5px;">TMDB ID (optional)</label>
-      <input id="ghTmdb" type="text" placeholder="e.g. 857598" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid #30364a;background:#0a0c10;color:#fff;box-sizing:border-box;">
-    </div>
-  </div>
-
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:14px;">
-    <div>
-      <label style="display:block;font-size:12px;color:#b8c0cc;margin-bottom:5px;">Stream URL (Server 1)</label>
-      <input id="ghStreamUrl" type="url" placeholder="https://..." style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid #30364a;background:#0a0c10;color:#fff;box-sizing:border-box;">
-    </div>
-    <div>
-      <label style="display:block;font-size:12px;color:#00e5c3;margin-bottom:5px;font-weight:700;">Download URL (optional)</label>
-      <input id="ghDownloadUrl" type="url" placeholder="https://... (shows Download button if set)" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid #00897b;background:#0a0c10;color:#fff;box-sizing:border-box;">
-    </div>
-  </div>
-
-  <details style="margin-bottom:14px;background:#0c0e14;padding:10px 12px;border-radius:10px;border:1px solid #232736;">
-    <summary style="cursor:pointer;font-size:12px;color:#9aa3b2;">Advanced: Fallback Direct GitHub API (only if Netlify Function is not used)</summary>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px;">
-      <input id="ghTokenFallback" type="password" placeholder="GitHub PAT (saved in localStorage)" style="padding:8px 10px;border-radius:8px;border:1px solid #30364a;background:#11131a;color:#fff;">
-      <input id="ghOwner" type="text" value="PriyanshuSingh120" placeholder="Owner" style="padding:8px 10px;border-radius:8px;border:1px solid #30364a;background:#11131a;color:#fff;">
-      <input id="ghRepo" type="text" value="cineview" placeholder="Repo" style="padding:8px 10px;border-radius:8px;border:1px solid #30364a;background:#11131a;color:#fff;">
-      <input id="ghBranch" type="text" value="main" placeholder="Branch" style="padding:8px 10px;border-radius:8px;border:1px solid #30364a;background:#11131a;color:#fff;">
-    </div>
-  </details>
-
-  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-    <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#00e5c3;cursor:pointer;margin-right:8px;">
-      <input id="ghSaveJson" type="checkbox" checked style="accent-color:#00897b;">
-      Also save to <code>downloads.json</code>
-    </label>
-    <button id="ghCommitBtn" type="button" style="background:linear-gradient(135deg,#e50914,#b20710);color:#fff;border:none;padding:12px 22px;border-radius:10px;font-weight:700;cursor:pointer;">
-      Auto-Commit to GitHub (newplayer/player.js)
-    </button>
-    <span id="ghCommitStatus" style="font-size:13px;color:#9aa3b2;"></span>
-  </div>
-</div>
-
-<script>
-(function() {
-  const tokenInput = document.getElementById('ghTokenFallback');
-  if (tokenInput) {
-    tokenInput.value = localStorage.getItem('cineview_gh_token') || '';
-    tokenInput.addEventListener('change', () => {
-      if (tokenInput.value.trim()) localStorage.setItem('cineview_gh_token', tokenInput.value.trim());
-      else localStorage.removeItem('cineview_gh_token');
-    });
-  }
-
-  function injectEntryIntoPlayerJs(content, id, entryObj) {
-    const entryJson = JSON.stringify(entryObj, null, 4);
-    const keyLine = `    ${JSON.stringify(id)}: ${entryJson},`;
-    const dbMatch = content.indexOf('movieDatabase = {');
-    if (dbMatch === -1) throw new Error('movieDatabase object not found in player.js');
-    const insertPos = dbMatch + 'movieDatabase = {'.length;
-    return content.slice(0, insertPos) + '
-' + keyLine + content.slice(insertPos);
-  }
-
-  document.getElementById('ghCommitBtn')?.addEventListener('click', async () => {
-    const status = document.getElementById('ghCommitStatus');
-    const id = document.getElementById('ghEntryId').value.trim();
-    const title = document.getElementById('ghTitle').value.trim();
-    const tmdb = document.getElementById('ghTmdb').value.trim();
-    const src = document.getElementById('ghStreamUrl').value.trim();
-    const download = document.getElementById('ghDownloadUrl').value.trim();
-
-    if (!id || !title || !src) {
-      status.style.color = '#ff6b6b';
-      status.textContent = 'Entry ID, Title aur Stream URL required hai.';
-      return;
-    }
-
-    const entry = { title, src };
-    if (tmdb) entry.tmdb = tmdb;
-    if (download) entry.download = download;
-
-    status.style.color = '#ffd166';
-    status.textContent = 'Committing to GitHub...';
-
-    // 1. Try Netlify Serverless Function (uses Environment Secrets securely)
-    try {
-      const fnRes = await fetch('/.netlify/functions/github-commit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, entry, filePath: 'newplayer/player.js', saveJson: Boolean(document.getElementById('ghSaveJson')?.checked) })
-      });
-      if (fnRes.ok) {
-        const data = await fnRes.json();
-        status.style.color = '#00e5c3';
-        status.textContent = 'Committed via Netlify Secret! SHA: ' + (data.commitSha || 'done');
-        return;
-      }
-    } catch (_) {
-      // Fallback to direct GitHub API if function is unavailable
-    }
-
-    // 2. Fallback: Direct GitHub REST API (requires PAT in localStorage)
-    const token = (document.getElementById('ghTokenFallback').value || '').trim();
-    const owner = document.getElementById('ghOwner').value.trim() || 'PriyanshuSingh120';
-    const repo = document.getElementById('ghRepo').value.trim() || 'cineview';
-    const branch = document.getElementById('ghBranch').value.trim() || 'main';
-    if (!token) {
-      status.style.color = '#ff6b6b';
-      status.textContent = 'Netlify function unavailable aur fallback GitHub Token empty hai.';
-      return;
-    }
-
-    try {
-      const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/newplayer/player.js?ref=${branch}`;
-      const getRes = await fetch(apiUrl, { headers: { Authorization: `Bearer ${token}` } });
-      if (!getRes.ok) throw new Error('Failed to fetch player.js (' + getRes.status + ')');
-      const fileData = await getRes.json();
-      const decoded = decodeURIComponent(escape(atob(fileData.content.replace(/\n/g, ''))));
-      const updated = injectEntryIntoPlayerJs(decoded, id, entry);
-      const encoded = btoa(unescape(encodeURIComponent(updated)));
-
-      const putRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/newplayer/player.js`, {
-        method: 'PUT',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          message: `chore(cineview): add ${title}${download ? ' (with download)' : ''}`,
-          content: encoded,
-          sha: fileData.sha,
-          branch
-        })
-      });
-      if (!putRes.ok) throw new Error('Commit failed (' + putRes.status + ')');
-      const result = await putRes.json();
-      status.style.color = '#00e5c3';
-      status.textContent = 'Auto-commit successful! SHA: ' + (result.commit?.sha?.slice(0, 7) || 'ok');
-    } catch (err) {
-      status.style.color = '#ff6b6b';
-      status.textContent = 'Error: ' + err.message;
-    }
-  });
-})();
-</script>
-
-
-<script>
-(function() {
-  // Auto-fill Download URL whenever user types/pastes a URL into the remote uploader (#dualRemoteUrlInput)
-  const remoteInput = document.getElementById('dualRemoteUrlInput');
-  const ghDownload = document.getElementById('ghDownloadUrl');
-  const ghEntryId = document.getElementById('ghEntryId');
-  const ghTitle = document.getElementById('ghTitle');
-  const ghTmdb = document.getElementById('ghTmdb');
-  const ghStream = document.getElementById('ghStreamUrl');
-
-  function syncField(srcId, targetEl) {
-    const srcEl = document.getElementById(srcId);
-    if (!srcEl || !targetEl) return;
-    srcEl.addEventListener('input', () => {
-      if (srcEl.value.trim()) targetEl.value = srcEl.value.trim();
-    });
-  }
-
-  // Whenever user pastes/enters a URL in the remote uploader, auto-set it as Download URL
-  if (remoteInput && ghDownload) {
-    remoteInput.addEventListener('input', () => {
-      const val = remoteInput.value.trim();
-      if (val) ghDownload.value = val;
-    });
-    // Also capture it when "Upload to Selected" is clicked (before the input gets cleared!)
-    const uploadBtn = document.getElementById('dualRemoteUploadBtn');
-    if (uploadBtn) {
-      uploadBtn.addEventListener('click', () => {
-        const val = remoteInput.value.trim();
-        if (val) {
-          ghDownload.value = val;
-          // Also sync current metadata fields
-          if (ghEntryId && document.getElementById('mId')?.value) ghEntryId.value = document.getElementById('mId').value.trim();
-          if (ghTitle && document.getElementById('mName')?.value) ghTitle.value = document.getElementById('mName').value.trim();
-          if (ghTmdb && document.getElementById('mTmdb')?.value) ghTmdb.value = document.getElementById('mTmdb').value.trim();
-          if (ghStream && document.getElementById('mSrc')?.value) ghStream.value = document.getElementById('mSrc').value.trim();
-        }
-      });
-    }
-  }
-
-  syncField('mId', ghEntryId);
-  syncField('mName', ghTitle);
-  syncField('mTmdb', ghTmdb);
-  syncField('mSrc', ghStream);
-})();
-</script>
-
 </body>
 </html>
