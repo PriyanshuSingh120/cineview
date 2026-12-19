@@ -48,6 +48,26 @@
             <button id="modeExistingBtn" onclick="setUploadMode('existing')" class="px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider text-slate-400 hover:text-white transition-all">
                 ➕ Already Uploaded (Add Server)
             </button>
+            <button onclick="document.getElementById('ghConfigDrawer').classList.toggle('hidden')" class="px-3 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider bg-slate-800 text-emerald-400 hover:text-white transition-all">
+                🐙 GitHub
+            </button>
+        </div>
+    </div>
+
+    <!-- Collapsible GitHub Auto-Upload Configuration (Saved in localStorage) -->
+    <div id="ghConfigDrawer" class="hidden glass-card rounded-3xl p-5 border border-emerald-500/30 space-y-3">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+            <div>
+                <h3 class="text-xs font-black text-emerald-400 uppercase tracking-widest">🐙 GitHub Auto-Upload Settings</h3>
+                <p class="text-[11px] text-slate-400">Commits HTML to <code>index.html</code> (#movieGrid), JS to <code>newplayer/player.js</code>, and downloads to <code>downloads.json</code>.</p>
+            </div>
+            <span id="ghTokenBadge" class="text-[10px] font-mono text-slate-400">Token Not Set</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <input type="text" id="ghOwner" oninput="saveGhConfig()" value="PriyanshuSingh120" placeholder="Owner" class="p-2.5 rounded-xl text-xs font-mono">
+            <input type="text" id="ghRepo" oninput="saveGhConfig()" value="cineview" placeholder="Repo" class="p-2.5 rounded-xl text-xs font-mono">
+            <input type="text" id="ghBranch" oninput="saveGhConfig()" value="main" placeholder="Branch" class="p-2.5 rounded-xl text-xs font-mono">
+            <input type="password" id="ghToken" oninput="saveGhConfig()" placeholder="GitHub PAT (Contents: R/W)" class="p-2.5 rounded-xl text-xs font-mono">
         </div>
     </div>
 
@@ -319,10 +339,16 @@
             
             <input type="hidden" id="mTmdb">
 
-            <!-- Telegram Action -->
-            <button id="telegramBtn" onclick="triggerTelegram()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-black py-4 rounded-2xl shadow-xl shadow-blue-900/30 transition-all uppercase tracking-widest text-sm flex items-center justify-center gap-3">
-                📢 SEND TO TELEGRAM
-            </button>
+            <!-- Auto-Upload to GitHub + Telegram Actions -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button id="ghUploadBtn" onclick="autoUploadToGitHub()" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black py-4 rounded-2xl shadow-xl shadow-emerald-900/30 transition-all uppercase tracking-widest text-xs flex items-center justify-center gap-2">
+                    🚀 AUTO-UPLOAD TO GITHUB
+                </button>
+                <button id="telegramBtn" onclick="triggerTelegram()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-black py-4 rounded-2xl shadow-xl shadow-blue-900/30 transition-all uppercase tracking-widest text-xs flex items-center justify-center gap-2">
+                    📢 SEND TO TELEGRAM
+                </button>
+            </div>
+            <div id="ghUploadStatus" class="hidden text-[11px] font-mono bg-slate-900/90 border border-slate-800 rounded-xl p-3 text-slate-300"></div>
         </div>
     </div>
 
@@ -406,6 +432,7 @@ let activeServerIndex = 0;
 
 window.onload = () => {
     loadSavedAbyssToken();
+    loadGhConfig();
     renderServerTabs();
     fetchAbyss();
     fetchVidara(0);
@@ -1294,6 +1321,212 @@ async function triggerTelegram() {
         if (res.ok) showToast("Posted to Telegram!", "bg-green-600");
         else showToast("Telegram API Error", "bg-red-600");
     } catch (e) { showToast("Telegram Failed", "bg-red-600"); }
+}
+
+/**
+ * ==========================================
+ * GITHUB AUTO-UPLOAD (index.html, newplayer/player.js, downloads.json)
+ * ==========================================
+ */
+function saveGhConfig() {
+    const cfg = {
+        owner: (document.getElementById('ghOwner')?.value || 'PriyanshuSingh120').trim(),
+        repo: (document.getElementById('ghRepo')?.value || 'cineview').trim(),
+        branch: (document.getElementById('ghBranch')?.value || 'main').trim() || 'main',
+        token: (document.getElementById('ghToken')?.value || '').trim()
+    };
+    try { localStorage.setItem('cineview_gh_cfg', JSON.stringify(cfg)); } catch (_) {}
+    const badge = document.getElementById('ghTokenBadge');
+    if (badge) {
+        badge.innerText = cfg.token ? 'Token Saved ✓' : 'Token Not Set';
+        badge.className = cfg.token ? 'text-[10px] font-mono text-emerald-400 font-bold' : 'text-[10px] font-mono text-slate-400';
+    }
+    return cfg;
+}
+
+function loadGhConfig() {
+    try {
+        const cfg = JSON.parse(localStorage.getItem('cineview_gh_cfg') || '{}');
+        if (cfg.owner) document.getElementById('ghOwner').value = cfg.owner;
+        if (cfg.repo) document.getElementById('ghRepo').value = cfg.repo;
+        if (cfg.branch) document.getElementById('ghBranch').value = cfg.branch;
+        if (cfg.token) document.getElementById('ghToken').value = cfg.token;
+    } catch (_) {}
+    saveGhConfig();
+}
+
+function encodeBase64Utf8(str) {
+    return btoa(unescape(encodeURIComponent(str)));
+}
+
+function decodeBase64Utf8(b64) {
+    return decodeURIComponent(escape(atob(b64.replace(/\s+/g, ''))));
+}
+
+async function ghGetFile(cfg, path) {
+    const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${path}?ref=${encodeURIComponent(cfg.branch)}`;
+    const res = await fetch(url, {
+        headers: {
+            'Authorization': `Bearer ${cfg.token}`,
+            'Accept': 'application/vnd.github+json'
+        }
+    });
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`GET ${path} failed (${res.status})`);
+    const data = await res.json();
+    return { sha: data.sha, content: decodeBase64Utf8(data.content || '') };
+}
+
+async function ghPutFile(cfg, path, content, sha, message) {
+    const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${path}`;
+    const body = {
+        message,
+        content: encodeBase64Utf8(content),
+        branch: cfg.branch
+    };
+    if (sha) body.sha = sha;
+    const res = await fetch(url, {
+        method: 'PUT',
+        headers: {
+            'Authorization': `Bearer ${cfg.token}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(body)
+    });
+    if (!res.ok) {
+        const err = await res.text();
+        throw new Error(`PUT ${path} failed (${res.status}): ${err}`);
+    }
+    return await res.json();
+}
+
+/**
+ * Inserts a new entry at the top of `const movieDatabase = {` or replaces an existing entry using brace-depth matching.
+ */
+function injectIntoPlayerJs(jsContent, slug, entrySnippet) {
+    const escapedSlug = slug.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const keyRegex = new RegExp(`(["'])${escapedSlug}\\1\\s*:\\s*\\{`);
+    const existingMatch = keyRegex.exec(jsContent);
+
+    if (existingMatch) {
+        const start = existingMatch.index;
+        const openBrace = jsContent.indexOf('{', start);
+        let depth = 0, inStr = false, quote = '', esc = false;
+        for (let i = openBrace; i < jsContent.length; i++) {
+            const ch = jsContent[i];
+            if (esc) { esc = false; continue; }
+            if (ch === '\\') { esc = true; continue; }
+            if (inStr) { if (ch === quote) inStr = false; continue; }
+            if (ch === '"' || ch === "'" || ch === '`') { inStr = true; quote = ch; continue; }
+            if (ch === '{') depth++;
+            else if (ch === '}') {
+                depth--;
+                if (depth === 0) {
+                    const end = jsContent[i + 1] === ',' ? i + 2 : i + 1;
+                    return jsContent.slice(0, start) + entrySnippet + jsContent.slice(end);
+                }
+            }
+        }
+    }
+
+    const dbMarker = /(?:const|let|var)\s+movieDatabase\s*=\s*\{/.exec(jsContent);
+    if (!dbMarker) throw new Error('Could not find `const movieDatabase = {` in newplayer/player.js');
+    const insertPos = dbMarker.index + dbMarker[0].length;
+    return jsContent.slice(0, insertPos) + `\n    ${entrySnippet}\n` + jsContent.slice(insertPos);
+}
+
+/**
+ * Inserts a new movie card right after `<div class="movie-grid" id="movieGrid">`, skipping duplicates.
+ */
+function injectIntoIndexHtml(htmlContent, slug, cardSnippet) {
+    if (htmlContent.includes(`player?id=${slug}`) || htmlContent.includes(`id=${slug}&`)) {
+        return { updated: htmlContent, skipped: true };
+    }
+    const gridMarker = /<div\b[^>]*id=["']movieGrid["'][^>]*>/i.exec(htmlContent);
+    if (!gridMarker) throw new Error('Could not find `<div class="movie-grid" id="movieGrid">` in index.html');
+    const insertPos = gridMarker.index + gridMarker[0].length;
+    return {
+        updated: htmlContent.slice(0, insertPos) + `\n\n                ${cardSnippet}\n` + htmlContent.slice(insertPos),
+        skipped: false
+    };
+}
+
+async function autoUploadToGitHub() {
+    const cfg = saveGhConfig();
+    if (!cfg.token) {
+        document.getElementById('ghConfigDrawer').classList.remove('hidden');
+        return showToast("Enter your GitHub PAT first!", "bg-amber-600");
+    }
+
+    const slug = document.getElementById('mId').value.trim();
+    const title = document.getElementById('mName').value.trim() || slug;
+    const download = document.getElementById('mDownload').value.trim();
+    const jsSnippet = document.getElementById('outJS').value.trim();
+    const htmlSnippet = document.getElementById('outHTML').value.trim();
+
+    if (!slug || !title) return showToast("Title & Slug ID are required!", "bg-orange-600");
+
+    const btn = document.getElementById('ghUploadBtn');
+    const statusBox = document.getElementById('ghUploadStatus');
+    btn.disabled = true;
+    btn.innerText = '⏳ UPLOADING...';
+    statusBox.classList.remove('hidden');
+
+    const logs = [];
+    const renderStatus = () => { statusBox.innerText = logs.join(' | '); };
+
+    try {
+        // 1. Update newplayer/player.js
+        const playerFile = await ghGetFile(cfg, 'newplayer/player.js');
+        if (!playerFile) throw new Error('newplayer/player.js not found in repo');
+        const updatedPlayerJs = injectIntoPlayerJs(playerFile.content, slug, jsSnippet);
+        await ghPutFile(cfg, 'newplayer/player.js', updatedPlayerJs, playerFile.sha, `chore(player): add/update ${title} (${slug})`);
+        logs.push('player.js ✓');
+        renderStatus();
+
+        // 2. Update index.html (only in First Time Upload mode, duplicate-safe)
+        if (uploadMode === 'first') {
+            const indexFile = await ghGetFile(cfg, 'index.html');
+            if (!indexFile) throw new Error('index.html not found in repo');
+            const { updated: updatedIndexHtml, skipped } = injectIntoIndexHtml(indexFile.content, slug, htmlSnippet);
+            if (!skipped) {
+                await ghPutFile(cfg, 'index.html', updatedIndexHtml, indexFile.sha, `chore(index): add ${title} (${slug})`);
+                logs.push('index.html ✓');
+            } else {
+                logs.push('index.html (exists)');
+            }
+            renderStatus();
+        }
+
+        // 3. Update downloads.json if a Download URL is present
+        if (download) {
+            const jsonFile = await ghGetFile(cfg, 'downloads.json');
+            let remoteDb = {};
+            if (jsonFile) {
+                try { remoteDb = JSON.parse(jsonFile.content); } catch (_) { remoteDb = {}; }
+            }
+            remoteDb[slug] = {
+                title,
+                download,
+                ...(document.getElementById('mTmdb').value.trim() ? { tmdb: document.getElementById('mTmdb').value.trim() } : {}),
+                updatedAt: new Date().toISOString()
+            };
+            await ghPutFile(cfg, 'downloads.json', JSON.stringify(remoteDb, null, 2), jsonFile?.sha, `chore(downloads): save ${slug}`);
+            logs.push('downloads.json ✓');
+            renderStatus();
+        }
+
+        showToast("Auto-Uploaded to GitHub!", "bg-emerald-600");
+    } catch (err) {
+        console.error(err);
+        logs.push(`Error: ${err.message}`);
+        renderStatus();
+        showToast(err.message, "bg-red-600");
+    } finally {
+        btn.disabled = false;
+        btn.innerText = '🚀 AUTO-UPLOAD TO GITHUB';
+    }
 }
 </script>
 </body>
