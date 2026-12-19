@@ -1441,9 +1441,13 @@ async function initPlayer() {
     const player = document.getElementById('mainVideoPlayer');
     const switcher = document.getElementById('serverSwitcher');
     const selectorArea = document.getElementById('episodeSelectorArea');
+    const dlWrapper = document.getElementById('downloadBtnWrapper');
+    const dlBtn = document.getElementById('downloadBtn');
 
     if (switcher) switcher.style.display = 'none';
     if (selectorArea) selectorArea.style.display = 'none';
+    if (dlWrapper) dlWrapper.style.display = 'none';
+    if (dlBtn) dlBtn.href = '#';
 
     activeServerList = [];
 
@@ -1456,6 +1460,13 @@ async function initPlayer() {
         currentTmdbId = movie.tmdb || null;
 
         updatePageAndDisplayTitle(movie.title);
+
+        // Show download button if database entry contains a download URL
+        const downloadUrl = (movie.download || movie.downloadUrl || movie.download_url || '').trim();
+        if (dlWrapper && dlBtn && downloadUrl) {
+            dlBtn.href = downloadUrl;
+            dlWrapper.style.display = 'block';
+        }
 
         // 1. Load custom servers (Supports both full servers array AND appending Server 2/3 to legacy entries)
         const hasLegacyEpisodes = Array.isArray(movie.episodes) && movie.episodes.length > 0;

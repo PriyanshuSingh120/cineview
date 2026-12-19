@@ -89,6 +89,29 @@
 
         .movie-description { color: #aaa; line-height: 1.7; font-size: 16px; max-width: 850px; }
 
+
+        .download-btn-wrapper { margin: 18px 0; display: none; }
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, #00b09b, #00897b);
+            color: #fff;
+            text-decoration: none;
+            padding: 13px 26px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            box-shadow: 0 8px 24px rgba(0, 176, 155, 0.35);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(0, 176, 155, 0.5);
+            color: #fff;
+        }
+
         @media (max-width: 768px) {
             .player-title { font-size: 24px; }
             .server-btn { padding: 10px 15px; font-size: 12px; }
@@ -119,6 +142,14 @@
     
     <!-- Dynamic Multi-Server Switcher (Populated by JavaScript) -->
     <div id="serverSwitcher" class="server-switcher"></div>
+
+    <!-- Dynamic Download Button (Shown only if DB entry has download URL) -->
+    <div id="downloadBtnWrapper" class="download-btn-wrapper">
+        <a id="downloadBtn" href="#" target="_blank" rel="noopener noreferrer" class="download-btn">
+            <i class="fas fa-download"></i> Download
+        </a>
+    </div>
+
 
     <div class="player-metadata">
         <span id="imdbRatingDisplay">N/A</span>

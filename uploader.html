@@ -1391,5 +1391,163 @@ async function triggerTelegram() {
     } catch (e) { showToast("Telegram Failed", "bg-red-600"); }
 }
 </script>
+
+<!-- ===== CINEVIEW GITHUB AUTO-COMMIT & DOWNLOAD URL PANEL ===== -->
+<div id="cineviewGhPanel" style="max-width:960px;margin:28px auto;padding:22px;background:#11131a;border:1px solid #2b2f3f;border-radius:16px;color:#fff;font-family:'Plus Jakarta Sans',Inter,sans-serif;">
+  <h3 style="margin:0 0 10px;font-size:18px;display:flex;align-items:center;gap:8px;">
+    <span>&#128640;</span> Download URL &amp; GitHub Auto-Commit
+  </h3>
+  <p style="margin:0 0 16px;font-size:13px;color:#9aa3b2;line-height:1.5;">
+    Optional Download URL add karo (agar doge tabhi player.html me Download button dikhega). Commit ke liye <strong>Netlify Environment Secret</strong> (<code>/.netlify/functions/github-commit</code>) automatically use hoga; local testing ke liye fallback token bhi de sakte ho.
+  </p>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px;">
+    <div>
+      <label style="display:block;font-size:12px;color:#b8c0cc;margin-bottom:5px;">Entry ID (movieDatabase key)</label>
+      <input id="ghEntryId" type="text" placeholder="e.g. pushpa-2" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid #30364a;background:#0a0c10;color:#fff;box-sizing:border-box;">
+    </div>
+    <div>
+      <label style="display:block;font-size:12px;color:#b8c0cc;margin-bottom:5px;">Title</label>
+      <input id="ghTitle" type="text" placeholder="Movie / Series Title" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid #30364a;background:#0a0c10;color:#fff;box-sizing:border-box;">
+    </div>
+    <div>
+      <label style="display:block;font-size:12px;color:#b8c0cc;margin-bottom:5px;">TMDB ID (optional)</label>
+      <input id="ghTmdb" type="text" placeholder="e.g. 857598" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid #30364a;background:#0a0c10;color:#fff;box-sizing:border-box;">
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:14px;">
+    <div>
+      <label style="display:block;font-size:12px;color:#b8c0cc;margin-bottom:5px;">Stream URL (Server 1)</label>
+      <input id="ghStreamUrl" type="url" placeholder="https://..." style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid #30364a;background:#0a0c10;color:#fff;box-sizing:border-box;">
+    </div>
+    <div>
+      <label style="display:block;font-size:12px;color:#00e5c3;margin-bottom:5px;font-weight:700;">Download URL (optional)</label>
+      <input id="ghDownloadUrl" type="url" placeholder="https://... (shows Download button if set)" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid #00897b;background:#0a0c10;color:#fff;box-sizing:border-box;">
+    </div>
+  </div>
+
+  <details style="margin-bottom:14px;background:#0c0e14;padding:10px 12px;border-radius:10px;border:1px solid #232736;">
+    <summary style="cursor:pointer;font-size:12px;color:#9aa3b2;">Advanced: Fallback Direct GitHub API (only if Netlify Function is not used)</summary>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px;">
+      <input id="ghTokenFallback" type="password" placeholder="GitHub PAT (saved in localStorage)" style="padding:8px 10px;border-radius:8px;border:1px solid #30364a;background:#11131a;color:#fff;">
+      <input id="ghOwner" type="text" value="PriyanshuSingh120" placeholder="Owner" style="padding:8px 10px;border-radius:8px;border:1px solid #30364a;background:#11131a;color:#fff;">
+      <input id="ghRepo" type="text" value="cineview" placeholder="Repo" style="padding:8px 10px;border-radius:8px;border:1px solid #30364a;background:#11131a;color:#fff;">
+      <input id="ghBranch" type="text" value="main" placeholder="Branch" style="padding:8px 10px;border-radius:8px;border:1px solid #30364a;background:#11131a;color:#fff;">
+    </div>
+  </details>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+    <button id="ghCommitBtn" type="button" style="background:linear-gradient(135deg,#e50914,#b20710);color:#fff;border:none;padding:12px 22px;border-radius:10px;font-weight:700;cursor:pointer;">
+      Auto-Commit to GitHub (newplayer/player.js)
+    </button>
+    <span id="ghCommitStatus" style="font-size:13px;color:#9aa3b2;"></span>
+  </div>
+</div>
+
+<script>
+(function() {
+  const tokenInput = document.getElementById('ghTokenFallback');
+  if (tokenInput) {
+    tokenInput.value = localStorage.getItem('cineview_gh_token') || '';
+    tokenInput.addEventListener('change', () => {
+      if (tokenInput.value.trim()) localStorage.setItem('cineview_gh_token', tokenInput.value.trim());
+      else localStorage.removeItem('cineview_gh_token');
+    });
+  }
+
+  function injectEntryIntoPlayerJs(content, id, entryObj) {
+    const entryJson = JSON.stringify(entryObj, null, 4);
+    const keyLine = `    ${JSON.stringify(id)}: ${entryJson},`;
+    const dbMatch = content.indexOf('movieDatabase = {');
+    if (dbMatch === -1) throw new Error('movieDatabase object not found in player.js');
+    const insertPos = dbMatch + 'movieDatabase = {'.length;
+    return content.slice(0, insertPos) + '
+' + keyLine + content.slice(insertPos);
+  }
+
+  document.getElementById('ghCommitBtn')?.addEventListener('click', async () => {
+    const status = document.getElementById('ghCommitStatus');
+    const id = document.getElementById('ghEntryId').value.trim();
+    const title = document.getElementById('ghTitle').value.trim();
+    const tmdb = document.getElementById('ghTmdb').value.trim();
+    const src = document.getElementById('ghStreamUrl').value.trim();
+    const download = document.getElementById('ghDownloadUrl').value.trim();
+
+    if (!id || !title || !src) {
+      status.style.color = '#ff6b6b';
+      status.textContent = 'Entry ID, Title aur Stream URL required hai.';
+      return;
+    }
+
+    const entry = { title, src };
+    if (tmdb) entry.tmdb = tmdb;
+    if (download) entry.download = download;
+
+    status.style.color = '#ffd166';
+    status.textContent = 'Committing to GitHub...';
+
+    // 1. Try Netlify Serverless Function (uses Environment Secrets securely)
+    try {
+      const fnRes = await fetch('/.netlify/functions/github-commit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, entry, filePath: 'newplayer/player.js' })
+      });
+      if (fnRes.ok) {
+        const data = await fnRes.json();
+        status.style.color = '#00e5c3';
+        status.textContent = 'Committed via Netlify Secret! SHA: ' + (data.commitSha || 'done');
+        return;
+      }
+    } catch (_) {
+      // Fallback to direct GitHub API if function is unavailable
+    }
+
+    // 2. Fallback: Direct GitHub REST API (requires PAT in localStorage)
+    const token = (document.getElementById('ghTokenFallback').value || '').trim();
+    const owner = document.getElementById('ghOwner').value.trim() || 'PriyanshuSingh120';
+    const repo = document.getElementById('ghRepo').value.trim() || 'cineview';
+    const branch = document.getElementById('ghBranch').value.trim() || 'main';
+    if (!token) {
+      status.style.color = '#ff6b6b';
+      status.textContent = 'Netlify function unavailable aur fallback GitHub Token empty hai.';
+      return;
+    }
+
+    try {
+      const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/newplayer/player.js?ref=${branch}`;
+      const getRes = await fetch(apiUrl, { headers: { Authorization: `Bearer ${token}` } });
+      if (!getRes.ok) throw new Error('Failed to fetch player.js (' + getRes.status + ')');
+      const fileData = await getRes.json();
+      const decoded = decodeURIComponent(escape(atob(fileData.content.replace(/\n/g, ''))));
+      const updated = injectEntryIntoPlayerJs(decoded, id, entry);
+      const encoded = btoa(unescape(encodeURIComponent(updated)));
+
+      const putRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/newplayer/player.js`, {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          message: `chore(cineview): add ${title}${download ? ' (with download)' : ''}`,
+          content: encoded,
+          sha: fileData.sha,
+          branch
+        })
+      });
+      if (!putRes.ok) throw new Error('Commit failed (' + putRes.status + ')');
+      const result = await putRes.json();
+      status.style.color = '#00e5c3';
+      status.textContent = 'Auto-commit successful! SHA: ' + (result.commit?.sha?.slice(0, 7) || 'ok');
+    } catch (err) {
+      status.style.color = '#ff6b6b';
+      status.textContent = 'Error: ' + err.message;
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
