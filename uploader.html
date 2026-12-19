@@ -1438,6 +1438,10 @@ async function triggerTelegram() {
   </details>
 
   <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+    <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#00e5c3;cursor:pointer;margin-right:8px;">
+      <input id="ghSaveJson" type="checkbox" checked style="accent-color:#00897b;">
+      Also save to <code>downloads.json</code>
+    </label>
     <button id="ghCommitBtn" type="button" style="background:linear-gradient(135deg,#e50914,#b20710);color:#fff;border:none;padding:12px 22px;border-radius:10px;font-weight:700;cursor:pointer;">
       Auto-Commit to GitHub (newplayer/player.js)
     </button>
@@ -1492,7 +1496,7 @@ async function triggerTelegram() {
       const fnRes = await fetch('/.netlify/functions/github-commit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, entry, filePath: 'newplayer/player.js' })
+        body: JSON.stringify({ id, entry, filePath: 'newplayer/player.js', saveJson: Boolean(document.getElementById('ghSaveJson')?.checked) })
       });
       if (fnRes.ok) {
         const data = await fnRes.json();
@@ -1546,6 +1550,55 @@ async function triggerTelegram() {
       status.textContent = 'Error: ' + err.message;
     }
   });
+})();
+</script>
+
+
+<script>
+(function() {
+  // Auto-fill Download URL whenever user types/pastes a URL into the remote uploader (#dualRemoteUrlInput)
+  const remoteInput = document.getElementById('dualRemoteUrlInput');
+  const ghDownload = document.getElementById('ghDownloadUrl');
+  const ghEntryId = document.getElementById('ghEntryId');
+  const ghTitle = document.getElementById('ghTitle');
+  const ghTmdb = document.getElementById('ghTmdb');
+  const ghStream = document.getElementById('ghStreamUrl');
+
+  function syncField(srcId, targetEl) {
+    const srcEl = document.getElementById(srcId);
+    if (!srcEl || !targetEl) return;
+    srcEl.addEventListener('input', () => {
+      if (srcEl.value.trim()) targetEl.value = srcEl.value.trim();
+    });
+  }
+
+  // Whenever user pastes/enters a URL in the remote uploader, auto-set it as Download URL
+  if (remoteInput && ghDownload) {
+    remoteInput.addEventListener('input', () => {
+      const val = remoteInput.value.trim();
+      if (val) ghDownload.value = val;
+    });
+    // Also capture it when "Upload to Selected" is clicked (before the input gets cleared!)
+    const uploadBtn = document.getElementById('dualRemoteUploadBtn');
+    if (uploadBtn) {
+      uploadBtn.addEventListener('click', () => {
+        const val = remoteInput.value.trim();
+        if (val) {
+          ghDownload.value = val;
+          // Also sync current metadata fields
+          if (ghEntryId && document.getElementById('mId')?.value) ghEntryId.value = document.getElementById('mId').value.trim();
+          if (ghTitle && document.getElementById('mName')?.value) ghTitle.value = document.getElementById('mName').value.trim();
+          if (ghTmdb && document.getElementById('mTmdb')?.value) ghTmdb.value = document.getElementById('mTmdb').value.trim();
+          if (ghStream && document.getElementById('mSrc')?.value) ghStream.value = document.getElementById('mSrc').value.trim();
+        }
+      });
+    }
+  }
+
+  syncField('mId', ghEntryId);
+  syncField('mName', ghTitle);
+  syncField('mTmdb', ghTmdb);
+  syncField('mSrc', ghStream);
 })();
 </script>
 
