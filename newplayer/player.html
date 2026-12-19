@@ -100,21 +100,31 @@
 <body>
     <main>
         <div class="video-player-container">
-            <div class="video-frame-area">
-                <iframe id="mainVideoPlayer" src="" allowfullscreen allow="autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write" referrerpolicy="origin-when-cross-origin"></iframe>
-            </div>
+            <div id="video-frame-area" class="video-frame-area">
+    <iframe 
+        id="mainVideoPlayer" 
+        src="" 
+        allow="fullscreen *; autoplay; encrypted-media; picture-in-picture; clipboard-write" 
+        allowfullscreen 
+        webkitallowfullscreen 
+        mozallowfullscreen 
+        referrerpolicy="origin-when-cross-origin" 
+        frameborder="0">
+    </iframe>
+</div>
 
-            <div class="player-content-area">
-                <h1 id="displayTitle" class="player-title">Loading...</h1>
-                
-                <!-- Dynamic Multi-Server Switcher (Populated by JavaScript) -->
-                <div id="serverSwitcher" class="server-switcher"></div>
 
-                <div class="player-metadata">
-                    <span id="imdbRatingDisplay">N/A</span>
-                    <span id="displayYear">----</span>
-                    <span><i class="fas fa-check-circle"></i> HD | multi-language</span>
-                </div>
+<div class="player-content-area">
+    <h1 id="displayTitle" class="player-title">Loading...</h1>
+    
+    <!-- Dynamic Multi-Server Switcher (Populated by JavaScript) -->
+    <div id="serverSwitcher" class="server-switcher"></div>
+
+    <div class="player-metadata">
+        <span id="imdbRatingDisplay">N/A</span>
+        <span id="displayYear">----</span>
+        <span><i class="fas fa-check-circle"></i> HD | multi-language</span>
+    </div>
 
                 <!-- Season and Episode Dropdowns -->
                 <div id="episodeSelectorArea" class="selector-controls" style="display: none;">
