@@ -1,503 +1,621 @@
-/* General Reset and Base Styles */
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+/* =========================================
+CINEVIEW MODERN UI (Android & PC Ready)
+========================================= */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+--primary: #e50914;
+--primary-hover: #ff1e29;
+--bg-main: #0a0a0c;
+--bg-card: #16161a;
+--bg-glass: rgba(16, 16, 20, 0.85);
+--border-subtle: rgba(255, 255, 255, 0.08);
+--text-main: #f4f4f5;
+--text-muted: #9ca3af;
+--radius-md: 12px;
+--radius-lg: 18px;
+}
+
+{
+box-sizing: border-box;
+margin: 0;
+padding: 0;
+-webkit-tap-highlight-color: transparent;
+}
+
+html {
+scroll-behavior: smooth;
 }
 
 body {
-    font-family: 'Arial', sans-serif;
-    background-color: #141414; /* Deep dark background */
-    color: #EAEAEA; /* Light text color */
-    line-height: 1.6;
+font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+background-color: var(--bg-main);
+color: var(--text-main);
+line-height: 1.5;
+/* Extra padding so fixed footer never covers the last row of movies */
+padding-bottom: 80px;
+overflow-x: hidden;
 }
 
 a {
-    text-decoration: none;
-    color: inherit;
+text-decoration: none;
+color: inherit;
 }
 
-/* --- Header Styling --- */
+/* --- Sticky Glass Header --- */
 .main-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 15px 5%;
-    background-color: #1F1F1F;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
-    position: sticky;
-    top: 0;
-    z-index: 100;
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 12px 5%;
+background: var(--bg-glass);
+backdrop-filter: blur(16px);
+-webkit-backdrop-filter: blur(16px);
+border-bottom: 1px solid var(--border-subtle);
+position: sticky;
+top: 0;
+z-index: 1000;
+gap: 15px;
+}
+
+.logo-group {
+display: flex;
+align-items: center;
+gap: 20px;
+flex: 1;
 }
 
 .logo {
-    font-size: 1.8em;
-    font-weight: bold;
-    color: #E50914; /* Netflix Red accent */
+font-size: 1.65rem;
+font-weight: 800;
+letter-spacing: -0.5px;
+color: var(--primary);
+white-space: nowrap;
 }
 
-/* Desktop Navigation */
-.nav-links {
-    display: flex; /* Ensure horizontal layout on desktop */
-    align-items: center;
+/* Modern Search Box */
+.search-box.header-search {
+display: flex;
+align-items: center;
+width: 100%;
+max-width: 340px;
+background: rgba(255, 255, 255, 0.07);
+border: 1px solid var(--border-subtle);
+border-radius: 50px;
+padding: 2px 6px 2px 14px;
+transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
 }
 
-.nav-links a {
-    margin-left: 25px;
-    font-size: 1.1em;
-    transition: color 0.3s;
-}
-
-.nav-links a:hover {
-    color: #E50914;
-}
-
-.menu-toggle {
-    display: none; /* Hide on desktop, shown in mobile media query */
-    background: none;
-    border: none;
-    color: #EAEAEA;
-    font-size: 1.5em;
-    cursor: pointer;
-    padding: 0; /* Clean up padding */
-}
-
-/* --- Hero Section Styling --- */
-.hero-section {
-    /* Always ensure a fallback color for the background */
-    background: #000 url('hero-bg.jpg') center/cover no-repeat; 
-    background-blend-mode: multiply; /* Helps darkening the image */
-    background-color: rgba(0, 0, 0, 0.7); /* Darkening layer */
-    height: 60vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    padding: 0 20px;
-}
-
-.hero-title {
-    font-size: 2.5em;
-    margin-bottom: 25px;
-}
-
-.slider-bg-blur {
-    position: absolute;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    background-size: cover;
-    background-position: center;
-    filter: blur(50px) brightness(0.3);
-    z-index: 1;
-}
-
-/* Search Box Styling */
-.search-box {
-    display: flex;
-    width: 100%;
-    max-width: 500px;
-    border-radius: 50px;
-    overflow: hidden;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+.search-box.header-search:focus-within {
+border-color: var(--primary);
+background: rgba(255, 255, 255, 0.1);
+box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.18);
 }
 
 .search-input {
-    flex-grow: 1;
-    padding: 15px 20px;
-    border: none;
-    font-size: 1em;
-    outline: none;
-    background-color: #2D2D2D;
-    color: #EAEAEA;
+flex: 1;
+min-width: 0;
+background: transparent;
+border: none;
+color: var(--text-main);
+font-size: 0.9rem;
+font-family: inherit;
+outline: none;
+padding: 8px 0;
+}
+
+.search-input::placeholder {
+color: var(--text-muted);
 }
 
 .search-button {
-    padding: 15px 20px;
-    background-color: #E50914;
-    color: white;
-    border: none;
-    cursor: pointer;
-    transition: background-color 0.3s;
+background: var(--primary);
+color: #fff;
+border: none;
+width: 32px;
+height: 32px;
+border-radius: 50%;
+display: flex;
+align-items: center;
+justify-content: center;
+cursor: pointer;
+transition: transform 0.2s, background 0.2s;
+flex-shrink: 0;
 }
 
 .search-button:hover {
-    background-color: #F40F1F;
+background: var(--primary-hover);
+transform: scale(1.06);
 }
 
-/* --- Movie Grid and Cards --- */
-.movie-section {
-    padding: 40px 5%;
+/* Navigation */
+.nav-links {
+display: flex;
+align-items: center;
+gap: 24px;
 }
 
-.section-title {
-    font-size: 2em;
-    margin-bottom: 30px;
-    border-left: 5px solid #E50914;
-    padding-left: 15px;
+.nav-links a {
+font-size: 0.95rem;
+font-weight: 600;
+color: var(--text-muted);
+transition: color 0.2s;
 }
 
-.movie-grid {
-    display: grid;
-    /* Default: 2 columns for smaller screens */
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); 
-    gap: 20px;
-    /* Forces cards to fill the available height in their grid cell */
-    grid-auto-rows: 1fr; 
+.nav-links a:hover {
+color: #fff;
 }
 
-.movie-card {
-    background-color: #1F1F1F;
-    border-radius: 8px;
-    overflow: hidden;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-    transition: transform 0.3s, box-shadow 0.3s;
-    cursor: pointer;
-    /* Display flex column to push the movie-info to the bottom of the card */
-    display: flex;
-    flex-direction: column;
-    height: 100%; /* Important for grid-auto-rows: 1fr to work */
+.menu-toggle {
+display: none;
+background: rgba(255, 255, 255, 0.08);
+border: 1px solid var(--border-subtle);
+color: var(--text-main);
+width: 38px;
+height: 38px;
+border-radius: 10px;
+font-size: 1.1rem;
+cursor: pointer;
+align-items: center;
+justify-content: center;
 }
 
-.movie-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 25px rgba(229, 9, 20, 0.4);
-}
-
-/* Aspect Ratio Container for Poster */
-.movie-poster-container {
-    position: relative;
-    width: 100%;
-    /* 150% padding-top creates a 2:3 poster aspect ratio (standard movie poster) */
-    padding-top: 150%; 
-    overflow: hidden;
-}
-
-/* The image fills the container */
-.movie-poster {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%; 
-    display: block;
-    object-fit: cover; /* Ensures image covers the area without distorting */
-}
-
-.movie-info {
-    padding: 15px;
-    /* Pushes the info block to the bottom of the card, accommodating variable image heights */
-    margin-top: auto; 
-}
-
-.movie-info h3 {
-    font-size: 1.1em;
-    margin-bottom: 5px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.movie-info p {
-    font-size: 0.9em;
-    color: #A0A0A0;
-}
-
-footer{
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 55px;
-  display: flex;
-  justify-content: center;
-  background-color: #393E46;
-  align-items: center;
-  z-index: 999;
-  gap: 15px;
-  
-}
-footer img{
-  margin-left: 18px;
-  height: 45px;
-  width: 45px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  transition: background-color 0.3s ease-in-out;
-  
-}
-footer img:hover{
-  background-color: rgb(151, 151, 150);
-}
-
-/* Desktop and Larger Tablets */
-@media (min-width: 768px) {
-    .movie-grid {
-        /* Larger screens: 4 columns */
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
-    }
-    
-    .hero-title {
-        font-size: 3.5em;
-    }
-}
-
-/* Mobile and Smaller Tablets */
-@media (max-width: 767px) {
-    /* --- Header & Navigation for Mobile --- */
-    .main-header {
-        /* Allow logo and toggle button to sit on the first line, menu below */
-        flex-wrap: wrap; 
-        padding: 15px 5%;
-    }
-
-    .nav-links {
-        /* Overriding desktop display:flex */
-        display: none; 
-        width: 100%; 
-        flex-direction: column;
-        text-align: center;
-        padding-top: 10px;
-        background-color: #1F1F1F;
-    }
-    
-    .nav-links a {
-        margin: 10px 0;
-        padding: 10px;
-        margin-left: 0; /* Remove left margin for block display */
-        border-bottom: 1px solid #2d2d2d;
-    }
-
-    .nav-links a:last-child {
-        border-bottom: none;
-    }
-
-    .menu-toggle {
-        display: block; /* Show the hamburger icon */
-    }
-    
-    /* JavaScript will add the 'active' class to show the menu */
-    .nav-links.active {
-        display: flex; /* Show the navigation links stacked vertically */
-    }
-
-    /* --- Other Mobile Adjustments --- */
-    .hero-section {
-        height: 50vh;
-    }
-
-    .hero-title {
-        font-size: 2em;
-    }
-
-    .search-box {
-        max-width: 90%;
-    }
-
-    .section-title {
-        font-size: 1.5em;
-    }
-
-    .movie-grid {
-        /* Make columns slightly smaller on very small screens */
-        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); 
-    }
-}
-
-/* Header Search Adjustment */
-.logo-group { display: flex; align-items: center; gap: 20px; flex-grow: 1; }
-.header-search { max-width: 250px; height: 35px; border-radius: 5px; }
-.header-search .search-input { padding: 5px 10px; font-size: 0.9em; }
-
-/* 1. Force the Hero Section to have a physical size */
+/* --- Hero Slider --- */
 .hero-slider-section {
-    position: relative !important;
-    width: 100% !important;
-    height: 500px !important; /* Adjust this to your liking */
-    background: #000 !important;
-    overflow: hidden !important;
-    display: block !important;
+position: relative;
+width: 100%;
+height: 500px;
+background: #000;
+overflow: hidden;
 }
 
-/* 2. Force the Background Blur to appear */
-#sliderBg {
-    position: absolute !important;
-    top: 0 !important;
-    left: 0 !important;
-    width: 100% !important;
-    height: 100% !important;
-    background-size: cover !important;
-    background-position: center !important;
-    filter: blur(40px) brightness(0.4) !important;
-    z-index: 1 !important; /* Lowest layer */
-    display: block !important;
-    transition: background-image 1s ease-in-out, opacity 1s ease-in-out !important;
-}
-
-/* Ensure the slider container actually occupies space */
 .slider-content {
-    position: relative !important;
-    width: 100% !important;
-    height: 100% !important; /* This uses the 60vh from the hero section */
-    display: flex !important;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
+position: relative;
+width: 100%;
+height: 100%;
+display: flex;
+align-items: center;
+justify-content: flex-end;
+padding: 0 7%;
 }
 
-/* Force sharp image to be visible */
+.slider-bg-blur,
+#sliderBg {
+position: absolute;
+inset: 0;
+width: 100%;
+height: 100%;
+background-size: cover;
+background-position: center 20%;
+filter: brightness(0.45);
+z-index: 1;
+transition: background-image 0.7s ease, transform 0.7s ease;
+}
+
+/* Smooth cinematic vignette */
+.slider-content::after {
+content: '';
+position: absolute;
+inset: 0;
+background: linear-gradient(90deg, rgba(10, 10, 12, 0.95) 0%, rgba(10, 10, 12, 0.55) 55%, rgba(10, 10, 12, 0.2) 100%),
+linear-gradient(0deg, var(--bg-main) 0%, transparent 35%);
+z-index: 2;
+pointer-events: none;
+}
+
 #sliderImg {
-    max-height: 80% !important;
-    width: auto !important;
-    z-index: 5;
-    position: relative;
-    opacity: 1 !important;
-    transition: opacity 0.8s ease-in-out, transform 0.8s ease-in-out !important;
-}
-/* 5. Ensure text is on the very top */
-.slider-overlay {
-    position: absolute !important;
-    bottom: 10% !important;
-    left: 5% !important;
-    z-index: 10 !important; /* Highest layer */
-}
-#movieRating {
-    color: #f5c518; /* IMDb Yellow */
-    font-weight: 700;
-    font-size: 1.1rem;
+position: relative;
+max-height: 78%;
+width: auto;
+border-radius: var(--radius-lg);
+box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+border: 1px solid rgba(255, 255, 255, 0.12);
+z-index: 5;
+transition: opacity 0.45s ease, transform 0.45s ease;
 }
 
-/* PLAY BUTTON STYLING */
+.slider-overlay {
+position: absolute;
+left: 5%;
+bottom: 14%;
+max-width: 540px;
+z-index: 10;
+}
+
+.trending-tag {
+display: inline-block;
+background: rgba(229, 9, 20, 0.18);
+color: #ff4d57;
+border: 1px solid rgba(229, 9, 20, 0.45);
+padding: 5px 12px;
+border-radius: 50px;
+font-size: 0.75rem;
+font-weight: 700;
+text-transform: uppercase;
+letter-spacing: 0.6px;
+margin-bottom: 12px;
+}
+
+#sliderTitle {
+font-size: clamp(1.8rem, 4vw, 3rem);
+font-weight: 800;
+line-height: 1.15;
+margin-bottom: 10px;
+text-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+}
+
+#movieRating {
+color: #facc15;
+font-weight: 700;
+font-size: 1rem;
+}
+
 .play-btn-circle {
-    display: flex;
-    width: 60px;
-    height: 60px;
-    background: #fff;
-    color: #000;
-    border-radius: 50%;
-    align-items: center;
-    justify-content: center;
-    text-decoration: none;
-    font-size: 1.5rem;
-    margin-top: 15px;
-    transition: 0.3s;
-    position: relative;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+width: 58px;
+height: 58px;
+background: var(--primary);
+color: #fff;
+border-radius: 50%;
+font-size: 1.35rem;
+margin-top: 18px;
+box-shadow: 0 10px 30px rgba(229, 9, 20, 0.5);
+transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
 }
 
 .play-btn-circle:hover {
-    background: #E50914;
-    color: #fff;
-    transform: scale(1.1);
-
-}
-.req-link {
-    display: inline-block;
-    background: #0088cc;
-    color: white;
-    padding: 10px 20px;
-    border-radius: 6px;
-    text-decoration: none;
-    font-weight: bold;
-    margin-top: 5px;
-    transition: 0.3s;
+background: var(--primary-hover);
+transform: scale(1.1);
+box-shadow: 0 12px 36px rgba(229, 9, 20, 0.7);
 }
 
-.req-link:hover {
-    background: #006699;
-    transform: translateY(-2px);
+/* Optional Slider Nav Arrows */
+.slider-nav-btn {
+position: absolute;
+top: 50%;
+transform: translateY(-50%);
+z-index: 15;
+background: rgba(15, 15, 18, 0.6);
+border: 1px solid var(--border-subtle);
+color: #fff;
+width: 42px;
+height: 42px;
+border-radius: 50%;
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: center;
+backdrop-filter: blur(8px);
+transition: background 0.2s, transform 0.2s;
 }
+.slider-nav-btn:hover { background: var(--primary); transform: translateY(-50%) scale(1.08); }
+.slider-prev { left: 16px; }
+.slider-next { right: 16px; }
 
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-}
+/* --- Filter Chips --- */
 .filter-bar {
-    display: flex;
-    gap: 10px;
-    overflow-x: auto;
-    padding: 15px 5px;
-    margin-bottom: 10px;
-    scrollbar-width: none; /* Hide scrollbar Firefox */
+display: flex;
+gap: 10px;
+overflow-x: auto;
+padding: 18px 5% 8px;
+scrollbar-width: none;
+-webkit-overflow-scrolling: touch;
 }
-.filter-bar::-webkit-scrollbar { display: none; } /* Hide scrollbar Chrome */
+.filter-bar::-webkit-scrollbar { display: none; }
 
 .filter-chip {
-    white-space: nowrap;
-    background: #222;
-    color: #888;
-    border: 1px solid #333;
-    padding: 8px 18px;
-    border-radius: 20px;
-    cursor: pointer;
-    font-size: 13px;
-    font-weight: 600;
-    transition: 0.3s;
+white-space: nowrap;
+background: var(--bg-card);
+color: var(--text-muted);
+border: 1px solid var(--border-subtle);
+padding: 9px 18px;
+border-radius: 50px;
+cursor: pointer;
+font-size: 0.85rem;
+font-weight: 600;
+font-family: inherit;
+transition: all 0.25s ease;
+}
+
+.filter-chip:hover {
+color: #fff;
+border-color: rgba(255, 255, 255, 0.25);
 }
 
 .filter-chip.active {
-    background: #0088cc;
-    color: white;
-    border-color: #0088cc;
+background: var(--primary);
+color: #fff;
+border-color: var(--primary);
+box-shadow: 0 4px 15px rgba(229, 9, 20, 0.35);
 }
 
-.top10-wrapper { display: flex; gap: 40px; overflow-x: auto; padding: 20px 60px; scrollbar-width: none; }
+/* --- Sections --- */
+.top10-section,
+.movie-section {
+padding: 26px 5%;
+}
+
+.section-title {
+font-size: clamp(1.3rem, 2.2vw, 1.75rem);
+font-weight: 800;
+margin-bottom: 20px;
+border-left: 4px solid var(--primary);
+padding-left: 14px;
+letter-spacing: -0.3px;
+}
+
+/* --- Top 10 Row --- */
+.top10-wrapper {
+display: flex;
+gap: 48px;
+overflow-x: auto;
+padding: 16px 10px 26px 46px;
+scrollbar-width: none;
+-webkit-overflow-scrolling: touch;
+}
 .top10-wrapper::-webkit-scrollbar { display: none; }
-.top10-card { position: relative; flex: 0 0 140px; height: 210px; }
-.rank-num { 
-    position: absolute; left: -45px; bottom: -15px; 
-    font-size: 110px; font-weight: 900; z-index: -1; 
-    font-family: 'Arial Black', sans-serif; color: #121212;
-    -webkit-text-stroke: 2px rgba(255, 255, 255, 0.6);
+
+.top10-card {
+position: relative;
+flex: 0 0 145px;
+transition: transform 0.25s ease;
+}
+.top10-card:hover {
+transform: translateY(-6px);
 }
 
-/* WATCHLIST BUTTON (HEARTS) */
-.movie-poster-container { position: relative; }
+.rank-num {
+position: absolute;
+left: -38px;
+bottom: -14px;
+font-size: 96px;
+font-weight: 900;
+line-height: 1;
+z-index: -1;
+color: var(--bg-main);
+-webkit-text-stroke: 2px rgba(255, 255, 255, 0.45);
+user-select: none;
+}
+
+/* --- Movie Grid & Cards --- */
+.movie-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+gap: 18px;
+}
+
+.movie-card {
+background: var(--bg-card);
+border: 1px solid var(--border-subtle);
+border-radius: var(--radius-md);
+overflow: hidden;
+display: flex;
+flex-direction: column;
+height: 100%;
+transition: transform 0.28s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+}
+
+.movie-card:hover {
+transform: translateY(-6px);
+border-color: rgba(229, 9, 20, 0.5);
+box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6), 0 0 20px rgba(229, 9, 20, 0.18);
+}
+
+.movie-poster-container {
+position: relative;
+width: 100%;
+padding-top: 150%;
+background: #111;
+overflow: hidden;
+}
+
+.movie-poster {
+position: absolute;
+inset: 0;
+width: 100%;
+height: 100%;
+object-fit: cover;
+transition: transform 0.4s ease;
+}
+
+.movie-card:hover .movie-poster {
+transform: scale(1.05);
+}
+
+.external-badge {
+position: absolute;
+top: 8px;
+left: 8px;
+background: var(--primary);
+color: #fff;
+font-size: 0.65rem;
+font-weight: 800;
+padding: 3px 8px;
+border-radius: 6px;
+z-index: 6;
+letter-spacing: 0.5px;
+}
+
 .watchlist-btn {
-    position: absolute; top: 10px; right: 10px;
-    background: rgba(0,0,0,0.6); border: none; color: #e50914;
-    width: 35px; height: 35px; border-radius: 50%;
-    cursor: pointer; z-index: 10; transition: 0.3s;
-}
-.watchlist-btn:hover { background: #e50914; color: white; transform: scale(1.1); }
-
-/* FILTER CHIPS */
-.filter-bar { display: flex; gap: 10px; overflow-x: auto; padding: 15px 5px; margin-bottom: 20px; }
-.filter-chip { 
-    white-space: nowrap; background: #222; color: #888; border: 1px solid #333;
-    padding: 8px 18px; border-radius: 20px; cursor: pointer; transition: 0.3s;
-}
-.filter-chip.active { background: #0088cc; color: white; border-color: #0088cc; }
-
-.hidden { display: none; }
-
-
-/* --- STICKY HEADER --- */
-.main-header {
-    position: sticky;
-    top: 0;
-    z-index: 1000;
-    background: rgba(18, 18, 18, 0.95);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+position: absolute;
+top: 8px;
+right: 8px;
+width: 34px;
+height: 34px;
+border-radius: 50%;
+border: 1px solid rgba(255, 255, 255, 0.15);
+background: rgba(10, 10, 12, 0.68);
+backdrop-filter: blur(6px);
+color: var(--primary);
+display: flex;
+align-items: center;
+justify-content: center;
+cursor: pointer;
+z-index: 10;
+transition: transform 0.2s, background 0.2s, color 0.2s;
 }
 
-/* --- SKELETON SHIMMER EFFECT --- */
+.watchlist-btn:hover {
+background: var(--primary);
+color: #fff;
+transform: scale(1.12);
+}
+
+.movie-info {
+padding: 12px;
+margin-top: auto;
+}
+
+.movie-info h3 {
+font-size: 0.95rem;
+font-weight: 700;
+margin-bottom: 4px;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+
+.movie-info p {
+font-size: 0.78rem;
+color: var(--text-muted);
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+
+/* --- Fixed Modern Footer --- */
+footer {
+position: fixed;
+bottom: 0;
+left: 0;
+width: 100%;
+height: 54px;
+display: flex;
+justify-content: center;
+align-items: center;
+gap: 28px;
+background: var(--bg-glass);
+backdrop-filter: blur(14px);
+-webkit-backdrop-filter: blur(14px);
+border-top: 1px solid var(--border-subtle);
+z-index: 999;
+}
+
+footer img {
+height: 28px;
+width: 28px;
+opacity: 0.8;
+transition: transform 0.2s, opacity 0.2s;
+}
+
+footer img:hover {
+opacity: 1;
+transform: translateY(-2px) scale(1.1);
+}
+
+/* --- Utilities & Skeleton --- */
+.hidden { display: none !important; }
+
 .skeleton {
-    background: #1a1a1a;
-    background-image: linear-gradient(90deg, #1a1a1a 0px, #2a2a2a 40px, #1a1a1a 80px);
-    background-size: 600px 100%;
-    animation: shimmer 1.5s infinite linear;
-    border-radius: 4px;
+background: #1a1a1f;
+background-image: linear-gradient(90deg, #1a1a1f 0px, #2a2a32 45px, #1a1a1f 90px);
+background-size: 600px 100%;
+animation: shimmer 1.4s infinite linear;
+border-radius: 6px;
 }
 
 @keyframes shimmer {
-    0% { background-position: -600px 0; }
-    100% { background-position: 600px 0; }
+0% { background-position: -600px 0; }
+100% { background-position: 600px 0; }
 }
-.navbar {
-    z-index: 9999 !important;
-    position: fixed;
-    top: 0;
+
+/* --- Mobile Responsive (Android Phones) --- */
+@media (max-width: 767px) {
+.main-header {
+flex-wrap: wrap;
+padding: 10px 4%;
+}
+
+.logo-group {
+    gap: 12px;
+}
+
+.logo {
+    font-size: 1.35rem;
+}
+
+.search-box.header-search {
+    max-width: none;
+}
+
+.menu-toggle {
+    display: flex;
+}
+
+.nav-links {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    gap: 0;
+    padding: 8px 0 4px;
+    border-top: 1px solid var(--border-subtle);
+    margin-top: 8px;
+}
+
+.nav-links.active {
+    display: flex;
+}
+
+.nav-links a {
+    width: 100%;
+    text-align: center;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.nav-links a:last-child {
+    border-bottom: none;
+}
+
+.hero-slider-section {
+    height: 410px;
+}
+
+.slider-content {
+    justify-content: center;
+    padding: 0 4%;
+}
+
+#sliderImg {
+    max-height: 62%;
+    margin-bottom: 65px;
+}
+
+.slider-overlay {
+    left: 5%;
+    right: 5%;
+    bottom: 6%;
+    text-align: center;
+}
+
+.play-btn-circle {
+    width: 50px;
+    height: 50px;
+    font-size: 1.15rem;
+    margin-top: 10px;
+}
+
+.slider-nav-btn {
+    width: 34px;
+    height: 34px;
+}
+
+.movie-grid {
+    grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+    gap: 12px;
+}
+
+
 }

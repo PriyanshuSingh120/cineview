@@ -30,6 +30,8 @@
     <main>
         <!-- Hero Slider Section -->
         <section class="hero-slider-section">
+            <button class="slider-nav-btn slider-prev" onclick="changeSlide(-1)" aria-label="Previous"><i class="fas fa-chevron-left"></i></button>
+            <button class="slider-nav-btn slider-next" onclick="changeSlide(1)" aria-label="Next"><i class="fas fa-chevron-right"></i></button>
             <div class="slider-content">
                 <div id="sliderBg" class="slider-bg-blur"></div>
                 <img id="sliderImg" src="" alt="Featured">
@@ -74,24 +76,30 @@
             <!-- IMPORTANT: id="movieGrid" added here -->
             <div class="movie-grid" id="movieGrid">
 
-                
-
-                <a href="newplayer/player?id=dnk&tmdb=1641520&type=movie" class="movie-link" data-id="1641520">
-    <div class="movie-card">
-        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/3KrtkdQJa8QHnydwBOaaQ9oW3Lk.jpg" class="movie-poster"></div>
-        <div class="movie-info">
-            <h3>DNK</h3>
-            <p>2026 | Comedy, Crime</p>
-        </div>
-    </div>
-                </a>
-
                 <a href="newplayer/player?id=panchayat-s5&tmdb=101352&type=series" class="movie-link" data-id="101352">
     <div class="movie-card">
         <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/pQmbRD8wVgKCzlZr3Lztg1IDLAR.jpg" class="movie-poster"></div>
         <div class="movie-info">
             <h3>Panchayat - Season 5</h3>
             <p>2020 | Comedy, Drama</p>
+        </div>
+    </div>
+</a>
+                <a href="newplayer/player?id=avengers-doomsday&tmdb=1003596&type=movie" class="movie-link" data-id="1003596">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/jzPwsojjFStf5lR5Nm07w2hH56G.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>Avengers: Doomsday</h3>
+            <p>2026 | Sci-Fi, Action, Adventure</p>
+        </div>
+    </div>
+</a>
+                <a href="newplayer/player?id=o-m-operation-mole&tmdb=1384528&type=movie" class="movie-link" data-id="1384528">
+    <div class="movie-card">
+        <div class="movie-poster-container"><img src="https://image.tmdb.org/t/p/w500/mDZvQNZbDe61PVkx6jTRWh1I4OQ.jpg" class="movie-poster"></div>
+        <div class="movie-info">
+            <h3>O.M: Operation Mole</h3>
+            <p>2026 | Crime, Action, Thriller</p>
         </div>
     </div>
 </a>
