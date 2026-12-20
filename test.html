@@ -617,6 +617,10 @@
           createEpisodeButton(ep.mal_id, ep.title || `Episode ${ep.mal_id}`, ep.filler);
         });
       } catch (err) {
+        episodesList.innerHTML = `<div class="col-span-full text-xs text-red-400 py-3">${err.message}</div>`;
+      }
+    }
+
     function createEpisodeButton(epNum, epTitle, isFiller, providerEpId = null) {
       const btn = document.createElement("button");
       btn.className = `ep-btn text-left p-2.5 rounded-xl border text-xs transition cursor-pointer flex items-center justify-between gap-2 ${
