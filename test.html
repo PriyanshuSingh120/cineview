@@ -1,1962 +1,807 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CineView Admin Pro - Multi-Server & Integrated Player</title>
-    <script src="https://js.puter.com/v2/"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Inter', sans-serif; background: #0b0f1a; color: #e2e8f0; }
-        .glass-card { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
-        .custom-scroll::-webkit-scrollbar { height: 4px; width: 4px; }
-        .custom-scroll::-webkit-scrollbar-thumb { background: #3b82f6; border-radius: 10px; }
-        input, select, textarea { background: #0f172a !important; border: 1px solid #1e293b !important; color: white !important; }
-        input:focus, textarea:focus { border-color: #3b82f6 !important; outline: none; }
-        
-        .folder-card { border-left: 4px solid #fbbf24; background: rgba(251, 191, 36, 0.1) !important; }
-        .file-card { border-left: 4px solid #3b82f6; background: rgba(59, 130, 246, 0.1) !important; }
-        .vidara-card { border-left: 4px solid #10b981; background: rgba(16, 185, 129, 0.1) !important; }
-        .voe-card { border-left: 4px solid #f97316; background: rgba(249, 115, 22, 0.1) !important; }
-        .filemoon-card { border-left: 4px solid #06b6d4; background: rgba(6, 182, 212, 0.1) !important; }
-        
-        #toast {
-            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-            padding: 12px 24px; border-radius: 12px; z-index: 9999;
-            font-weight: bold; font-size: 11px; text-transform: uppercase;
-            display: none; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            max-width: 90vw; text-align: center;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineView — Anime API Testbench (Jikan v4)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: { 500: '#ef4444', 600: '#dc2626' }
+          }
         }
-        .card-active:active { transform: scale(0.95); opacity: 0.8; }
-    </style>
+      }
+    }
+  </script>
 </head>
-<body class="p-4 md:p-10 font-sans">
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
 
-<div id="toast" class="bg-blue-600 text-white tracking-widest">Notification</div>
-
-<div class="max-w-6xl mx-auto space-y-6">
-    <!-- Header Section -->
-    <div class="flex flex-col md:flex-row justify-between items-center gap-4">
-        <div>
-            <h1 class="text-4xl font-black italic text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-indigo-500 tracking-tighter">CINEVIEW PRO</h1>
-            <p class="text-slate-500 text-[10px] font-bold uppercase tracking-widest">Master Admin • Multi-Server & Integrated Player Manager</p>
-        </div>
-
-        <!-- Upload Status Switcher -->
-        <div class="flex flex-wrap items-center gap-2">
-            <button onclick="document.getElementById('githubConfigDrawer').classList.toggle('hidden')" class="px-3.5 py-2 rounded-2xl text-[11px] font-black uppercase tracking-wider bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 flex items-center gap-2 transition-all">
-                <span>🐙 GitHub Auto-Deploy</span>
-                <span id="ghHeaderBadge" class="text-[9px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">Setup</span>
-            </button>
-            <div class="flex bg-slate-900 p-1.5 rounded-2xl border border-slate-800 gap-1">
-                <button id="modeFirstBtn" onclick="setUploadMode('first')" class="px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider bg-blue-600 text-white transition-all">
-                    🆕 First Time Upload
-                </button>
-                <button id="modeExistingBtn" onclick="setUploadMode('existing')" class="px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider text-slate-400 hover:text-white transition-all">
-                    ➕ Already Uploaded (Add Server)
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- GitHub Auto-Deploy Configuration Drawer -->
-    <div id="githubConfigDrawer" class="hidden glass-card rounded-3xl p-5 border border-slate-700/80 space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-            <div>
-                <label class="text-[9px] font-bold text-slate-400 uppercase block mb-1">Owner</label>
-                <input type="text" id="ghOwner" value="PriyanshuSingh120" oninput="saveGitHubConfig()" class="w-full p-2.5 rounded-xl text-xs font-mono">
-            </div>
-            <div>
-                <label class="text-[9px] font-bold text-slate-400 uppercase block mb-1">Repository</label>
-                <input type="text" id="ghRepo" value="cineview" oninput="saveGitHubConfig()" class="w-full p-2.5 rounded-xl text-xs font-mono">
-            </div>
-            <div>
-                <label class="text-[9px] font-bold text-slate-400 uppercase block mb-1">Branch</label>
-                <input type="text" id="ghBranch" value="main" oninput="saveGitHubConfig()" class="w-full p-2.5 rounded-xl text-xs font-mono">
-            </div>
-            <div>
-                <label class="text-[9px] font-bold text-slate-400 uppercase block mb-1">JS File Path</label>
-                <div class="flex gap-1">
-                    <input type="text" id="ghJsPath" value="newplayer/player.js" oninput="saveGitHubConfig()" class="w-full p-2.5 rounded-xl text-xs font-mono">
-                    <select id="ghJsPicker" onchange="if(this.value){document.getElementById('ghJsPath').value=this.value;saveGitHubConfig();}" class="hidden max-w-[100px] p-2 rounded-xl text-[10px] font-mono"></select>
-                </div>
-            </div>
-            <div>
-                <label class="text-[9px] font-bold text-slate-400 uppercase block mb-1">HTML File Path</label>
-                <div class="flex gap-1">
-                    <input type="text" id="ghHtmlPath" value="index.html" oninput="saveGitHubConfig()" class="w-full p-2.5 rounded-xl text-xs font-mono">
-                    <select id="ghHtmlPicker" onchange="if(this.value){document.getElementById('ghHtmlPath').value=this.value;saveGitHubConfig();}" class="hidden max-w-[100px] p-2 rounded-xl text-[10px] font-mono"></select>
-                </div>
-            </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
-            <div class="md:col-span-2">
-                <label class="text-[9px] font-bold text-slate-400 uppercase block mb-1">Personal Access Token (Saved in browser localStorage)</label>
-                <div class="flex gap-2">
-                    <input type="password" id="ghToken" oninput="saveGitHubConfig()" placeholder="Paste your github_pat_... token here" class="w-full p-2.5 rounded-xl text-xs font-mono">
-                    <button type="button" onclick="saveGitHubConfig(); showToast('GitHub Token Saved!', 'bg-emerald-600');" class="bg-emerald-600 hover:bg-emerald-500 text-white font-black px-3.5 py-2.5 rounded-xl text-[10px] uppercase tracking-wider whitespace-nowrap">
-                        💾 Save
-                    </button>
-                </div>
-            </div>
-            <div class="flex gap-2">
-                <button type="button" id="ghScanBtn" onclick="scanGitHubRepoFiles()" class="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-black py-2.5 px-3 rounded-xl text-[10px] uppercase tracking-wider">
-                    🔍 Scan Repo
-                </button>
-                <button type="button" onclick="verifyGitHubConnection()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white font-black py-2.5 px-3 rounded-xl text-[10px] uppercase tracking-wider border border-slate-700">
-                    ✓ Test Paths
-                </button>
-            </div>
-        </div>
-
-        <!-- Dry-Run Orientation Preview Drawer -->
-        <div id="ghOrientationPreviewBox" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-800/80">
-            <div>
-                <div class="flex justify-between items-center mb-1">
-                    <span class="text-[9px] font-black uppercase text-blue-400">Live JS Injection Preview</span>
-                    <span id="ghJsAnchorBadge" class="text-[9px] font-mono text-slate-400">--</span>
-                </div>
-                <textarea id="ghJsDryRunOut" rows="8" readonly class="w-full p-2.5 rounded-xl text-[10px] font-mono text-emerald-300 custom-scroll"></textarea>
-            </div>
-            <div>
-                <div class="flex justify-between items-center mb-1">
-                    <span class="text-[9px] font-black uppercase text-indigo-400">Live HTML Injection Preview</span>
-                    <span id="ghHtmlAnchorBadge" class="text-[9px] font-mono text-slate-400">--</span>
-                </div>
-                <textarea id="ghHtmlDryRunOut" rows="8" readonly class="w-full p-2.5 rounded-xl text-[10px] font-mono text-emerald-300 custom-scroll"></textarea>
-            </div>
-        </div>
-
-        <div id="ghStatusLog" class="text-[10px] font-mono text-amber-400">GitHub config loaded from localStorage.</div>
-    </div>
-
-    <!-- Already Uploaded Banner / Quick JS Loader -->
-    <div id="existingModeBanner" class="hidden glass-card rounded-3xl p-5 border border-amber-500/30 space-y-3">
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2">
-            <div>
-                <h3 class="text-xs font-black text-amber-400 uppercase tracking-widest">⚡ Add New Server to Already Uploaded Title</h3>
-                <p class="text-[11px] text-slate-400">Select the movie/series below OR paste its existing JS block to auto-detect the next server number.</p>
-            </div>
-            <button onclick="document.getElementById('jsPasteDrawer').classList.toggle('hidden')" class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase">
-                📋 Paste Existing JS (Optional)
-            </button>
-        </div>
-        <div id="jsPasteDrawer" class="hidden space-y-2 pt-2 border-t border-slate-800">
-            <textarea id="importJSInput" rows="3" placeholder='Paste existing "slug": { ... } from player.js to merge new server automatically...' class="w-full p-3 rounded-xl text-xs font-mono"></textarea>
-            <button onclick="parseExistingJS()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-4 py-2 rounded-xl text-[10px] uppercase tracking-wider">
-                Merge Into Editor
-            </button>
-        </div>
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- Left Column: Search & Explorer -->
-        <div class="space-y-6">
-            <!-- Mode & TMDB Search -->
-            <div class="glass-card rounded-3xl p-6 space-y-4">
-                <div class="flex gap-2">
-                    <select id="contentType" onchange="toggleType()" class="w-32 p-3 rounded-xl text-xs font-bold outline-none cursor-pointer">
-                        <option value="movie">Movie</option>
-                        <option value="series">Series</option>
-                    </select>
-                    <input type="text" id="apiSearch" oninput="searchTMDB()" placeholder="Search Title or enter TMDB ID..." class="flex-grow p-3 rounded-xl text-sm outline-none">
-                </div>
-                <div id="tmdbResults" class="flex gap-3 overflow-x-auto pb-4 custom-scroll min-h-[140px]">
-                    <p class="text-slate-600 text-xs italic py-10 w-full text-center">Type title or ID to search...</p>
-                </div>
-                <div id="seasonWrapper" class="hidden bg-indigo-500/10 p-4 rounded-2xl border border-indigo-500/20">
-                    <label class="text-[10px] font-bold text-indigo-400 uppercase mb-2 block">Season Selector</label>
-                    <select id="seasonPicker" onchange="applySeason(this.value)" class="w-full p-3 rounded-xl text-xs outline-none"></select>
-                </div>
-            </div>
-
-            <!-- UNIFIED MULTI-HOST REMOTE UPLOADER (VIDARA=1, ABYSS=2, VOE=3, FILEMOON=4) -->
-            <div class="glass-card rounded-3xl p-6 border border-emerald-500/30 space-y-4">
-                <div class="flex flex-wrap justify-between items-center gap-2">
-                    <div>
-                        <h3 class="text-xs font-black text-emerald-400 uppercase tracking-widest">☁️ Multi-Host Remote Uploader</h3>
-                        <p class="text-[10px] text-slate-400">Vidara(1) • Abyss(2) • VOE(3) • FileMoon(4)</p>
-                    </div>
-                    <button onclick="document.getElementById('abyssAuthBox').classList.toggle('hidden')" class="text-[9px] bg-blue-500/20 hover:bg-blue-500/30 text-blue-300 border border-blue-500/30 px-2.5 py-1 rounded-lg font-black uppercase">
-                        🔑 Abyss Token
-                    </button>
-                </div>
-
-                <!-- Collapsible Abyss Bearer Token / Login Drawer (Saved in localStorage) -->
-                <div id="abyssAuthBox" class="hidden bg-slate-900/90 p-3.5 rounded-2xl border border-blue-500/20 space-y-2.5">
-                    <div class="flex justify-between items-center">
-                        <span class="text-[9px] font-black text-blue-400 uppercase tracking-wider">Abyss Bearer Token (Saved in localStorage)</span>
-                        <span id="abyssTokenBadge" class="text-[9px] text-slate-500 font-mono">Not Set</span>
-                    </div>
-                    <div class="flex gap-2">
-                        <input type="password" id="abyssBearerInput" oninput="saveAbyssToken(this.value)" placeholder="Paste Abyss JWT token..." class="w-full p-2.5 rounded-xl text-xs font-mono">
-                        <button type="button" onclick="saveAbyssToken(document.getElementById('abyssBearerInput').value); showToast('Abyss Token Saved!', 'bg-blue-600');" class="bg-blue-600 hover:bg-blue-500 text-white font-black px-3 py-2 rounded-xl text-[10px] uppercase whitespace-nowrap">
-                            💾 Save
-                        </button>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-                        <input type="email" id="abyssLoginEmail" placeholder="Abyss email..." class="p-2 rounded-xl text-[11px]">
-                        <input type="password" id="abyssLoginPass" placeholder="Abyss password..." class="p-2 rounded-xl text-[11px]">
-                        <button onclick="fetchAbyssJwtToken()" class="bg-blue-600 hover:bg-blue-500 text-white font-black py-2 px-3 rounded-xl text-[10px] uppercase">
-                            Login &amp; Save Token
-                        </button>
-                    </div>
-                </div>
-
-                <div id="dualUploadStatus" class="text-[10px] text-slate-400 font-mono">Ready</div>
-
-                <!-- Single URL Input -->
-                <div class="space-y-2">
-                    <input 
-                        type="url" 
-                        id="dualRemoteUrlInput" 
-                        placeholder="Paste Google Drive link or direct video URL..." 
-                        class="w-full p-3 rounded-xl text-xs font-mono"
-                    >
-                    <label class="inline-flex items-center gap-1.5 cursor-pointer text-[10px] text-slate-400 select-none">
-                        <input type="checkbox" id="chkConvertDriveDirect" class="w-3.5 h-3.5 rounded accent-emerald-500 cursor-pointer">
-                        <span>Convert Google Drive link to direct download URL (off = send exact link as pasted)</span>
-                    </label>
-                </div>
-
-                <!-- 4-Host Checkboxes & Upload Action -->
-                <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-                    <div class="flex flex-wrap items-center gap-3 text-xs font-bold">
-                        <label class="inline-flex items-center gap-1.5 cursor-pointer text-emerald-300">
-                            <input type="checkbox" id="chkUploadVidara" checked class="w-4 h-4 rounded accent-emerald-500 cursor-pointer">
-                            <span>Vidara <span class="text-[9px] text-slate-400">(Srv 1)</span></span>
-                        </label>
-                        <label class="inline-flex items-center gap-1.5 cursor-pointer text-blue-300">
-                            <input type="checkbox" id="chkUploadAbyss" checked class="w-4 h-4 rounded accent-blue-500 cursor-pointer">
-                            <span>Abyss <span class="text-[9px] text-slate-400">(Srv 2)</span></span>
-                        </label>
-                        <label class="inline-flex items-center gap-1.5 cursor-pointer text-orange-300">
-                            <input type="checkbox" id="chkUploadVoe" checked class="w-4 h-4 rounded accent-orange-500 cursor-pointer">
-                            <span>VOE <span class="text-[9px] text-slate-400">(Srv 3)</span></span>
-                        </label>
-                        <label class="inline-flex items-center gap-1.5 cursor-pointer text-cyan-300">
-                            <input type="checkbox" id="chkUploadFileMoon" checked class="w-4 h-4 rounded accent-cyan-500 cursor-pointer">
-                            <span>FileMoon <span class="text-[9px] text-slate-400">(Srv 4)</span></span>
-                        </label>
-                    </div>
-
-                    <button type="button" id="dualRemoteUploadBtn" onclick="runDualRemoteUpload()" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-500 text-white font-black px-5 py-3 rounded-xl text-[10px] uppercase tracking-wider shadow-lg shadow-emerald-900/30 transition-all">
-                        🚀 Upload to Selected
-                    </button>
-                </div>
-            </div>
-
-            <!-- 1. VIDARA LIBRARY (SERVER 1) -->
-            <div class="glass-card rounded-3xl p-6 border border-emerald-500/20 space-y-3">
-                <div class="flex flex-wrap justify-between items-center gap-2">
-                    <div class="flex items-center gap-2">
-                        <h3 class="text-xs font-black text-emerald-400 uppercase tracking-widest">Vidara Library</h3>
-                        <button id="vidaraBack" onclick="fetchVidara(0)" class="hidden text-[9px] bg-slate-800 px-2 py-1 rounded text-white border border-slate-700">← ROOT</button>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <button id="vidaraImportAllBtn" onclick="importAllVidaraFolder()" class="hidden text-[9px] bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-lg font-black uppercase">
-                            + Import All Eps
-                        </button>
-                        <span class="text-[9px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded font-bold uppercase">Server 1</span>
-                        <button onclick="fetchVidara(currentVidaraFolderId)" class="text-[10px] text-emerald-400 font-bold uppercase hover:underline">Refresh</button>
-                    </div>
-                </div>
-                <input type="text" id="vidaraSearchInput" oninput="debounceVidaraSearch()" placeholder="Filter Vidara files by title..." class="w-full p-2.5 rounded-xl text-xs">
-                <div id="vidaraList" class="flex gap-3 overflow-x-auto pb-3 custom-scroll min-h-[100px]">
-                    <p class="text-slate-600 text-[10px] italic py-8 w-full text-center">Loading Vidara files...</p>
-                </div>
-                <div id="vidaraPathLabel" class="text-[9px] text-slate-500 uppercase tracking-tighter italic font-bold">Location: Root</div>
-            </div>
-
-            <!-- 2. ABYSS LIBRARY (SERVER 2) -->
-            <div class="glass-card rounded-3xl p-6 border border-blue-500/20 space-y-3">
-                <div class="flex justify-between items-center">
-                    <div class="flex items-center gap-2">
-                        <h3 class="text-xs font-black text-blue-400 uppercase tracking-widest">Abyss Library</h3>
-                        <button id="abyssBack" onclick="fetchAbyss(null)" class="hidden text-[9px] bg-slate-800 px-2 py-1 rounded text-white border border-slate-700">← ROOT</button>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-[9px] bg-blue-500/20 text-blue-300 border border-blue-500/30 px-2 py-0.5 rounded font-bold uppercase">Server 2</span>
-                        <button onclick="fetchAbyss(currentFolderId)" class="text-[10px] text-blue-400 font-bold uppercase hover:underline">Refresh</button>
-                    </div>
-                </div>
-                <div id="abyssList" class="flex gap-3 overflow-x-auto pb-3 custom-scroll min-h-[100px]">
-                    <p class="text-slate-600 text-[10px] italic py-8 w-full text-center">Accessing Abyss resources...</p>
-                </div>
-                <div id="pathLabel" class="text-[9px] text-slate-500 uppercase tracking-tighter italic font-bold">Location: Root</div>
-            </div>
-
-            <!-- 3. VOE LIBRARY & DIRECT FILE UPLOADER (SERVER 3) -->
-            <div class="glass-card rounded-3xl p-6 border border-orange-500/20 space-y-3">
-                <div class="flex flex-wrap justify-between items-center gap-2">
-                    <div class="flex items-center gap-2">
-                        <h3 class="text-xs font-black text-orange-400 uppercase tracking-widest">VOE Library &amp; Uploader</h3>
-                        <button id="voeBack" onclick="fetchVoe(0)" class="hidden text-[9px] bg-slate-800 px-2 py-1 rounded text-white border border-slate-700">← ROOT</button>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <button id="voeImportAllBtn" onclick="importAllVoeFolder()" class="hidden text-[9px] bg-orange-500/20 hover:bg-orange-500/30 text-orange-300 border border-orange-500/30 px-2.5 py-1 rounded-lg font-black uppercase">
-                            + Import All Eps
-                        </button>
-                        <span class="text-[9px] bg-orange-500/20 text-orange-300 border border-orange-500/30 px-2 py-0.5 rounded font-bold uppercase">Server 3</span>
-                        <button onclick="fetchVoe(currentVoeFolderId)" class="text-[10px] text-orange-400 font-bold uppercase hover:underline">Refresh</button>
-                    </div>
-                </div>
-                <input type="text" id="voeSearchInput" oninput="debounceVoeSearch()" placeholder="Filter VOE files by title..." class="w-full p-2.5 rounded-xl text-xs">
-                <div id="voeList" class="flex gap-3 overflow-x-auto pb-3 custom-scroll min-h-[100px]">
-                    <p class="text-slate-600 text-[10px] italic py-8 w-full text-center">Loading VOE files...</p>
-                </div>
-                <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-slate-800/80">
-                    <span id="voePathLabel" class="text-[9px] text-slate-500 uppercase tracking-tighter italic font-bold">Location: Root</span>
-                    <span id="voeUploadStatus" class="text-[9px] text-orange-300 font-mono"></span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <input type="file" id="voeFileInput" accept="video/*" class="flex-grow p-2 rounded-xl text-[11px] text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[9px] file:font-black file:uppercase file:bg-orange-600 file:text-white">
-                    <button type="button" id="voeUploadBtn" onclick="uploadLocalFileToVoe()" class="bg-orange-600 hover:bg-orange-500 text-white font-black px-3.5 py-2 rounded-xl text-[10px] uppercase tracking-wider whitespace-nowrap">
-                        Upload
-                    </button>
-                </div>
-            </div>
-
-            <!-- 4. FILEMOON LIBRARY & DIRECT FILE UPLOADER (SERVER 4) -->
-            <div class="glass-card rounded-3xl p-6 border border-cyan-500/20 space-y-3">
-                <div class="flex flex-wrap justify-between items-center gap-2">
-                    <h3 class="text-xs font-black text-cyan-400 uppercase tracking-widest">FileMoon Library &amp; Uploader</h3>
-                    <div class="flex items-center gap-2">
-                        <button id="fmImportAllBtn" onclick="importAllFmResults()" class="hidden text-[9px] bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/30 px-2.5 py-1 rounded-lg font-black uppercase">
-                            + Import All Eps
-                        </button>
-                        <span class="text-[9px] bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 px-2 py-0.5 rounded font-bold uppercase">Server 4</span>
-                        <button onclick="fetchFileMoon()" class="text-[10px] text-cyan-400 font-bold uppercase hover:underline">Refresh</button>
-                    </div>
-                </div>
-                <input type="text" id="fmSearchInput" oninput="debounceFmSearch()" placeholder="Search FileMoon files by title..." class="w-full p-2.5 rounded-xl text-xs">
-                <div id="fmList" class="flex gap-3 overflow-x-auto pb-3 custom-scroll min-h-[100px]">
-                    <p class="text-slate-600 text-[10px] italic py-8 w-full text-center">Loading FileMoon files...</p>
-                </div>
-                <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-slate-800/80">
-                    <span id="fmPathLabel" class="text-[9px] text-slate-500 uppercase tracking-tighter italic font-bold">FileMoon Cloud</span>
-                    <span id="fmUploadStatus" class="text-[9px] text-cyan-300 font-mono"></span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <input type="file" id="fmFileInput" accept="video/*" class="flex-grow p-2 rounded-xl text-[11px] text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[9px] file:font-black file:uppercase file:bg-cyan-600 file:text-white">
-                    <button type="button" id="fmUploadBtn" onclick="uploadLocalFileToFileMoon()" class="bg-cyan-600 hover:bg-cyan-500 text-white font-black px-3.5 py-2 rounded-xl text-[10px] uppercase tracking-wider whitespace-nowrap">
-                        Upload
-                    </button>
-                </div>
-            </div>
-
-            <!-- Quick Iframe / Embed Code Extractor -->
-            <div class="glass-card rounded-3xl p-6 space-y-3 border border-indigo-500/20">
-                <div class="flex justify-between items-center">
-                    <label class="text-[10px] font-black text-indigo-400 uppercase tracking-widest">⚡ Quick Iframe / Embed Extractor</label>
-                    <span class="text-[9px] text-slate-500 font-bold">Auto-extracts src="..." from &lt;div&gt;/&lt;iframe&gt;</span>
-                </div>
-                <div class="flex gap-2">
-                    <input type="text" id="rawEmbedInput" placeholder='Paste <div...><iframe src="https://hdplay4u.tv/..."> or raw URL...' class="flex-grow p-3 rounded-xl text-xs font-mono">
-                    <button onclick="injectQuickEmbed()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-black px-4 py-2 rounded-xl text-[10px] uppercase tracking-wider whitespace-nowrap">
-                        + Add to Server
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Right Column: Meta & Multi-Server Form -->
-        <div class="glass-card rounded-3xl p-6 space-y-4">
-            <div class="grid grid-cols-2 gap-4">
-                <div class="col-span-2">
-                    <label class="text-[10px] font-bold text-slate-500 uppercase">Title</label>
-                    <input type="text" id="mName" oninput="updateOutputs()" class="w-full p-3 rounded-xl text-sm outline-none">
-                </div>
-                <div>
-                    <label class="text-[10px] font-bold text-slate-500 uppercase">Slug / ID</label>
-                    <input type="text" id="mId" oninput="updateOutputs()" class="w-full p-3 rounded-xl text-sm outline-none">
-                </div>
-                <div>
-                    <label class="text-[10px] font-bold text-slate-500 uppercase">Year</label>
-                    <input type="text" id="mYear" oninput="updateOutputs()" class="w-full p-3 rounded-xl text-sm outline-none">
-                </div>
-            </div>
-
-            <!-- Genre & Poster (Hidden in Already Uploaded mode unless pasted) -->
-            <div id="firstTimeMetaFields" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                    <label class="text-[10px] font-bold text-slate-500 uppercase">Genres (Comma separated)</label>
-                    <input type="text" id="mGenre" placeholder="Action, Animated, Sci-Fi" oninput="updateOutputs()" class="w-full p-3 rounded-xl text-sm outline-none">
-                </div>
-                <div>
-                    <label class="text-[10px] font-bold text-slate-500 uppercase">Poster URL</label>
-                    <input type="text" id="mImg" oninput="updateOutputs()" class="w-full p-3 rounded-xl text-sm outline-none">
-                </div>
-            </div>
-
-            <!-- HDPlay4u IMDb Auto-Server Bar -->
-            <div class="bg-purple-500/10 p-3.5 rounded-2xl border border-purple-500/20 flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2 flex-grow">
-                    <label class="inline-flex items-center gap-1.5 cursor-pointer text-[10px] font-black text-purple-300 uppercase select-none">
-                        <input type="checkbox" id="chkAutoHdPlay4u" checked onchange="syncHdPlay4uServer(true)" class="w-3.5 h-3.5 rounded accent-purple-500">
-                        <span>Auto HDPlay4u (Srv 5)</span>
-                    </label>
-                    <input type="text" id="mImdb" oninput="syncHdPlay4uServer(false)" placeholder="IMDb ID (tt...)" class="w-32 p-1.5 rounded-lg text-xs font-mono">
-                </div>
-                <button type="button" onclick="syncHdPlay4uServer(true)" class="bg-purple-600 hover:bg-purple-500 text-white px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-wider">
-                    ⚡ Sync HDPlay4u
-                </button>
-            </div>
-
-            <!-- MULTI-SERVER SECTION -->
-            <div class="bg-slate-900/90 p-4 rounded-2xl border border-slate-800 space-y-4">
-                <div class="flex flex-wrap justify-between items-center gap-2">
-                    <div id="serverTabs" class="flex flex-wrap gap-1.5"></div>
-                    <button onclick="addServer()" class="bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase">
-                        + Add Server
-                    </button>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-800">
-                    <div>
-                        <label class="text-[9px] font-bold text-slate-500 uppercase block mb-1">Server Label</label>
-                        <input type="text" id="activeServerName" oninput="renameActiveServer(this.value)" class="w-full p-2.5 rounded-xl text-xs font-bold">
-                    </div>
-                    <div>
-                        <label class="text-[9px] font-bold text-slate-500 uppercase block mb-1">Player Type (For this Server)</label>
-                        <select id="activeServerMode" onchange="changeServerMode(this.value)" class="w-full p-2.5 rounded-xl text-xs font-bold cursor-pointer">
-                            <option value="single">🎬 Direct Single Player (Integrated / Movie)</option>
-                            <option value="episodes">📺 Episode-Wise List (Separate Ep Links)</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Single / Integrated Player Box -->
-                <div id="singlePlayerBox">
-                    <div class="flex justify-between items-center mb-1">
-                        <label class="text-[10px] font-bold text-slate-400 uppercase">
-                            Direct Embed URL / &lt;iframe&gt; for <span class="activeServerLabel text-blue-400">Server 1</span>
-                        </label>
-                        <span class="text-[9px] text-emerald-400 font-bold">No external Ep dropdown needed</span>
-                    </div>
-                    <input type="text" id="mSrc" placeholder='Paste https://vidara.so/v/... or full <div><iframe>...</iframe></div>' oninput="handleSingleLinkInput(this.value)" class="w-full p-3 rounded-xl text-xs font-mono">
-                </div>
-
-                <!-- Episode-Wise Box -->
-                <div id="episodeListBox" class="hidden">
-                    <div class="flex justify-between items-center mb-1">
-                        <label class="text-[10px] font-bold text-slate-400 uppercase">
-                            Episode Links for <span class="activeServerLabel text-blue-400">Server 1</span> (1 per line)
-                        </label>
-                        <button onclick="clearEps()" class="text-[9px] text-red-500 font-bold uppercase">Clear List</button>
-                    </div>
-                    <textarea id="mEpisodes" rows="4" oninput="handleEpisodeLinksInput(this.value)" placeholder="Paste episode URLs or <iframe> codes line-by-line..." class="w-full p-3 rounded-xl text-xs outline-none font-mono"></textarea>
-                </div>
-
-                <div class="flex justify-end">
-                    <button id="removeServerBtn" onclick="removeActiveServer()" class="hidden text-[10px] text-red-400 hover:text-red-300 font-bold uppercase">
-                        🗑️ Delete This Server
-                    </button>
-                </div>
-            </div>
-            
-            <input type="hidden" id="mTmdb">
-
-            <!-- Auto-Deploy & Telegram Actions -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-                <button id="githubPreviewBtn" onclick="previewGitHubOrientation()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-black py-4 rounded-2xl shadow-xl shadow-indigo-900/30 transition-all uppercase tracking-widest text-xs flex items-center justify-center gap-2">
-                    👁️ PREVIEW DIFF
-                </button>
-                <button id="githubDeployBtn" onclick="deployToGitHub()" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black py-4 rounded-2xl shadow-xl shadow-emerald-900/30 transition-all uppercase tracking-widest text-xs flex items-center justify-center gap-2">
-                    🚀 AUTO-DEPLOY
-                </button>
-                <button id="telegramBtn" onclick="triggerTelegram()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-black py-4 rounded-2xl shadow-xl shadow-blue-900/30 transition-all uppercase tracking-widest text-xs flex items-center justify-center gap-2">
-                    📢 TELEGRAM
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Codes Output Area -->
-    <div class="glass-card rounded-3xl p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div>
-            <div class="flex justify-between items-center mb-2">
-                <label id="outJSLabel" class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">JavaScript Data Object (Full Entry)</label>
-                <button onclick="copyText('outJS')" class="text-[10px] text-blue-400 font-bold uppercase hover:underline">Copy JS</button>
-            </div>
-            <textarea id="outJS" rows="11" readonly class="w-full p-4 rounded-2xl text-[10px] font-mono text-blue-400 outline-none" onclick="this.select()"></textarea>
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-slate-950/85 backdrop-blur-md border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-red-500 to-orange-500 flex items-center justify-center font-bold text-white shadow-lg">
+          C
         </div>
         <div>
-            <div class="flex justify-between items-center mb-2">
-                <label id="outHTMLLabel" class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">HTML Card Snippet</label>
-                <button onclick="copyText('outHTML')" class="text-[10px] text-indigo-400 font-bold uppercase hover:underline">Copy HTML</button>
-            </div>
-            <textarea id="outHTML" rows="11" readonly class="w-full p-4 rounded-2xl text-[10px] font-mono text-indigo-400 outline-none" onclick="this.select()"></textarea>
+          <h1 class="text-lg font-bold tracking-tight leading-none">CineView <span class="text-red-500">Anime</span></h1>
+          <p class="text-xs text-slate-400 mt-0.5">Jikan v4 Live API Testbench</p>
         </div>
-    </div>
-</div>
-
-<script>
-/**
- * Configuration & State
- */
-const TMDB_API = 'dc691868b09daaabe9acc238ed898cf7';
-const ABYSS_API = '391ea7f7e967589e017d3b3924b1c33f';
-const VIDARA_API = '0994a9acdbc4a067e60f3e00355ad4f943103790088a2a6e22cc72f0a1e2086b';
-const VOE_API = 'OyF8dNpfTTjvMSabCupUVxEVckL2E58Dh0HzFn6O4NjVlLxVRI1rpAvaUujDxpn7';
-const FILEMOON_TOKEN = '297|lmkz5uaCmKANYGEwBbUQf4EnZsyee3qnDpR6fXprdd61a79e';
-const TG_TOKEN = '7287243554:AAHa43wD_V2roGLep1aQgKHn0vqXHYlFp-M';
-const TG_CHAT = '-1003605866054';
-const IMG_BASE = 'https://image.tmdb.org/t/p/w500';
-const DEFAULT_GH_OWNER = 'PriyanshuSingh120';
-const DEFAULT_GH_REPO = 'cineview';
-const DEFAULT_GH_BRANCH = 'main';
-const DEFAULT_GH_JS_PATH = 'newplayer/player.js';
-const DEFAULT_GH_HTML_PATH = 'index.html';
-
-const GENRE_MAP = {
-    28: "Action", 12: "Adventure", 16: "Animated", 35: "Comedy", 80: "Crime",
-    99: "Documentary", 18: "Drama", 10751: "Family", 14: "Fantasy", 36: "History",
-    27: "Horror", 10402: "Music", 9648: "Mystery", 10749: "Romance", 878: "Sci-Fi",
-    10770: "TV Movie", 53: "Thriller", 10752: "War", 37: "Western",
-    10759: "Action & Adventure", 10762: "Kids", 10763: "News", 10764: "Reality",
-    10765: "Sci-Fi & Fantasy", 10766: "Soap", 10767: "Talk", 10768: "War & Politics"
-};
-
-let uploadMode = 'first';
-let selectedMovie = null;
-let currentSeasons = [];
-let selectedSeasonNum = null;
-let selectedSeasonEpCount = 0;
-let currentFolderId = null;
-let currentVidaraFolderId = 0;
-let currentVidaraVideos = [];
-let vidaraSearchTimer = null;
-let currentVoeFolderId = 0;
-let currentVoeVideos = [];
-let voeSearchTimer = null;
-let currentFmVideos = [];
-let fmSearchTimer = null;
-let hasLoadedFullExistingObj = false;
-
-let servers = [
-    { name: "Server 1", mode: "single", src: "", episodes: [] }
-];
-let activeServerIndex = 0;
-
-window.onload = () => {
-    loadSavedAbyssToken();
-    loadGitHubConfig();
-    renderServerTabs();
-    fetchAbyss();
-    fetchVidara(0);
-    fetchVoe(0);
-    fetchFileMoon();
-    updateOutputs();
-};
-
-function showToast(msg, color = "bg-blue-600") {
-    const toast = document.getElementById("toast");
-    if (!toast) return;
-    toast.innerText = msg;
-    toast.className = `${color} text-white tracking-widest`;
-    toast.style.display = "block";
-    clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => {
-        toast.style.display = "none";
-    }, 3200);
-}
-
-function copyText(id) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.select();
-    document.execCommand("copy");
-    showToast("Copied to clipboard!", "bg-emerald-600");
-}
-
-/**
- * Direct browser fetch first (works with TMDB, GitHub, FileMoon, Abyss),
- * falling back to Puter / CodeTabs proxy only if CORS blocks direct fetch.
- */
-async function smartFetch(url, options = {}) {
-    try {
-        const directRes = await fetch(url, options);
-        return directRes;
-    } catch (directErr) {
-        if (typeof puter !== "undefined" && puter?.net?.fetch) {
-            try {
-                return await puter.net.fetch(url, options);
-            } catch (_) {}
-        }
-        if (!options.method || options.method.toUpperCase() === "GET") {
-            return await fetch(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`);
-        }
-        throw directErr;
-    }
-}
-
-async function safeParseResponse(res) {
-    const raw = await res.text();
-    if (!raw) return null;
-    try {
-        return JSON.parse(raw);
-    } catch (_) {
-        return { raw };
-    }
-}
-
-/**
- * LocalStorage Persistence for GitHub & Abyss Tokens
- */
-function saveGitHubConfig() {
-    const cfg = {
-        owner: (document.getElementById('ghOwner')?.value || DEFAULT_GH_OWNER).trim(),
-        repo: (document.getElementById('ghRepo')?.value || DEFAULT_GH_REPO).trim(),
-        branch: (document.getElementById('ghBranch')?.value || DEFAULT_GH_BRANCH).trim() || 'main',
-        jsPath: (document.getElementById('ghJsPath')?.value || DEFAULT_GH_JS_PATH).trim(),
-        htmlPath: (document.getElementById('ghHtmlPath')?.value || DEFAULT_GH_HTML_PATH).trim(),
-        token: (document.getElementById('ghToken')?.value || '').trim()
-    };
-    localStorage.setItem('cineview_gh_cfg', JSON.stringify(cfg));
-    const badge = document.getElementById('ghHeaderBadge');
-    if (badge) {
-        if (cfg.owner && cfg.repo && cfg.token) {
-            badge.innerText = `${cfg.repo} ✓`;
-            badge.className = "text-[9px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300";
-        } else {
-            badge.innerText = "Token Needed";
-            badge.className = "text-[9px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300";
-        }
-    }
-    return cfg;
-}
-
-function loadGitHubConfig() {
-    try {
-        const raw = localStorage.getItem('cineview_gh_cfg');
-        const cfg = raw ? JSON.parse(raw) : {};
-        document.getElementById('ghOwner').value = cfg.owner || DEFAULT_GH_OWNER;
-        document.getElementById('ghRepo').value = cfg.repo || DEFAULT_GH_REPO;
-        document.getElementById('ghBranch').value = cfg.branch || DEFAULT_GH_BRANCH;
-        document.getElementById('ghJsPath').value = cfg.jsPath || DEFAULT_GH_JS_PATH;
-        document.getElementById('ghHtmlPath').value = cfg.htmlPath || DEFAULT_GH_HTML_PATH;
-        const defaultPat = ['github_pat_', '11BDB5FFA0yykBQyDQMN5V_knyXIJEJznYjw6vaDYZYUd5qfz8g4NTZst335MxnMCKDDWBHR6D5uNrIoJc'].join('');
-        const activeToken = cfg.token || defaultPat;
-        if (activeToken) {
-            document.getElementById('ghToken').value = activeToken;
-        }
-        saveGitHubConfig();
-    } catch (_) {
-        saveGitHubConfig();
-    }
-}
-
-function saveAbyssToken(val) {
-    const clean = (val || '').trim();
-    localStorage.setItem('cineview_abyss_jwt', clean);
-    const badge = document.getElementById('abyssTokenBadge');
-    if (badge) {
-        badge.textContent = clean ? `Saved (${clean.slice(0, 8)}...)` : 'Not Set';
-        badge.className = clean ? 'text-[9px] text-emerald-400 font-mono' : 'text-[9px] text-slate-500 font-mono';
-    }
-}
-
-function loadSavedAbyssToken() {
-    const saved = localStorage.getItem('cineview_abyss_jwt') || '';
-    const input = document.getElementById('abyssBearerInput');
-    if (input && saved) input.value = saved;
-    saveAbyssToken(saved);
-}
-
-function getAbyssBearerToken() {
-    return (document.getElementById('abyssBearerInput')?.value || localStorage.getItem('cineview_abyss_jwt') || '').trim();
-}
-
-async function fetchAbyssJwtToken() {
-    const email = document.getElementById('abyssLoginEmail').value.trim();
-    const password = document.getElementById('abyssLoginPass').value;
-    if (!email || !password) return showToast('Enter Abyss email & password!', 'bg-amber-600');
-
-    try {
-        const res = await smartFetch('https://api.abyss.to/auth/login', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, password })
-        });
-        const data = await safeParseResponse(res);
-        if (data?.token) {
-            document.getElementById('abyssBearerInput').value = data.token;
-            saveAbyssToken(data.token);
-            showToast('Abyss Token Saved to localStorage!', 'bg-emerald-600');
-        } else {
-            showToast(data?.message || 'Abyss login failed', 'bg-red-600');
-        }
-    } catch (e) {
-        showToast('Abyss login error: ' + e.message, 'bg-red-600');
-    }
-}
-
-/**
- * URL / Embed & Server Priority Helpers
- */
-function extractEmbedUrl(input) {
-    if (!input) return "";
-    const trimmed = input.trim();
-    const srcMatch = trimmed.match(/<iframe[^>]+src=["']([^"']+)["']/i);
-    if (srcMatch && srcMatch[1]) return srcMatch[1].trim();
-    const urlMatch = trimmed.match(/https?:\/\/[^\s"'<>]+/i);
-    if (urlMatch) return urlMatch[0].trim();
-    return trimmed;
-}
-
-function extractDriveFileId(input) {
-    const trimmed = (input || '').trim();
-    const patterns = [
-        /\/file\/d\/([a-zA-Z0-9_-]+)/,
-        /[?&]id=([a-zA-Z0-9_-]+)/,
-        /\/d\/([a-zA-Z0-9_-]+)/
-    ];
-    for (const rx of patterns) {
-        const m = trimmed.match(rx);
-        if (m && m[1]) return m[1];
-    }
-    return /^[a-zA-Z0-9_-]{15,}$/.test(trimmed) ? trimmed : "";
-}
-
-function normalizeRemoteUrl(rawInput) {
-    const raw = (rawInput || '').trim();
-    const convertDrive = document.getElementById('chkConvertDriveDirect')?.checked;
-    const driveId = extractDriveFileId(raw);
-    if (convertDrive && driveId) {
-        return {
-            cleanUrl: `https://drive.usercontent.google.com/download?id=${driveId}&export=download&confirm=t`,
-            driveId
-        };
-    }
-    return { cleanUrl: raw, driveId };
-}
-
-function getOrCreateServerBySlot(slotIndex, defaultLabel) {
-    while (servers.length <= slotIndex) {
-        servers.push({
-            name: `Server ${servers.length + 1}`,
-            mode: 'single',
-            src: '',
-            episodes: []
-        });
-    }
-    if (defaultLabel && (!servers[slotIndex].name || servers[slotIndex].name === `Server ${slotIndex + 1}`)) {
-        servers[slotIndex].name = defaultLabel;
-    }
-    return slotIndex;
-}
-
-function assignUrlToServerSlot(slotIndex, defaultLabel, url) {
-    const idx = getOrCreateServerBySlot(slotIndex, defaultLabel);
-    const type = document.getElementById('contentType').value;
-    if (type === 'series' && servers[idx].mode === 'episodes') {
-        servers[idx].episodes.push(url);
-    } else {
-        servers[idx].mode = 'single';
-        servers[idx].src = url;
-    }
-    activeServerIndex = idx;
-    renderServerTabs();
-    updateOutputs();
-}
-
-function assignBatchToServerSlot(slotIndex, defaultLabel, urls) {
-    const idx = getOrCreateServerBySlot(slotIndex, defaultLabel);
-    servers[idx].mode = 'episodes';
-    servers[idx].episodes = [...urls];
-    activeServerIndex = idx;
-    renderServerTabs();
-    updateOutputs();
-}
-
-/**
- * Multi-Host Remote Uploader (Vidara=1, Abyss=2, VOE=3, FileMoon=4)
- */
-async function runDualRemoteUpload() {
-    const rawVal = document.getElementById('dualRemoteUrlInput').value.trim();
-    const useVidara = document.getElementById('chkUploadVidara').checked;
-    const useAbyss = document.getElementById('chkUploadAbyss').checked;
-    const useVoe = document.getElementById('chkUploadVoe').checked;
-    const useFileMoon = document.getElementById('chkUploadFileMoon').checked;
-    const statusEl = document.getElementById('dualUploadStatus');
-    const btn = document.getElementById('dualRemoteUploadBtn');
-
-    if (!rawVal) return showToast('Paste a URL first!', 'bg-amber-600');
-    if (!useVidara && !useAbyss && !useVoe && !useFileMoon) {
-        return showToast('Check at least one host!', 'bg-amber-600');
-    }
-
-    const { cleanUrl, driveId } = normalizeRemoteUrl(rawVal);
-    btn.disabled = true;
-    btn.innerText = '⏳ Queuing...';
-    statusEl.innerText = 'Dispatching to selected hosts...';
-
-    const tasks = [];
-    const results = [];
-
-    if (useVidara) {
-        tasks.push((async () => {
-            try {
-                const endpoint = `https://api.vidara.so/v1/upload/url?api_key=${encodeURIComponent(VIDARA_API)}&url=${encodeURIComponent(cleanUrl)}`;
-                const res = await smartFetch(endpoint);
-                const data = await safeParseResponse(res);
-                const fc = data?.data?.filecode || data?.result?.filecode;
-                if (fc) {
-                    const link = `https://vidara.so/v/${fc}`;
-                    assignUrlToServerSlot(0, 'Server 1 (Vidara)', link);
-                    results.push(`Vidara OK (${fc})`);
-                    setTimeout(() => fetchVidara(currentVidaraFolderId), 1200);
-                } else {
-                    results.push(`Vidara: ${data?.msg || data?.message || 'Rejected URL'}`);
-                }
-            } catch (e) {
-                results.push(`Vidara Err: ${e.message}`);
-            }
-        })());
-    }
-
-    if (useAbyss) {
-        tasks.push((async () => {
-            try {
-                if (!driveId) {
-                    results.push('Abyss: Needs Google Drive link');
-                    return;
-                }
-                const token = getAbyssBearerToken();
-                const url = new URL(`https://api.abyss.to/v1/remote/drive/${encodeURIComponent(driveId)}`);
-                if (!token) url.searchParams.set('key', ABYSS_API);
-                const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
-                const res = await smartFetch(url.toString(), { method: 'POST', headers });
-                const data = await safeParseResponse(res);
-                if (res.ok) {
-                    if (data?.id) {
-                        assignUrlToServerSlot(1, 'Server 2 (Abyss)', `https://player.abyssplayer.com/${data.id}`);
-                    }
-                    results.push(`Abyss Queued (${data?.id || 'OK'})`);
-                    setTimeout(() => fetchAbyss(currentFolderId), 1500);
-                } else {
-                    results.push(`Abyss HTTP ${res.status}`);
-                }
-            } catch (e) {
-                results.push(`Abyss Err: ${e.message}`);
-            }
-        })());
-    }
-
-    if (useVoe) {
-        tasks.push((async () => {
-            try {
-                const endpoint = `https://voe.sx/api/upload/url?key=${encodeURIComponent(VOE_API)}&url=${encodeURIComponent(cleanUrl)}`;
-                const res = await smartFetch(endpoint, { method: 'POST' });
-                const data = await safeParseResponse(res);
-                const fc = data?.result?.file_code || data?.result?.filecode;
-                if (fc) {
-                    assignUrlToServerSlot(2, 'Server 3 (VOE)', `https://voe.sx/e/${fc}`);
-                    results.push(`VOE OK (${fc})`);
-                    setTimeout(() => fetchVoe(currentVoeFolderId), 1200);
-                } else {
-                    results.push(`VOE: ${data?.msg || data?.message || 'Rejected URL'}`);
-                }
-            } catch (e) {
-                results.push(`VOE Err: ${e.message}`);
-            }
-        })());
-    }
-
-    if (useFileMoon) {
-        tasks.push((async () => {
-            try {
-                const res = await smartFetch('https://filemoon.org/api/v1/remote-uploads', {
-                    method: 'POST',
-                    headers: {
-                        'Authorization': `Bearer ${FILEMOON_TOKEN}`,
-                        'Accept': 'application/json',
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        urls: [cleanUrl],
-                        name: (document.getElementById('mName').value.trim() || 'cineview-upload').slice(0, 200),
-                        visibility: true,
-                        allow_online_watch: true
-                    })
-                });
-                const data = await safeParseResponse(res);
-                const job = Array.isArray(data?.data) ? data.data[0] : data?.data;
-                if (res.ok && data?.success) {
-                    if (job?.file_id) {
-                        assignUrlToServerSlot(3, 'Server 4 (FileMoon)', `https://filemoon.org/${job.file_id}/embed`);
-                    }
-                    results.push(`FileMoon Queued (${job?.id?.slice(0, 8) || 'OK'})`);
-                    setTimeout(() => fetchFileMoon(), 1500);
-                } else {
-                    results.push(`FileMoon: ${data?.error?.message || `HTTP ${res.status}`}`);
-                }
-            } catch (e) {
-                results.push(`FileMoon Err: ${e.message}`);
-            }
-        })());
-    }
-
-    await Promise.all(tasks);
-    statusEl.innerText = results.join(' | ');
-    showToast(results.join(' • '), 'bg-emerald-600');
-    btn.disabled = false;
-    btn.innerText = '🚀 Upload to Selected';
-}
-
-/**
- * TMDB Search & Metadata Selection
- */
-function toggleType() {
-    const type = document.getElementById('contentType').value;
-    document.getElementById('seasonWrapper').classList.toggle('hidden', type !== 'series');
-    syncHdPlay4uServer(false);
-    updateOutputs();
-}
-
-let tmdbSearchTimeout = null;
-function searchTMDB() {
-    clearTimeout(tmdbSearchTimeout);
-    tmdbSearchTimeout = setTimeout(runTmdbSearch, 300);
-}
-
-async function runTmdbSearch() {
-    const q = document.getElementById('apiSearch').value.trim();
-    const type = document.getElementById('contentType').value;
-    const container = document.getElementById('tmdbResults');
-
-    if (!q) {
-        container.innerHTML = '<p class="text-slate-600 text-xs italic py-10 w-full text-center">Type title or ID to search...</p>';
-        return;
-    }
-
-    container.innerHTML = '<p class="text-blue-400 text-xs animate-pulse py-10 w-full text-center font-bold uppercase">Searching TMDB...</p>';
-
-    try {
-        let items = [];
-        const endpointType = type === 'series' ? 'tv' : 'movie';
-        if (/^\d+$/.test(q)) {
-            const res = await smartFetch(`https://api.themoviedb.org/3/${endpointType}/${q}?api_key=${TMDB_API}`);
-            const item = await res.json();
-            if (item && item.id) items = [item];
-        } else {
-            const res = await smartFetch(`https://api.themoviedb.org/3/search/${endpointType}?api_key=${TMDB_API}&query=${encodeURIComponent(q)}`);
-            const data = await res.json();
-            items = data?.results || [];
-        }
-
-        if (!items.length) {
-            container.innerHTML = '<p class="text-slate-500 text-xs italic py-10 w-full text-center">No TMDB matches found.</p>';
-            return;
-        }
-
-        container.innerHTML = items.slice(0, 12).map(m => {
-            const title = m.title || m.name || 'Untitled';
-            const year = (m.release_date || m.first_air_date || '').split('-')[0] || '2026';
-            const poster = m.poster_path ? `${IMG_BASE}${m.poster_path}` : 'https://placehold.co/200x300/1e293b/94a3b8?text=No+Poster';
-            const encoded = encodeURIComponent(JSON.stringify(m));
-            return `
-                <div onclick="selectMovie('${encoded}')" class="card-active min-w-[105px] max-w-[105px] bg-slate-900/90 rounded-2xl overflow-hidden border border-slate-800 hover:border-blue-500 cursor-pointer flex-shrink-0 transition-all">
-                    <img src="${poster}" alt="${title}" class="w-full h-32 object-cover">
-                    <div class="p-2">
-                        <div class="text-[10px] font-bold text-white truncate">${title}</div>
-                        <div class="text-[9px] text-slate-400">${year} • #${m.id}</div>
-                    </div>
-                </div>
-            `;
-        }).join('');
-    } catch (err) {
-        container.innerHTML = `<p class="text-red-400 text-xs py-10 w-full text-center">TMDB Error: ${err.message}</p>`;
-    }
-}
-
-async function selectMovie(encodedJson) {
-    const m = JSON.parse(decodeURIComponent(encodedJson));
-    selectedMovie = m;
-    const type = document.getElementById('contentType').value;
-    const endpointType = type === 'series' ? 'tv' : 'movie';
-
-    const title = m.title || m.name || '';
-    const year = (m.release_date || m.first_air_date || '').split('-')[0] || '2026';
-    const poster = m.poster_path ? `${IMG_BASE}${m.poster_path}` : '';
-    const genres = Array.isArray(m.genre_ids)
-        ? m.genre_ids.map(id => GENRE_MAP[id]).filter(Boolean).join(', ')
-        : (Array.isArray(m.genres) ? m.genres.map(g => g.name).join(', ') : '');
-
-    document.getElementById('mName').value = title;
-    document.getElementById('mId').value = slugify(title);
-    document.getElementById('mYear').value = year;
-    document.getElementById('mImg').value = poster;
-    document.getElementById('mGenre').value = genres;
-    document.getElementById('mTmdb').value = m.id;
-
-    try {
-        const detailRes = await smartFetch(`https://api.themoviedb.org/3/${endpointType}/${m.id}?api_key=${TMDB_API}&append_to_response=external_ids`);
-        const details = await detailRes.json();
-        const imdbId = details?.external_ids?.imdb_id || details?.imdb_id || '';
-        if (imdbId) document.getElementById('mImdb').value = imdbId;
-
-        if (type === 'series' && Array.isArray(details?.seasons)) {
-            currentSeasons = details.seasons.filter(s => s.season_number > 0);
-            const picker = document.getElementById('seasonPicker');
-            picker.innerHTML = currentSeasons.map(s => `<option value="${s.season_number}">Season ${s.season_number} (${s.episode_count} Eps)</option>`).join('');
-            document.getElementById('seasonWrapper').classList.remove('hidden');
-            if (currentSeasons.length > 0) {
-                applySeason(currentSeasons[0].season_number);
-            }
-        } else {
-            document.getElementById('seasonWrapper').classList.add('hidden');
-            syncHdPlay4uServer(false);
-        }
-    } catch (_) {
-        syncHdPlay4uServer(false);
-    }
-
-    updateOutputs();
-    showToast(`Selected: ${title}`, 'bg-blue-600');
-}
-
-function applySeason(seasonNum) {
-    selectedSeasonNum = Number(seasonNum);
-    const seasonObj = currentSeasons.find(s => Number(s.season_number) === selectedSeasonNum);
-    selectedSeasonEpCount = seasonObj ? Number(seasonObj.episode_count || 1) : 1;
-
-    if (selectedMovie) {
-        const baseTitle = selectedMovie.name || selectedMovie.title || '';
-        const seasonTitle = `${baseTitle} Season ${selectedSeasonNum}`;
-        document.getElementById('mName').value = seasonTitle;
-        document.getElementById('mId').value = slugify(seasonTitle);
-    }
-    syncHdPlay4uServer(false);
-    updateOutputs();
-}
-
-function syncHdPlay4uServer(forceToast = false) {
-    const enabled = document.getElementById('chkAutoHdPlay4u')?.checked;
-    const imdb = (document.getElementById('mImdb')?.value || '').trim();
-    if (!enabled || !imdb) {
-        if (forceToast && !imdb) showToast('Enter IMDb ID (tt...) first!', 'bg-amber-600');
-        return;
-    }
-
-    const type = document.getElementById('contentType').value;
-    let hdIdx = servers.findIndex(s => /hdplay4u/i.test(s.name));
-    if (hdIdx === -1) {
-        hdIdx = getOrCreateServerBySlot(4, 'Server 5 (HDPlay4u)');
-    }
-
-    if (type === 'series') {
-        const sNum = String(selectedSeasonNum || 1).padStart(2, '0');
-        const epTotal = Math.max(1, selectedSeasonEpCount || 1);
-        const epUrls = [];
-        for (let i = 1; i <= epTotal; i++) {
-            const epStr = String(i).padStart(2, '0');
-            epUrls.push(`https://hdplay4u.tv/series/${imdb}/s-${sNum}/ep-${epStr}`);
-        }
-        servers[hdIdx].mode = 'episodes';
-        servers[hdIdx].episodes = epUrls;
-    } else {
-        servers[hdIdx].mode = 'single';
-        servers[hdIdx].src = `https://hdplay4u.tv/${imdb}`;
-    }
-
-    renderServerTabs();
-    updateOutputs();
-    if (forceToast) showToast('HDPlay4u Server Synced!', 'bg-purple-600');
-}
-
-function slugify(text) {
-    return (text || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-}
-
-/**
- * 1. Vidara Library Explorer (Server 1)
- */
-function debounceVidaraSearch() {
-    clearTimeout(vidaraSearchTimer);
-    vidaraSearchTimer = setTimeout(() => fetchVidara(currentVidaraFolderId), 300);
-}
-
-async function fetchVidara(folderId = 0) {
-    currentVidaraFolderId = folderId || 0;
-    const listEl = document.getElementById('vidaraList');
-    const searchVal = (document.getElementById('vidaraSearchInput')?.value || '').trim().toLowerCase();
-    document.getElementById('vidaraBack').classList.toggle('hidden', currentVidaraFolderId === 0);
-    document.getElementById('vidaraPathLabel').innerText = currentVidaraFolderId ? `Location: Folder #${currentVidaraFolderId}` : 'Location: Root';
-    listEl.innerHTML = '<p class="text-emerald-400 text-[10px] animate-pulse py-8 w-full text-center font-bold uppercase">Loading Vidara...</p>';
-
-    try {
-        const [fRes, vRes] = await Promise.all([
-            currentVidaraFolderId === 0
-                ? smartFetch(`https://api.vidara.so/v1/folder/list?api_key=${VIDARA_API}`)
-                : Promise.resolve(null),
-            smartFetch(`https://api.vidara.so/v1/video/list?api_key=${VIDARA_API}&page=1&limit=100${currentVidaraFolderId ? `&fld_id=${currentVidaraFolderId}` : ''}`)
-        ]);
-
-        const fData = fRes ? await safeParseResponse(fRes) : null;
-        const vData = await safeParseResponse(vRes);
-
-        const folders = (fData?.result?.folders || []).filter(f => !searchVal || f.name.toLowerCase().includes(searchVal));
-        const videos = (vData?.result?.videos || []).filter(v => !searchVal || v.title.toLowerCase().includes(searchVal));
-        currentVidaraVideos = videos;
-
-        document.getElementById('vidaraImportAllBtn').classList.toggle('hidden', videos.length < 2);
-
-        if (!folders.length && !videos.length) {
-            listEl.innerHTML = '<p class="text-slate-500 text-[10px] italic py-8 w-full text-center">No Vidara folders or videos found.</p>';
-            return;
-        }
-
-        const folderCards = folders.map(f => `
-            <div onclick="fetchVidara(${f.fld_id})" class="folder-card card-active min-w-[140px] max-w-[140px] p-3 rounded-2xl cursor-pointer flex-shrink-0 space-y-1">
-                <div class="text-base">📁</div>
-                <div class="text-[11px] font-bold text-amber-300 truncate" title="${f.name}">${f.name}</div>
-                <div class="text-[9px] text-slate-400">${f.videos || 0} videos</div>
-            </div>
-        `).join('');
-
-        const videoCards = videos.map(v => {
-            const embed = `https://vidara.so/v/${v.filecode}`;
-            return `
-                <div onclick="assignUrlToServerSlot(0, 'Server 1 (Vidara)', '${embed}'); showToast('Added to Server 1!', 'bg-emerald-600');" class="vidara-card card-active min-w-[160px] max-w-[160px] p-3 rounded-2xl cursor-pointer flex-shrink-0 space-y-1">
-                    <div class="text-[9px] font-black text-emerald-400 uppercase">${v.status || 'READY'}</div>
-                    <div class="text-[11px] font-bold text-white truncate" title="${v.title}">${v.title}</div>
-                    <div class="text-[9px] font-mono text-slate-400 truncate">${v.filecode}</div>
-                </div>
-            `;
-        }).join('');
-
-        listEl.innerHTML = folderCards + videoCards;
-    } catch (e) {
-        listEl.innerHTML = `<p class="text-red-400 text-[10px] py-8 w-full text-center">Vidara Error: ${e.message}</p>`;
-    }
-}
-
-function importAllVidaraFolder() {
-    if (!currentVidaraVideos.length) return;
-    const sorted = [...currentVidaraVideos].sort((a, b) => a.title.localeCompare(b.title, undefined, { numeric: true }));
-    assignBatchToServerSlot(0, 'Server 1 (Vidara)', sorted.map(v => `https://vidara.so/v/${v.filecode}`));
-    showToast(`Imported ${sorted.length} Vidara episodes to Server 1!`, 'bg-emerald-600');
-}
-
-/**
- * 2. Abyss Library Explorer (Server 2)
- */
-async function fetchAbyss(folderId = null) {
-    currentFolderId = folderId || null;
-    const listEl = document.getElementById('abyssList');
-    document.getElementById('abyssBack').classList.toggle('hidden', !currentFolderId);
-    document.getElementById('pathLabel').innerText = currentFolderId ? `Location: Folder ${currentFolderId}` : 'Location: Root';
-    listEl.innerHTML = '<p class="text-blue-400 text-[10px] animate-pulse py-8 w-full text-center font-bold uppercase">Loading Abyss...</p>';
-
-    try {
-        const url = new URL('https://api.abyss.to/v1/resources');
-        url.searchParams.set('key', ABYSS_API);
-        url.searchParams.set('maxResults', '100');
-        if (currentFolderId) url.searchParams.set('folderId', currentFolderId);
-
-        const res = await smartFetch(url.toString());
-        const data = await safeParseResponse(res);
-        const domain = data?.domainEmbed
-            ? (data.domainEmbed.startsWith('http') ? data.domainEmbed : `https://${data.domainEmbed}`)
-            : 'https://player.abyssplayer.com';
-        const items = data?.items || [];
-
-        if (!items.length) {
-            listEl.innerHTML = '<p class="text-slate-500 text-[10px] italic py-8 w-full text-center">No Abyss resources found.</p>';
-            return;
-        }
-
-        listEl.innerHTML = items.map(item => {
-            if (item.isDir) {
-                return `
-                    <div onclick="fetchAbyss('${item.id}')" class="folder-card card-active min-w-[140px] max-w-[140px] p-3 rounded-2xl cursor-pointer flex-shrink-0 space-y-1">
-                        <div class="text-base">📁</div>
-                        <div class="text-[11px] font-bold text-amber-300 truncate" title="${item.name}">${item.name}</div>
-                        <div class="text-[9px] text-slate-400 font-mono truncate">${item.id}</div>
-                    </div>
-                `;
-            }
-            const embed = `${domain}/${item.id}`;
-            return `
-                <div onclick="assignUrlToServerSlot(1, 'Server 2 (Abyss)', '${embed}'); showToast('Added to Server 2!', 'bg-blue-600');" class="file-card card-active min-w-[160px] max-w-[160px] p-3 rounded-2xl cursor-pointer flex-shrink-0 space-y-1">
-                    <div class="text-[9px] font-black text-blue-400 uppercase">${item.status || 'READY'}</div>
-                    <div class="text-[11px] font-bold text-white truncate" title="${item.name}">${item.name}</div>
-                    <div class="text-[9px] font-mono text-slate-400 truncate">${item.id}</div>
-                </div>
-            `;
-        }).join('');
-    } catch (e) {
-        listEl.innerHTML = `<p class="text-red-400 text-[10px] py-8 w-full text-center">Abyss Error: ${e.message}</p>`;
-    }
-}
-
-/**
- * 3. VOE Library & Direct Uploader (Server 3)
- */
-function debounceVoeSearch() {
-    clearTimeout(voeSearchTimer);
-    voeSearchTimer = setTimeout(() => fetchVoe(currentVoeFolderId), 300);
-}
-
-async function fetchVoe(folderId = 0) {
-    currentVoeFolderId = folderId || 0;
-    const listEl = document.getElementById('voeList');
-    const searchVal = (document.getElementById('voeSearchInput')?.value || '').trim();
-    document.getElementById('voeBack').classList.toggle('hidden', currentVoeFolderId === 0);
-    document.getElementById('voePathLabel').innerText = currentVoeFolderId ? `Location: Folder #${currentVoeFolderId}` : 'Location: Root';
-    listEl.innerHTML = '<p class="text-orange-400 text-[10px] animate-pulse py-8 w-full text-center font-bold uppercase">Loading VOE...</p>';
-
-    try {
-        const url = new URL('https://voe.sx/api/folder/list');
-        url.searchParams.set('key', VOE_API);
-        url.searchParams.set('fld_id', String(currentVoeFolderId));
-
-        const res = await smartFetch(url.toString());
-        const data = await safeParseResponse(res);
-        const folders = (data?.result?.folders || []).filter(f => !searchVal || f.name.toLowerCase().includes(searchVal.toLowerCase()));
-        const files = (data?.result?.files?.data || []).filter(f => !searchVal || (f.title || f.name || '').toLowerCase().includes(searchVal.toLowerCase()));
-        currentVoeVideos = files;
-
-        document.getElementById('voeImportAllBtn').classList.toggle('hidden', files.length < 2);
-
-        if (!folders.length && !files.length) {
-            listEl.innerHTML = '<p class="text-slate-500 text-[10px] italic py-8 w-full text-center">No VOE files found.</p>';
-            return;
-        }
-
-        const folderCards = folders.map(f => `
-            <div onclick="fetchVoe(${f.fld_id})" class="folder-card card-active min-w-[140px] max-w-[140px] p-3 rounded-2xl cursor-pointer flex-shrink-0 space-y-1">
-                <div class="text-base">📁</div>
-                <div class="text-[11px] font-bold text-amber-300 truncate" title="${f.name}">${f.name}</div>
-                <div class="text-[9px] text-slate-400">ID: ${f.fld_id}</div>
-            </div>
-        `).join('');
-
-        const fileCards = files.map(f => {
-            const code = f.file_code || f.filecode;
-            const embed = f.link_embed || `https://voe.sx/e/${code}`;
-            const label = f.title || f.name || code;
-            return `
-                <div onclick="assignUrlToServerSlot(2, 'Server 3 (VOE)', '${embed}'); showToast('Added to Server 3!', 'bg-orange-600');" class="voe-card card-active min-w-[160px] max-w-[160px] p-3 rounded-2xl cursor-pointer flex-shrink-0 space-y-1">
-                    <div class="text-[9px] font-black text-orange-400 uppercase">VOE</div>
-                    <div class="text-[11px] font-bold text-white truncate" title="${label}">${label}</div>
-                    <div class="text-[9px] font-mono text-slate-400 truncate">${code}</div>
-                </div>
-            `;
-        }).join('');
-
-        listEl.innerHTML = folderCards + fileCards;
-    } catch (e) {
-        listEl.innerHTML = `<p class="text-red-400 text-[10px] py-8 w-full text-center">VOE Error: ${e.message}</p>`;
-    }
-}
-
-function importAllVoeFolder() {
-    if (!currentVoeVideos.length) return;
-    const sorted = [...currentVoeVideos].sort((a, b) => (a.title || a.name || '').localeCompare(b.title || b.name || '', undefined, { numeric: true }));
-    assignBatchToServerSlot(2, 'Server 3 (VOE)', sorted.map(f => f.link_embed || `https://voe.sx/e/${f.file_code || f.filecode}`));
-    showToast(`Imported ${sorted.length} VOE episodes to Server 3!`, 'bg-orange-600');
-}
-
-async function uploadLocalFileToVoe() {
-    const file = document.getElementById('voeFileInput')?.files?.[0];
-    const statusEl = document.getElementById('voeUploadStatus');
-    const btn = document.getElementById('voeUploadBtn');
-    if (!file) return showToast('Select a video file first!', 'bg-amber-600');
-
-    btn.disabled = true;
-    btn.innerText = '⏳...';
-    statusEl.innerText = 'Getting upload node...';
-
-    try {
-        const srvRes = await smartFetch(`https://voe.sx/api/upload/server?key=${encodeURIComponent(VOE_API)}`);
-        const srvData = await safeParseResponse(srvRes);
-        const nodeUrl = srvData?.result;
-        if (!nodeUrl) throw new Error('No VOE upload server returned');
-
-        statusEl.innerText = 'Uploading to VOE...';
-        const fd = new FormData();
-        fd.append('key', VOE_API);
-        fd.append('file', file);
-
-        const upRes = await fetch(nodeUrl, { method: 'POST', body: fd });
-        const upData = await safeParseResponse(upRes);
-        const code = upData?.file?.file_code;
-        if (code) {
-            assignUrlToServerSlot(2, 'Server 3 (VOE)', `https://voe.sx/e/${code}`);
-            statusEl.innerText = `Uploaded: ${code}`;
-            showToast(`VOE Uploaded: ${code}`, 'bg-orange-600');
-            fetchVoe(currentVoeFolderId);
-        } else {
-            throw new Error(upData?.message || 'Upload failed');
-        }
-    } catch (e) {
-        statusEl.innerText = `Err: ${e.message}`;
-        showToast(`VOE Upload Error: ${e.message}`, 'bg-red-600');
-    } finally {
-        btn.disabled = false;
-        btn.innerText = 'Upload';
-    }
-}
-
-/**
- * 4. FileMoon Library & Direct Uploader (Server 4)
- */
-function debounceFmSearch() {
-    clearTimeout(fmSearchTimer);
-    fmSearchTimer = setTimeout(() => fetchFileMoon(), 300);
-}
-
-async function fetchFileMoon() {
-    const listEl = document.getElementById('fmList');
-    const searchVal = (document.getElementById('fmSearchInput')?.value || '').trim();
-    listEl.innerHTML = '<p class="text-cyan-400 text-[10px] animate-pulse py-8 w-full text-center font-bold uppercase">Loading FileMoon...</p>';
-
-    try {
-        const url = new URL('https://filemoon.org/api/v1/files');
-        url.searchParams.set('per_page', '50');
-        if (searchVal) url.searchParams.set('search', searchVal);
-
-        const res = await smartFetch(url.toString(), {
-            headers: {
-                'Authorization': `Bearer ${FILEMOON_TOKEN}`,
-                'Accept': 'application/json'
-            }
-        });
-        const data = await safeParseResponse(res);
-        const files = data?.data || [];
-        currentFmVideos = files;
-
-        document.getElementById('fmImportAllBtn').classList.toggle('hidden', files.length < 2);
-
-        if (!files.length) {
-            listEl.innerHTML = '<p class="text-slate-500 text-[10px] italic py-8 w-full text-center">No FileMoon videos found.</p>';
-            return;
-        }
-
-        listEl.innerHTML = files.map(f => {
-            const embed = f.urls?.embed || `https://filemoon.org/${f.id}/embed`;
-            const label = f.name || f.filename || f.id;
-            return `
-                <div onclick="assignUrlToServerSlot(3, 'Server 4 (FileMoon)', '${embed}'); showToast('Added to Server 4!', 'bg-cyan-600');" class="filemoon-card card-active min-w-[160px] max-w-[160px] p-3 rounded-2xl cursor-pointer flex-shrink-0 space-y-1">
-                    <div class="text-[9px] font-black text-cyan-400 uppercase">FILEMOON</div>
-                    <div class="text-[11px] font-bold text-white truncate" title="${label}">${label}</div>
-                    <div class="text-[9px] font-mono text-slate-400 truncate">${f.id}</div>
-                </div>
-            `;
-        }).join('');
-    } catch (e) {
-        listEl.innerHTML = `<p class="text-red-400 text-[10px] py-8 w-full text-center">FileMoon Error: ${e.message}</p>`;
-    }
-}
-
-function importAllFmResults() {
-    if (!currentFmVideos.length) return;
-    const sorted = [...currentFmVideos].sort((a, b) => (a.name || a.filename || '').localeCompare(b.name || b.filename || '', undefined, { numeric: true }));
-    assignBatchToServerSlot(3, 'Server 4 (FileMoon)', sorted.map(f => f.urls?.embed || `https://filemoon.org/${f.id}/embed`));
-    showToast(`Imported ${sorted.length} FileMoon episodes to Server 4!`, 'bg-cyan-600');
-}
-
-async function uploadLocalFileToFileMoon() {
-    const file = document.getElementById('fmFileInput')?.files?.[0];
-    const statusEl = document.getElementById('fmUploadStatus');
-    const btn = document.getElementById('fmUploadBtn');
-    if (!file) return showToast('Select a video file first!', 'bg-amber-600');
-
-    btn.disabled = true;
-    btn.innerText = '⏳...';
-    statusEl.innerText = 'Uploading to FileMoon...';
-
-    try {
-        const fd = new FormData();
-        fd.append('file', file);
-        fd.append('visibility', '1');
-
-        const res = await fetch('https://filemoon.org/api/v1/files/upload', {
-            method: 'POST',
-            headers: {
-                'Authorization': `Bearer ${FILEMOON_TOKEN}`,
-                'Accept': 'application/json'
-            },
-            body: fd
-        });
-        const data = await safeParseResponse(res);
-        const fileId = data?.data?.id || data?.file?.id;
-        if (fileId) {
-            assignUrlToServerSlot(3, 'Server 4 (FileMoon)', `https://filemoon.org/${fileId}/embed`);
-            statusEl.innerText = `Uploaded: ${fileId}`;
-            showToast(`FileMoon Uploaded: ${fileId}`, 'bg-cyan-600');
-            fetchFileMoon();
-        } else {
-            throw new Error(data?.error?.message || data?.message || 'Upload failed');
-        }
-    } catch (e) {
-        statusEl.innerText = `Err: ${e.message}`;
-        showToast(`FileMoon Upload Error: ${e.message}`, 'bg-red-600');
-    } finally {
-        btn.disabled = false;
-        btn.innerText = 'Upload';
-    }
-}
-
-/**
- * Multi-Server Tabs & Form Controls
- */
-function setUploadMode(mode) {
-    uploadMode = mode;
-    const isFirst = mode === 'first';
-    document.getElementById('modeFirstBtn').className = isFirst
-        ? 'px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider bg-blue-600 text-white transition-all'
-        : 'px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider text-slate-400 hover:text-white transition-all';
-    document.getElementById('modeExistingBtn').className = !isFirst
-        ? 'px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider bg-amber-500 text-slate-950 transition-all'
-        : 'px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider text-slate-400 hover:text-white transition-all';
-    document.getElementById('existingModeBanner').classList.toggle('hidden', isFirst);
-    document.getElementById('firstTimeMetaFields').classList.toggle('hidden', !isFirst && !hasLoadedFullExistingObj);
-    updateOutputs();
-}
-
-function renderServerTabs() {
-    const tabsEl = document.getElementById('serverTabs');
-    if (!tabsEl) return;
-    if (activeServerIndex >= servers.length) activeServerIndex = Math.max(0, servers.length - 1);
-
-    tabsEl.innerHTML = servers.map((srv, i) => `
-        <button onclick="selectServerTab(${i})" class="px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all ${i === activeServerIndex ? 'bg-blue-600 text-white shadow-md' : 'bg-slate-800 text-slate-400 hover:text-white'}">
-            ${srv.name || `Server ${i + 1}`}
+      </div>
+
+      <!-- Search Form -->
+      <form id="searchForm" class="w-full sm:w-auto flex items-center gap-2">
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Search anime (e.g. Naruto, Dandadan)..."
+          class="w-full sm:w-72 bg-slate-900 border border-slate-700 rounded-xl px-4 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-red-500"
+        />
+        <button
+          type="submit"
+          class="bg-red-600 hover:bg-red-500 text-white text-sm font-medium px-4 py-2 rounded-xl transition cursor-pointer shrink-0"
+        >
+          Search
         </button>
-    `).join('');
-
-    const active = servers[activeServerIndex];
-    document.getElementById('activeServerName').value = active.name || `Server ${activeServerIndex + 1}`;
-    document.getElementById('activeServerMode').value = active.mode || 'single';
-    document.querySelectorAll('.activeServerLabel').forEach(el => {
-        el.innerText = active.name || `Server ${activeServerIndex + 1}`;
-    });
-
-    const isEpMode = active.mode === 'episodes';
-    document.getElementById('singlePlayerBox').classList.toggle('hidden', isEpMode);
-    document.getElementById('episodeListBox').classList.toggle('hidden', !isEpMode);
-    document.getElementById('mSrc').value = active.src || '';
-    document.getElementById('mEpisodes').value = (active.episodes || []).join('\n');
-    document.getElementById('removeServerBtn').classList.toggle('hidden', servers.length <= 1);
-}
-
-function selectServerTab(idx) {
-    activeServerIndex = idx;
-    renderServerTabs();
-}
-
-function addServer() {
-    servers.push({
-        name: `Server ${servers.length + 1}`,
-        mode: document.getElementById('contentType').value === 'series' ? 'episodes' : 'single',
-        src: '',
-        episodes: []
-    });
-    activeServerIndex = servers.length - 1;
-    renderServerTabs();
-    updateOutputs();
-}
-
-function removeActiveServer() {
-    if (servers.length <= 1) return;
-    servers.splice(activeServerIndex, 1);
-    activeServerIndex = Math.max(0, activeServerIndex - 1);
-    renderServerTabs();
-    updateOutputs();
-}
-
-function renameActiveServer(val) {
-    servers[activeServerIndex].name = val;
-    renderServerTabs();
-    updateOutputs();
-}
-
-function changeServerMode(val) {
-    servers[activeServerIndex].mode = val;
-    renderServerTabs();
-    updateOutputs();
-}
-
-function handleSingleLinkInput(val) {
-    const clean = extractEmbedUrl(val);
-    servers[activeServerIndex].src = clean;
-    if (clean !== val) document.getElementById('mSrc').value = clean;
-    updateOutputs();
-}
-
-function handleEpisodeLinksInput(val) {
-    servers[activeServerIndex].episodes = val
-        .split('\n')
-        .map(line => extractEmbedUrl(line))
-        .filter(Boolean);
-    updateOutputs();
-}
-
-function clearEps() {
-    servers[activeServerIndex].episodes = [];
-    document.getElementById('mEpisodes').value = '';
-    updateOutputs();
-}
-
-function injectQuickEmbed() {
-    const raw = document.getElementById('rawEmbedInput').value.trim();
-    const url = extractEmbedUrl(raw);
-    if (!url) return showToast('Paste a valid embed or URL!', 'bg-amber-600');
-
-    const active = servers[activeServerIndex];
-    if (active.mode === 'episodes') {
-        active.episodes.push(url);
-        document.getElementById('mEpisodes').value = active.episodes.join('\n');
-    } else {
-        active.src = url;
-        document.getElementById('mSrc').value = url;
-    }
-    document.getElementById('rawEmbedInput').value = '';
-    updateOutputs();
-    showToast(`Added to ${active.name}!`, 'bg-indigo-600');
-}
-
-function parseExistingJS() {
-    const raw = document.getElementById('importJSInput').value.trim();
-    if (!raw) return showToast('Paste existing JS block first!', 'bg-amber-600');
-    try {
-        const cleaned = raw.replace(/,\s*$/, '');
-        const obj = new Function(`return ({ ${cleaned} });`)();
-        const slug = Object.keys(obj)[0];
-        const entry = obj[slug];
-        if (!slug || !entry) throw new Error('Invalid JS block');
-
-        document.getElementById('mId').value = slug;
-        document.getElementById('mName').value = entry.title || '';
-        document.getElementById('mYear').value = entry.year || '';
-        document.getElementById('mGenre').value = entry.genre || '';
-        document.getElementById('mImg').value = entry.img || '';
-        document.getElementById('mTmdb').value = entry.tmdb || '';
-
-        if (Array.isArray(entry.servers) && entry.servers.length) {
-            servers = entry.servers.map((s, i) => ({
-                name: s.name || `Server ${i + 1}`,
-                mode: Array.isArray(s.episodes) && s.episodes.length ? 'episodes' : 'single',
-                src: s.src || '',
-                episodes: s.episodes || []
-            }));
-        }
-        hasLoadedFullExistingObj = true;
-        document.getElementById('firstTimeMetaFields').classList.remove('hidden');
-        renderServerTabs();
-        updateOutputs();
-        showToast(`Loaded "${slug}" into editor!`, 'bg-emerald-600');
-    } catch (e) {
-        showToast('Could not parse JS block: ' + e.message, 'bg-red-600');
-    }
-}
-
-/**
- * Output Code Generation
- */
-function buildMovieDataObject() {
-    const title = document.getElementById('mName').value.trim() || 'Untitled';
-    const year = document.getElementById('mYear').value.trim() || '2026';
-    const genre = document.getElementById('mGenre').value.trim() || 'Action';
-    const img = document.getElementById('mImg').value.trim() || 'https://placehold.co/300x450/1e293b/94a3b8?text=Poster';
-    const tmdb = document.getElementById('mTmdb').value.trim() || '';
-    const isSeries = document.getElementById('contentType').value === 'series';
-
-    const formattedServers = servers
-        .map((s, idx) => {
-            const label = s.name || `Server ${idx + 1}`;
-            if (s.mode === 'episodes' && s.episodes.length > 0) {
-                return { name: label, episodes: s.episodes };
-            }
-            if (s.src) {
-                return { name: label, src: s.src };
-            }
-            return null;
-        })
-        .filter(Boolean);
-
-    const primary = formattedServers[0] || {};
-    const entry = {
-        title,
-        img,
-        year,
-        genre,
-        tmdb,
-        isSeries
-    };
-
-    if (primary.episodes) {
-        entry.episodes = primary.episodes;
-    } else if (primary.src) {
-        entry.src = primary.src;
-    }
-    entry.servers = formattedServers;
-    return entry;
-}
-
-function updateOutputs() {
-    const slug = document.getElementById('mId').value.trim() || slugify(document.getElementById('mName').value) || 'new-title';
-    const title = document.getElementById('mName').value.trim() || 'Untitled';
-    const year = document.getElementById('mYear').value.trim() || '2026';
-    const genre = document.getElementById('mGenre').value.trim() || 'Action';
-    const img = document.getElementById('mImg').value.trim() || 'https://placehold.co/300x450/1e293b/94a3b8?text=Poster';
-    const tmdb = document.getElementById('mTmdb').value.trim() || '';
-    const type = document.getElementById('contentType').value;
-
-    const entry = buildMovieDataObject();
-    document.getElementById('outJS').value = `"${slug}": ${JSON.stringify(entry, null, 2)},`;
-    document.getElementById('outHTML').value = `<a href="newplayer/player?id=${slug}&tmdb=${tmdb}&type=${type}" class="movie-link" data-id="${tmdb}">
-    <div class="movie-card">
-        <div class="movie-poster-container"><img src="${img}" class="movie-poster"></div>
-        <div class="movie-info">
-            <h3>${title}</h3>
-            <p>${year} | ${genre}</p>
-        </div>
+      </form>
     </div>
-</a>`;
-}
+  </header>
 
-/**
- * GitHub Auto-Deploy & Orientation Engine
- */
-function encodeUtf8Base64(str) {
-    const bytes = new TextEncoder().encode(str);
-    let bin = '';
-    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-    return btoa(bin);
-}
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Status & Quick Filters -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnAiring" class="filter-btn bg-red-600 text-white text-xs sm:text-sm font-medium px-3.5 py-1.5 rounded-xl transition cursor-pointer">
+          Top Airing
+        </button>
+        <button id="btnTop" class="filter-btn bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium px-3.5 py-1.5 rounded-xl transition cursor-pointer">
+          Top All-Time
+        </button>
+        <button id="btnUpcoming" class="filter-btn bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium px-3.5 py-1.5 rounded-xl transition cursor-pointer">
+          Seasonal Now
+        </button>
+      </div>
 
-function decodeUtf8Base64(b64) {
-    const bin = atob(b64.replace(/\s/g, ''));
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return new TextDecoder().decode(bytes);
-}
+      <!-- API Source Switcher -->
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="apiSourceSelect" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-red-500 cursor-pointer">
+          <option value="jikan">Source: Jikan (MAL)</option>
+          <option value="anilist">Source: AniList (GraphQL)</option>
+          <option value="tmdb">Source: TMDB (Anime TV)</option>
+          <option value="hianime">Source: HiAnime API (zanix.tr)</option>
+        </select>
+        <input
+          id="tmdbKeyInput"
+          type="text"
+          placeholder="Paste TMDB API Key..."
+          class="hidden bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 w-44 focus:outline-none focus:ring-2 focus:ring-red-500"
+        />
+        <input
+          id="hianimeBaseInput"
+          type="text"
+          value="http://localhost:3000"
+          placeholder="https://your-hianime-api.vercel.app"
+          class="hidden bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-emerald-400 placeholder-slate-500 w-56 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        />
+        <div id="apiStatus" class="text-xs font-mono text-slate-400 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-lg">
+          Ready
+        </div>
+      </div>
+    </div>
 
-function detectIndentation(content, index) {
-    const lineStart = content.lastIndexOf('\n', index - 1) + 1;
-    const prefix = content.slice(lineStart, index);
-    return /^[ \t]*$/.test(prefix) ? prefix : '';
-}
+    <!-- Error / Notice Banner (replaces alert()) -->
+    <div id="noticeBanner" class="hidden mb-6 bg-red-950/60 border border-red-800 text-red-200 text-sm px-4 py-3 rounded-xl flex items-center justify-between">
+      <span id="noticeText"></span>
+      <button onclick="document.getElementById('noticeBanner').classList.add('hidden')" class="text-red-300 hover:text-white font-bold ml-4">✕</button>
+    </div>
 
-function orientJsInsertion(jsContent, slug, entrySnippet) {
-    const escaped = slug.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const existingRegex = new RegExp(`(["'])${escaped}\\1\\s*:\\s*\\{`);
-    const match = existingRegex.exec(jsContent);
+    <!-- Anime Grid -->
+    <div id="animeGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
+      <!-- Populated dynamically via JS -->
+    </div>
+  </main>
 
-    if (match) {
-        const start = match.index;
-        const indent = detectIndentation(jsContent, start) || '  ';
-        const openBrace = jsContent.indexOf('{', start);
-        let depth = 0, inStr = false, quote = '', esc = false;
+  <!-- Modal: Anime Details, Episode List & Dynamic Embed Tester -->
+  <div id="playerModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+      
+      <!-- Modal Header -->
+      <div class="flex items-start justify-between gap-4 p-4 sm:p-5 border-b border-slate-800">
+        <div>
+          <h2 id="modalTitle" class="text-lg sm:text-xl font-bold text-white leading-tight">Anime Title</h2>
+          <div id="modalMeta" class="flex flex-wrap items-center gap-2 text-xs text-slate-400 mt-1.5"></div>
+        </div>
+        <button id="closeModal" class="bg-slate-800 hover:bg-slate-700 text-slate-200 w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition cursor-pointer">
+          ✕
+        </button>
+      </div>
 
-        for (let i = openBrace; i < jsContent.length; i++) {
-            const ch = jsContent[i];
-            if (esc) { esc = false; continue; }
-            if (ch === '\\') { esc = true; continue; }
-            if (inStr) { if (ch === quote) inStr = false; continue; }
-            if (ch === '"' || ch === "'" || ch === '`') { inStr = true; quote = ch; continue; }
-            if (ch === '{') depth++;
-            else if (ch === '}') {
-                depth--;
-                if (depth === 0) {
-                    const end = jsContent[i + 1] === ',' ? i + 2 : i + 1;
-                    const oriented = entrySnippet.replace(/\n/g, `\n${indent}`);
-                    return {
-                        updated: jsContent.slice(0, start) + oriented + jsContent.slice(end),
-                        indentLabel: `Updated "${slug}"`,
-                        focusPos: start
-                    };
-                }
-            }
+      <!-- Modal Body (Scrollable) -->
+      <div class="overflow-y-auto p-4 sm:p-5 space-y-5">
+        
+        <!-- Dynamic Embed Preview Box -->
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Dynamic Embed Pattern Tester</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <button data-audio="sub" class="audio-btn bg-red-600 text-white text-xs px-3 py-1 rounded-lg cursor-pointer">Jap Sub</button>
+              <button data-audio="dub" class="audio-btn bg-slate-800 text-slate-300 text-xs px-3 py-1 rounded-lg cursor-pointer">Eng Dub</button>
+              <button data-audio="hindi" class="audio-btn bg-slate-800 text-slate-300 text-xs px-3 py-1 rounded-lg cursor-pointer">Hindi Dub</button>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input
+              id="embedTemplateInput"
+              type="text"
+              value="https://your-embed-server.com/embed/mal/{mal_id}/{ep}?lang={lang}"
+              class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-emerald-400 focus:outline-none focus:ring-2 focus:ring-red-500"
+              title="Edit this pattern to test your own CineView server URLs"
+            />
+            <button id="copyUrlBtn" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium px-3 py-2 rounded-lg transition cursor-pointer shrink-0">
+              Copy URL
+            </button>
+            <button id="loadIframeBtn" class="bg-red-600 hover:bg-red-500 text-white text-xs font-medium px-3 py-2 rounded-lg transition cursor-pointer shrink-0">
+              Load in Player
+            </button>
+          </div>
+          <p id="generatedUrl" class="text-[11px] font-mono text-emerald-400/90 bg-slate-900 rounded-lg px-2.5 py-1.5 break-all border border-slate-800"></p>
+
+          <!-- Live Anivexa API Integration -->
+          <div class="pt-2 border-t border-slate-800 space-y-2">
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input
+                id="anivexaBaseInput"
+                type="text"
+                value="https://cineview-anivexa.onrender.com"
+                class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                placeholder="https://cineview-anivexa.onrender.com"
+              />
+              <select id="anivexaProviderSelect" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
+                <option value="animesalt">Provider: AnimeSalt</option>
+                <option value="pahenime">Provider: Pahenime</option>
+                <option value="anihq">Provider: AniHQ</option>
+                <option value="reanime">Provider: ReAnime</option>
+              </select>
+              <button id="testAnivexaBtn" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium px-3 py-2 rounded-lg transition cursor-pointer shrink-0">
+                Play via Anivexa
+              </button>
+            </div>
+            <p id="anivexaResult" class="hidden text-[11px] font-mono text-slate-300 bg-slate-900 rounded-lg p-2.5 break-all border border-slate-800"></p>
+          </div>
+          <p class="text-[11px] text-slate-500">
+            Note: Anivexa requires an <code class="text-slate-400">AniList ID</code> (switch Source to <strong>AniList</strong> for best match). First request may take ~30s while Render wakes up.
+          </p>
+        </div>
+
+        <!-- HiAnime (zanix.tr) Direct Server Switcher -->
+        <div id="hianimeServerBox" class="hidden bg-slate-950 border border-emerald-900/60 rounded-xl p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">HiAnime Ready-to-Embed Servers</span>
+            <span id="hianimeServerStatus" class="text-[11px] font-mono text-slate-400">Select an episode to load servers</span>
+          </div>
+          <div id="hianimeServersList" class="flex flex-wrap gap-2"></div>
+        </div>
+
+          <!-- Live Iframe Preview -->
+          <div id="iframeWrapper" class="hidden w-full aspect-video bg-black rounded-xl overflow-hidden border border-slate-800">
+            <iframe
+              id="playerIframe"
+              src=""
+              class="w-full h-full border-0"
+              allowfullscreen
+              allow="autoplay; encrypted-media; picture-in-picture"
+            ></iframe>
+          </div>
+
+          <!-- Synopsis -->
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Synopsis</h3>
+            <p id="modalSynopsis" class="text-xs sm:text-sm text-slate-300 leading-relaxed">Loading...</p>
+          </div>
+
+          <!-- Episode List -->
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Episodes</h3>
+                <span id="episodeCountBadge" class="text-[11px] font-mono text-slate-500"></span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="prevEpPage" class="hidden bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-2.5 py-1 rounded-lg cursor-pointer">Prev</button>
+                <button id="nextEpPage" class="hidden bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-2.5 py-1 rounded-lg cursor-pointer">Next</button>
+              </div>
+            </div>
+            <div id="episodesList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const JIKAN_BASE = "https://api.jikan.moe/v4";
+    const ANILIST_URL = "https://graphql.anilist.co";
+    const TMDB_BASE = "https://api.themoviedb.org/3";
+    const TMDB_IMG = "https://image.tmdb.org/t/p/w500";
+    const FALLBACK_POSTER = "https://placehold.co/300x420/1e293b/94a3b8?text=No+Poster";
+
+    // Application state
+    let currentSource = "jikan";
+    let currentAnime = null;
+    let currentEpisode = 1;
+    let currentAudio = "sub";
+    let currentEpPage = 1;
+
+    // DOM references
+    const apiSourceSelect = document.getElementById("apiSourceSelect");
+    const tmdbKeyInput = document.getElementById("tmdbKeyInput");
+    const hianimeBaseInput = document.getElementById("hianimeBaseInput");
+    const hianimeServerBox = document.getElementById("hianimeServerBox");
+    const hianimeServerStatus = document.getElementById("hianimeServerStatus");
+    const hianimeServersList = document.getElementById("hianimeServersList");
+    const animeGrid = document.getElementById("animeGrid");
+    const apiStatus = document.getElementById("apiStatus");
+    const noticeBanner = document.getElementById("noticeBanner");
+    const noticeText = document.getElementById("noticeText");
+    const searchForm = document.getElementById("searchForm");
+    const searchInput = document.getElementById("searchInput");
+
+    const playerModal = document.getElementById("playerModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalMeta = document.getElementById("modalMeta");
+    const modalSynopsis = document.getElementById("modalSynopsis");
+    const episodesList = document.getElementById("episodesList");
+    const episodeCountBadge = document.getElementById("episodeCountBadge");
+    const prevEpPage = document.getElementById("prevEpPage");
+    const nextEpPage = document.getElementById("nextEpPage");
+
+    const embedTemplateInput = document.getElementById("embedTemplateInput");
+    const generatedUrlEl = document.getElementById("generatedUrl");
+    const copyUrlBtn = document.getElementById("copyUrlBtn");
+    const loadIframeBtn = document.getElementById("loadIframeBtn");
+    const iframeWrapper = document.getElementById("iframeWrapper");
+    const playerIframe = document.getElementById("playerIframe");
+    const anivexaBaseInput = document.getElementById("anivexaBaseInput");
+    const anivexaProviderSelect = document.getElementById("anivexaProviderSelect");
+    const testAnivexaBtn = document.getElementById("testAnivexaBtn");
+    const anivexaResult = document.getElementById("anivexaResult");
+
+    // Helper: Show non-blocking notice banner
+    function showNotice(message) {
+      noticeText.textContent = message;
+      noticeBanner.classList.remove("hidden");
+    }
+
+    // Helper: Fetch JSON from Jikan API with status feedback
+    async function jikanFetch(endpoint) {
+      apiStatus.textContent = `Fetching ${endpoint}...`;
+      const start = performance.now();
+      const res = await fetch(`${JIKAN_BASE}${endpoint}`);
+      const ms = Math.round(performance.now() - start);
+
+      if (!res.ok) {
+        apiStatus.textContent = `Error ${res.status} (${ms}ms)`;
+        throw new Error(`Jikan API returned HTTP ${res.status}. ${res.status === 429 ? "Rate limit hit — wait 1 second and try again." : ""}`);
+      }
+
+      apiStatus.textContent = `200 OK · ${ms}ms`;
+      return await res.json();
+    }
+
+    // Helper: Fetch from TMDB API (Anime TV = Animation genre 16 + Japanese origin)
+    async function tmdbFetch(endpoint) {
+      const apiKey = tmdbKeyInput.value.trim();
+      if (!apiKey) throw new Error("Please paste your TMDB API key in the box above first.");
+      const sep = endpoint.includes("?") ? "&" : "?";
+      apiStatus.textContent = `Fetching TMDB ${endpoint}...`;
+      const start = performance.now();
+      const res = await fetch(`${TMDB_BASE}${endpoint}${sep}api_key=${encodeURIComponent(apiKey)}`);
+      const ms = Math.round(performance.now() - start);
+
+      if (!res.ok) {
+        apiStatus.textContent = `TMDB Error ${res.status} (${ms}ms)`;
+        throw new Error(`TMDB returned HTTP ${res.status}. Check your API key.`);
+      }
+      apiStatus.textContent = `TMDB 200 OK · ${ms}ms`;
+      return await res.json();
+    }
+
+    // Helper: Fetch from AniList GraphQL API
+    async function anilistFetch(query, variables = {}) {
+      apiStatus.textContent = `Fetching AniList GraphQL...`;
+      const start = performance.now();
+      const res = await fetch(ANILIST_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ query, variables })
+      });
+      const ms = Math.round(performance.now() - start);
+      if (!res.ok) {
+        apiStatus.textContent = `AniList Error ${res.status} (${ms}ms)`;
+        throw new Error(`AniList returned HTTP ${res.status}`);
+      }
+      apiStatus.textContent = `AniList 200 OK · ${ms}ms`;
+      return await res.json();
+    }
+
+    // Helper: Fetch from self-hosted hianime-api (zanix.tr)
+    async function hianimeFetch(endpoint) {
+      const base = hianimeBaseInput.value.trim().replace(/\/$/, "");
+      if (!base) throw new Error("Please enter your HiAnime API base URL first.");
+      apiStatus.textContent = `Fetching HiAnime ${endpoint}...`;
+      const start = performance.now();
+      const res = await fetch(`${base}${endpoint}`);
+      const ms = Math.round(performance.now() - start);
+      if (!res.ok) {
+        apiStatus.textContent = `HiAnime Error ${res.status} (${ms}ms)`;
+        throw new Error(`HiAnime API returned HTTP ${res.status}`);
+      }
+      apiStatus.textContent = `HiAnime 200 OK · ${ms}ms`;
+      return await res.json();
+    }
+
+    // Load ready-to-embed iframe servers for a HiAnime episodeId
+    async function loadHiAnimeServers(episodeId) {
+      hianimeServerBox.classList.remove("hidden");
+      hianimeServersList.innerHTML = "";
+      hianimeServerStatus.textContent = `Loading servers for ep ${episodeId}...`;
+      const type = currentAudio === "sub" ? "sub" : "dub";
+      try {
+        const json = await hianimeFetch(`/api/v2/servers/${encodeURIComponent(episodeId)}?type=${type}`);
+        const servers = json.data?.servers || [];
+        if (servers.length === 0) {
+          hianimeServerStatus.textContent = `No ${type.toUpperCase()} servers found for this episode.`;
+          return;
         }
-    }
-
-    const dbMatch = /(?:const|let|var|window\.)\s*movieDatabase\s*=\s*\{/.exec(jsContent);
-    if (!dbMatch) throw new Error('Could not find `const movieDatabase = {` in JS file.');
-
-    const insertPos = dbMatch.index + dbMatch[0].length;
-    const oriented = `\n  ${entrySnippet.replace(/\n/g, '\n  ')}\n`;
-    return {
-        updated: jsContent.slice(0, insertPos) + oriented + jsContent.slice(insertPos),
-        indentLabel: 'Inside const movieDatabase = {',
-        focusPos: dbMatch.index
-    };
-}
-
-function orientHtmlInsertion(htmlContent, slug, cardSnippet) {
-    if (htmlContent.includes(`player?id=${slug}`) || htmlContent.includes(`id=${slug}&`)) {
-        return { updated: htmlContent, indentLabel: 'Already exists (Skipped)', focusPos: htmlContent.indexOf(slug) };
-    }
-
-    const gridDivMatch = /<div\b[^>]*id=["']movieGrid["'][^>]*>/i.exec(htmlContent);
-    const searchScopeStart = gridDivMatch ? gridDivMatch.index : 0;
-    const restHtml = htmlContent.slice(searchScopeStart);
-    const firstCardRel = /<a\b[^>]*class=["'][^"']*movie-link[^"']*["'][^>]*>/i.exec(restHtml);
-
-    if (firstCardRel) {
-        const absPos = searchScopeStart + firstCardRel.index;
-        const indent = detectIndentation(htmlContent, absPos);
-        const orientedCard = cardSnippet.replace(/\n/g, `\n${indent}`);
-        return {
-            updated: htmlContent.slice(0, absPos) + `${orientedCard}\n\n${indent}` + htmlContent.slice(absPos),
-            indentLabel: 'Inside #movieGrid above 1st card',
-            focusPos: Math.max(0, absPos - 60)
-        };
-    }
-
-    if (gridDivMatch) {
-        const insertPos = gridDivMatch.index + gridDivMatch[0].length;
-        return {
-            updated: htmlContent.slice(0, insertPos) + `\n${cardSnippet}\n` + htmlContent.slice(insertPos),
-            indentLabel: 'Inside #movieGrid',
-            focusPos: gridDivMatch.index
-        };
-    }
-
-    throw new Error('Could not find `#movieGrid` or `.movie-link` in HTML file.');
-}
-
-function sliceContextWindow(text, pos, radius = 650) {
-    const start = Math.max(0, pos - 100);
-    const end = Math.min(text.length, pos + radius);
-    return (start > 0 ? '...\n' : '') + text.slice(start, end) + (end < text.length ? '\n...' : '');
-}
-
-async function fetchGitHubFile(cfg, path) {
-    const cleanPath = path.replace(/^\/+/, '');
-    const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cleanPath}?ref=${encodeURIComponent(cfg.branch)}`;
-    const res = await smartFetch(url, {
-        headers: {
-            'Authorization': `Bearer ${cfg.token}`,
-            'Accept': 'application/vnd.github+json'
-        }
-    });
-    const data = await res.json();
-    if (!res.ok || !data?.sha) {
-        throw new Error(`${cleanPath}: ${data?.message || `HTTP ${res.status}`}`);
-    }
-    return { sha: data.sha, content: decodeUtf8Base64(data.content || '') };
-}
-
-async function putGitHubFile(cfg, path, content, sha, message) {
-    const cleanPath = path.replace(/^\/+/, '');
-    const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cleanPath}`;
-    const res = await smartFetch(url, {
-        method: 'PUT',
-        headers: {
-            'Authorization': `Bearer ${cfg.token}`,
-            'Accept': 'application/vnd.github+json',
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            message,
-            content: encodeUtf8Base64(content),
-            sha,
-            branch: cfg.branch
-        })
-    });
-    const data = await res.json();
-    if (!res.ok) {
-        throw new Error(`${cleanPath}: ${data?.message || `HTTP ${res.status}`}`);
-    }
-    return data;
-}
-
-async function scanGitHubRepoFiles() {
-    const cfg = saveGitHubConfig();
-    if (!cfg.owner || !cfg.repo || !cfg.token) {
-        return showToast('Enter GitHub Token first!', 'bg-amber-600');
-    }
-    const btn = document.getElementById('ghScanBtn');
-    const logEl = document.getElementById('ghStatusLog');
-    btn.disabled = true;
-    btn.innerText = '⏳...';
-
-    try {
-        const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/git/trees/${encodeURIComponent(cfg.branch)}?recursive=1`;
-        const res = await smartFetch(url, {
-            headers: {
-                'Authorization': `Bearer ${cfg.token}`,
-                'Accept': 'application/vnd.github+json'
-            }
+        hianimeServerStatus.textContent = `${servers.length} ${type.toUpperCase()} server(s) ready`;
+        servers.forEach((srv, idx) => {
+          const btn = document.createElement("button");
+          btn.className = "bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition cursor-pointer";
+          btn.textContent = `Server: ${srv.serverName} (${type.toUpperCase()})`;
+          btn.addEventListener("click", () => {
+            generatedUrlEl.textContent = srv.iframe;
+            iframeWrapper.classList.remove("hidden");
+            playerIframe.src = srv.iframe;
+          });
+          hianimeServersList.appendChild(btn);
+          if (idx === 0 && srv.iframe) {
+            generatedUrlEl.textContent = srv.iframe;
+            iframeWrapper.classList.remove("hidden");
+            playerIframe.src = srv.iframe;
+          }
         });
+      } catch (err) {
+        hianimeServerStatus.textContent = `Error: ${err.message}`;
+      }
+    }
+
+    // Render unified anime cards into the grid
+    function renderAnimeGrid(list) {
+      animeGrid.innerHTML = "";
+
+      if (!list || list.length === 0) {
+        animeGrid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400">No anime found for that query.</div>`;
+        return;
+      }
+
+      list.forEach((anime) => {
+        const title = anime.title || "Untitled";
+        const poster = anime.poster || FALLBACK_POSTER;
+        const score = anime.score ? Number(anime.score).toFixed(1) : "N/A";
+        const eps = anime.episodes || "Ongoing";
+
+        const card = document.createElement("button");
+        card.className = "group text-left bg-slate-900 border border-slate-800 hover:border-red-500/70 rounded-2xl overflow-hidden transition flex flex-col cursor-pointer shadow-md hover:shadow-red-950/30";
+        card.innerHTML = `
+          <div class="relative w-full aspect-[3/4] overflow-hidden bg-slate-800">
+            <img
+              src="${poster}"
+              alt="${title}"
+              onerror="this.src='${FALLBACK_POSTER}'"
+              class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+              loading="lazy"
+            />
+            <span class="absolute top-2 left-2 bg-black/75 backdrop-blur-sm text-amber-400 text-[11px] font-semibold px-2 py-0.5 rounded-lg">
+              ★ ${score}
+            </span>
+            <span class="absolute bottom-2 right-2 bg-black/75 backdrop-blur-sm text-slate-200 text-[10px] font-medium px-2 py-0.5 rounded-lg">
+              ${anime.idLabel}
+            </span>
+          </div>
+          <div class="p-3 flex-1 flex flex-col justify-between">
+            <h3 class="text-xs sm:text-sm font-semibold text-slate-100 line-clamp-2 leading-snug">${title}</h3>
+            <p class="text-[11px] text-slate-400 mt-1.5">${anime.type || "TV"} · ${eps} ep</p>
+          </div>
+        `;
+        card.addEventListener("click", () => openAnimeModal(anime));
+        animeGrid.appendChild(card);
+      });
+    }
+
+    // Load anime list for active source (Jikan / AniList / TMDB)
+    async function loadList(mode = "airing", query = "") {
+      noticeBanner.classList.add("hidden");
+      animeGrid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400 animate-pulse">Loading from ${currentSource.toUpperCase()}...</div>`;
+      try {
+        let normalized = [];
+
+        if (currentSource === "jikan") {
+          let ep = "/top/anime?filter=airing&limit=20";
+          if (mode === "top") ep = "/top/anime?limit=20";
+          if (mode === "now") ep = "/seasons/now?limit=20";
+          if (mode === "search") ep = `/anime?q=${encodeURIComponent(query)}&limit=20&sfw=true`;
+          const json = await jikanFetch(ep);
+          normalized = (json.data || []).map((a) => ({
+            id: a.mal_id,
+            idLabel: `MAL #${a.mal_id}`,
+            source: "jikan",
+            title: a.title_english || a.title,
+            poster: a.images?.jpg?.large_image_url || a.images?.jpg?.image_url,
+            score: a.score,
+            episodes: a.episodes,
+            type: a.type,
+            status: a.status,
+            synopsis: a.synopsis
+          }));
+        } else if (currentSource === "tmdb") {
+          let ep = "/discover/tv?with_genres=16&with_original_language=ja&sort_by=popularity.desc";
+          if (mode === "top") ep = "/discover/tv?with_genres=16&with_original_language=ja&sort_by=vote_average.desc&vote_count.gte=200";
+          if (mode === "search") ep = `/search/tv?query=${encodeURIComponent(query)}`;
+          const json = await tmdbFetch(ep);
+          normalized = (json.results || []).map((a) => ({
+            id: a.id,
+            idLabel: `TMDB #${a.id}`,
+            source: "tmdb",
+            title: a.name || a.original_name,
+            poster: a.poster_path ? `${TMDB_IMG}${a.poster_path}` : FALLBACK_POSTER,
+            score: a.vote_average,
+            episodes: "Series",
+            type: "TV",
+            status: a.first_air_date || "TMDB",
+            synopsis: a.overview
+          }));
+        } else if (currentSource === "anilist") {
+          const gql = `query ($search: String, $sort: [MediaSort]) {
+            Page(page: 1, perPage: 20) {
+              media(type: ANIME, search: $search, sort: $sort) {
+                id idMal title { english romaji } coverImage { large } averageScore episodes status format description
+              }
+            }
+          }`;
+          const vars = mode === "search"
+            ? { search: query, sort: ["POPULARITY_DESC"] }
+            : { sort: mode === "top" ? ["SCORE_DESC"] : ["TRENDING_DESC"] };
+          const json = await anilistFetch(gql, vars);
+          normalized = (json.data?.Page?.media || []).map((a) => ({
+            id: a.idMal || a.id,
+            anilistId: a.id,
+            idLabel: `AL #${a.id}`,
+            source: "anilist",
+            title: a.title?.english || a.title?.romaji,
+            poster: a.coverImage?.large,
+            score: a.averageScore ? a.averageScore / 10 : null,
+            episodes: a.episodes,
+            type: a.format,
+            status: a.status,
+            synopsis: (a.description || "").replace(/<[^>]*>?/gm, "")
+          }));
+        } else if (currentSource === "hianime") {
+          let ep = "/api/v2/animes/top-airing?page=1";
+          if (mode === "top") ep = "/api/v2/animes/most-popular?page=1";
+          if (mode === "now") ep = "/api/v2/animes/recently-updated?page=1";
+          if (mode === "search") ep = `/api/v2/search?keyword=${encodeURIComponent(query)}&page=1`;
+          const json = await hianimeFetch(ep);
+          normalized = (json.data?.response || []).map((a) => ({
+            id: a.id,
+            idLabel: a.type || "TV",
+            source: "hianime",
+            title: a.title,
+            poster: a.poster,
+            score: null,
+            episodes: a.episodes?.eps || a.episodes?.sub || "?",
+            type: a.type,
+            status: `Sub: ${a.episodes?.sub ?? "-"} · Dub: ${a.episodes?.dub ?? "-"}`,
+            synopsis: a.alternativeTitle || ""
+          }));
+        }
+
+        renderAnimeGrid(normalized);
+      } catch (err) {
+        animeGrid.innerHTML = "";
+        showNotice(err.message);
+      }
+    }
+
+    // Open modal & fetch episodes
+    async function openAnimeModal(anime) {
+      currentAnime = anime;
+      currentEpisode = 1;
+      currentEpPage = 1;
+
+      modalTitle.textContent = anime.title;
+      modalSynopsis.textContent = anime.synopsis || "No synopsis available.";
+      modalMeta.innerHTML = `
+        <span class="bg-slate-800 px-2 py-0.5 rounded-md">ID: <strong class="text-white">${anime.idLabel}</strong></span>
+        <span class="bg-slate-800 px-2 py-0.5 rounded-md">Type: ${anime.type || "N/A"}</span>
+        <span class="bg-slate-800 px-2 py-0.5 rounded-md">Status: ${anime.status || "N/A"}</span>
+        <span class="bg-slate-800 px-2 py-0.5 rounded-md">Episodes: ${anime.episodes || "Ongoing"}</span>
+      `;
+
+      playerModal.classList.remove("hidden");
+      updateGeneratedUrl();
+      await loadEpisodes(anime, 1);
+    }
+
+    // Fetch & render episodes page
+    async function loadEpisodes(anime, page = 1) {
+      episodesList.innerHTML = `<div class="col-span-full text-xs text-slate-400 py-4 animate-pulse">Loading episode list...</div>`;
+      prevEpPage.classList.add("hidden");
+      nextEpPage.classList.add("hidden");
+      hianimeServerBox.classList.toggle("hidden", anime.source !== "hianime");
+
+      if (anime.source === "hianime") {
+        episodesList.innerHTML = "";
+        try {
+          const json = await hianimeFetch(`/api/v2/episodes/${encodeURIComponent(anime.id)}`);
+          const eps = json.data || [];
+          episodeCountBadge.textContent = `(${eps.length} episodes)`;
+          if (eps.length === 0) {
+            episodesList.innerHTML = `<div class="col-span-full text-xs text-slate-400 py-3">No episodes returned.</div>`;
+            return;
+          }
+          eps.forEach((ep) => {
+            createEpisodeButton(ep.episodeNumber, ep.title || `Episode ${ep.episodeNumber}`, ep.isFiller, ep.id);
+          });
+          await loadHiAnimeServers(eps[0].id);
+        } catch (err) {
+          episodesList.innerHTML = `<div class="col-span-full text-xs text-red-400 py-3">${err.message}</div>`;
+        }
+        return;
+      }
+
+      if (anime.source === "tmdb") {
+        episodesList.innerHTML = "";
+        try {
+          const json = await tmdbFetch(`/tv/${anime.id}/season/1`);
+          const eps = json.episodes || [];
+          episodeCountBadge.textContent = `(Season 1 · ${eps.length} episodes)`;
+          eps.forEach((ep) => createEpisodeButton(ep.episode_number, ep.name || `Episode ${ep.episode_number}`, false));
+        } catch (err) {
+          episodesList.innerHTML = `<div class="col-span-full text-xs text-red-400 py-3">${err.message}</div>`;
+        }
+        return;
+      }
+
+      if (anime.source === "anilist") {
+        episodesList.innerHTML = "";
+        const count = Number(anime.episodes) || 12;
+        episodeCountBadge.textContent = `(${count} episodes)`;
+        for (let i = 1; i <= Math.min(count, 100); i++) {
+          createEpisodeButton(i, `Episode ${i}`, false);
+        }
+        return;
+      }
+
+      // Default: Jikan episode pagination
+      try {
+        const json = await jikanFetch(`/anime/${anime.id}/episodes?page=${page}`);
+        const eps = json.data || [];
+        const hasNext = json.pagination?.has_next_page || false;
+
+        prevEpPage.classList.toggle("hidden", page <= 1);
+        nextEpPage.classList.toggle("hidden", !hasNext);
+        episodeCountBadge.textContent = `(Page ${page} · ${eps.length} returned)`;
+
+        episodesList.innerHTML = "";
+
+        if (eps.length === 0) {
+          const fallbackCount = anime.episodes || 12;
+          for (let i = 1; i <= Math.min(fallbackCount, 24); i++) {
+            createEpisodeButton(i, `Episode ${i}`, false);
+          }
+          return;
+        }
+
+        eps.forEach((ep) => {
+          createEpisodeButton(ep.mal_id, ep.title || `Episode ${ep.mal_id}`, ep.filler);
+        });
+      } catch (err) {
+    function createEpisodeButton(epNum, epTitle, isFiller, providerEpId = null) {
+      const btn = document.createElement("button");
+      btn.className = `ep-btn text-left p-2.5 rounded-xl border text-xs transition cursor-pointer flex items-center justify-between gap-2 ${
+        epNum === currentEpisode
+          ? "bg-red-600/20 border-red-500 text-white"
+          : "bg-slate-800/70 border-slate-700 hover:border-slate-500 text-slate-200"
+      }`;
+      btn.innerHTML = `
+        <span class="truncate"><strong class="text-slate-400 mr-1.5">EP ${epNum}</strong>${epTitle}</span>
+        ${isFiller ? `<span class="text-[10px] bg-amber-900/60 text-amber-300 px-1.5 py-0.5 rounded shrink-0">Filler</span>` : ""}
+      `;
+      btn.addEventListener("click", () => {
+        currentEpisode = epNum;
+        document.querySelectorAll(".ep-btn").forEach((b) => {
+          b.className = "ep-btn text-left p-2.5 rounded-xl border text-xs transition cursor-pointer flex items-center justify-between gap-2 bg-slate-800/70 border-slate-700 hover:border-slate-500 text-slate-200";
+        });
+        btn.className = "ep-btn text-left p-2.5 rounded-xl border text-xs transition cursor-pointer flex items-center justify-between gap-2 bg-red-600/20 border-red-500 text-white";
+        updateGeneratedUrl();
+        if (currentAnime?.source === "hianime" && providerEpId) {
+          currentAnime.activeEpId = providerEpId;
+          loadHiAnimeServers(providerEpId);
+        }
+      });
+      episodesList.appendChild(btn);
+    }
+
+    // Build dynamic embed URL based on selected anime, episode, and language
+    function updateGeneratedUrl() {
+      if (!currentAnime) return;
+      const tpl = embedTemplateInput.value.trim();
+      const finalUrl = tpl
+        .replaceAll("{mal_id}", currentAnime.id)
+        .replaceAll("{tmdb_id}", currentAnime.id)
+        .replaceAll("{id}", currentAnime.id)
+        .replaceAll("{ep}", currentEpisode)
+        .replaceAll("{lang}", currentAudio);
+      generatedUrlEl.textContent = finalUrl;
+    }
+
+    // Load the generated URL into the live iframe preview
+    loadIframeBtn.addEventListener("click", () => {
+      const url = generatedUrlEl.textContent.trim();
+      if (!url || !url.startsWith("http")) {
+        showNotice("Please enter a valid http/https embed URL template first.");
+        return;
+      }
+      iframeWrapper.classList.remove("hidden");
+      playerIframe.src = url;
+    });
+
+    // Event listeners
+    apiSourceSelect.addEventListener("change", () => {
+      currentSource = apiSourceSelect.value;
+      tmdbKeyInput.classList.toggle("hidden", currentSource !== "tmdb");
+      hianimeBaseInput.classList.toggle("hidden", currentSource !== "hianime");
+      loadList("airing");
+    });
+
+    searchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = searchInput.value.trim();
+      if (!q) return;
+      setActiveFilter(null);
+      loadList("search", q);
+    });
+
+    function setActiveFilter(activeBtn) {
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        btn.className = "filter-btn bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium px-3.5 py-1.5 rounded-xl transition cursor-pointer";
+      });
+      if (activeBtn) {
+        activeBtn.className = "filter-btn bg-red-600 text-white text-xs sm:text-sm font-medium px-3.5 py-1.5 rounded-xl transition cursor-pointer";
+      }
+    }
+
+    document.getElementById("btnAiring").addEventListener("click", (e) => {
+      setActiveFilter(e.target);
+      loadList("airing");
+    });
+    document.getElementById("btnTop").addEventListener("click", (e) => {
+      setActiveFilter(e.target);
+      loadList("top");
+    });
+    document.getElementById("btnUpcoming").addEventListener("click", (e) => {
+      setActiveFilter(e.target);
+      loadList("now");
+    });
+
+    // Audio language toggle buttons
+    document.querySelectorAll(".audio-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentAudio = btn.dataset.audio;
+        document.querySelectorAll(".audio-btn").forEach((b) => {
+          b.className = "audio-btn bg-slate-800 text-slate-300 text-xs px-3 py-1 rounded-lg cursor-pointer";
+        });
+        btn.className = "audio-btn bg-red-600 text-white text-xs px-3 py-1 rounded-lg cursor-pointer";
+        updateGeneratedUrl();
+        if (currentAnime?.source === "hianime" && currentAnime.activeEpId) {
+          loadHiAnimeServers(currentAnime.activeEpId);
+        }
+      });
+    });
+
+    // Fetch playable stream/embed from your live Anivexa API on Render
+    testAnivexaBtn.addEventListener("click", async () => {
+      const base = anivexaBaseInput.value.trim().replace(/\/$/, "");
+      const provider = anivexaProviderSelect.value;
+      const targetId = currentAnime?.anilistId || currentAnime?.id;
+      const track = currentAudio === "sub" ? "sub" : "dub";
+
+      if (!base || !targetId) {
+        anivexaResult.textContent = "Enter your Anivexa URL and select an anime first.";
+        anivexaResult.classList.remove("hidden");
+        return;
+      }
+
+      const watchUrl = `${base}/watch/${provider}/${targetId}/${track}/${provider}-${currentEpisode}`;
+      anivexaResult.classList.remove("hidden");
+      anivexaResult.textContent = `Fetching ${watchUrl} ...`;
+
+      try {
+        const res = await fetch(watchUrl);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        if (!res.ok) throw new Error(data?.message || `HTTP ${res.status}`);
 
-        const files = (data.tree || []).filter(i => i.type === 'blob').map(i => i.path);
-        const jsFiles = files.filter(f => f.endsWith('.js'));
-        const htmlFiles = files.filter(f => f.endsWith('.html'));
+        // Find the first playable embed or stream URL returned by Anivexa
+        const firstStream =
+          data?.streams?.find((s) => s.isActive && s.url) ||
+          data?.streams?.[0] ||
+          null;
+        const firstEmbed =
+          firstStream?.url ||
+          data?.embed ||
+          data?.sources?.find((s) => s.embed)?.embed ||
+          data?.servers?.find((s) => s.url || s.embed)?.embed ||
+          data?.servers?.find((s) => s.url)?.url ||
+          data?.sources?.[0]?.url ||
+          null;
 
-        const jsPicker = document.getElementById('ghJsPicker');
-        jsPicker.innerHTML = `<option value="">Pick .js</option>` + jsFiles.map(f => `<option value="${f}">${f}</option>`).join('');
-        jsPicker.classList.toggle('hidden', jsFiles.length === 0);
-
-        const htmlPicker = document.getElementById('ghHtmlPicker');
-        htmlPicker.innerHTML = `<option value="">Pick .html</option>` + htmlFiles.map(f => `<option value="${f}">${f}</option>`).join('');
-        htmlPicker.classList.toggle('hidden', htmlFiles.length === 0);
-
-        logEl.innerText = `Scanned ${files.length} files (${jsFiles.length} JS, ${htmlFiles.length} HTML).`;
-        showToast(`Connected! ${files.length} files found`, 'bg-emerald-600');
-    } catch (e) {
-        logEl.innerText = `Scan Error: ${e.message}`;
-        showToast(`GitHub Error: ${e.message}`, 'bg-red-600');
-    } finally {
-        btn.disabled = false;
-        btn.innerText = '🔍 Scan Repo';
-    }
-}
-
-async function verifyGitHubConnection() {
-    const cfg = saveGitHubConfig();
-    const logEl = document.getElementById('ghStatusLog');
-    try {
-        await fetchGitHubFile(cfg, cfg.jsPath);
-        await fetchGitHubFile(cfg, cfg.htmlPath);
-        logEl.innerText = `Verified: ${cfg.jsPath} & ${cfg.htmlPath} are readable!`;
-        showToast('Both GitHub paths verified!', 'bg-emerald-600');
-    } catch (e) {
-        logEl.innerText = `Path Error: ${e.message}`;
-        showToast(e.message, 'bg-red-600');
-    }
-}
-
-async function previewGitHubOrientation() {
-    const cfg = saveGitHubConfig();
-    if (!cfg.token) {
-        document.getElementById('githubConfigDrawer').classList.remove('hidden');
-        return showToast('Enter GitHub Token first!', 'bg-amber-600');
-    }
-
-    const slug = document.getElementById('mId').value.trim() || slugify(document.getElementById('mName').value);
-    const jsSnippet = document.getElementById('outJS').value.trim();
-    const htmlSnippet = document.getElementById('outHTML').value.trim();
-    const btn = document.getElementById('githubPreviewBtn');
-
-    btn.disabled = true;
-    btn.innerText = '⏳...';
-
-    try {
-        const jsFile = await fetchGitHubFile(cfg, cfg.jsPath);
-        const jsRes = orientJsInsertion(jsFile.content, slug, jsSnippet);
-        document.getElementById('ghJsAnchorBadge').innerText = jsRes.indentLabel;
-        document.getElementById('ghJsDryRunOut').value = sliceContextWindow(jsRes.updated, jsRes.focusPos);
-
-        if (uploadMode === 'first') {
-            const htmlFile = await fetchGitHubFile(cfg, cfg.htmlPath);
-            const htmlRes = orientHtmlInsertion(htmlFile.content, slug, htmlSnippet);
-            document.getElementById('ghHtmlAnchorBadge').innerText = htmlRes.indentLabel;
-            document.getElementById('ghHtmlDryRunOut').value = sliceContextWindow(htmlRes.updated, htmlRes.focusPos);
+        if (firstEmbed && firstEmbed.startsWith("http")) {
+          generatedUrlEl.textContent = firstEmbed;
+          iframeWrapper.classList.remove("hidden");
+          playerIframe.src = firstEmbed;
+          anivexaResult.innerHTML = `Loaded from ${provider}: <a href="${firstEmbed}" target="_blank" rel="noopener noreferrer" class="underline text-sky-400 hover:text-sky-300">${firstEmbed}</a> <span class="text-slate-400">(if iframe is blank, click link to open directly)</span>`;
         } else {
-            document.getElementById('ghHtmlAnchorBadge').innerText = 'Skipped (Add Server mode)';
-            document.getElementById('ghHtmlDryRunOut').value = 'HTML card unchanged in Add Server mode.';
+          anivexaResult.textContent = `No embed URL found. Raw response: ${JSON.stringify(data).slice(0, 400)}`;
         }
+      } catch (err) {
+        anivexaResult.textContent = `Error: ${err.message}. Wait a moment if Render is waking up, or try another provider/track.`;
+      }
+    });
 
-        document.getElementById('githubConfigDrawer').classList.remove('hidden');
-        document.getElementById('ghOrientationPreviewBox').classList.remove('hidden');
-        showToast('GitHub Diff Preview Ready!', 'bg-indigo-600');
-    } catch (e) {
-        showToast(`Preview Error: ${e.message}`, 'bg-red-600');
-    } finally {
-        btn.disabled = false;
-        btn.innerText = '👁️ PREVIEW DIFF';
-    }
-}
+    prevEpPage.addEventListener("click", () => {
+      if (currentAnime && currentEpPage > 1) {
+        currentEpPage--;
+        loadEpisodes(currentAnime, currentEpPage);
+      }
+    });
 
-async function deployToGitHub() {
-    const cfg = saveGitHubConfig();
-    if (!cfg.token) {
-        document.getElementById('githubConfigDrawer').classList.remove('hidden');
-        return showToast('Enter GitHub Token first!', 'bg-amber-600');
-    }
+    nextEpPage.addEventListener("click", () => {
+      if (currentAnime) {
+        currentEpPage++;
+        loadEpisodes(currentAnime, currentEpPage);
+      }
+    });
 
-    const slug = document.getElementById('mId').value.trim() || slugify(document.getElementById('mName').value);
-    const title = document.getElementById('mName').value.trim() || slug;
-    const jsSnippet = document.getElementById('outJS').value.trim();
-    const htmlSnippet = document.getElementById('outHTML').value.trim();
-    const btn = document.getElementById('githubDeployBtn');
-    const logEl = document.getElementById('ghStatusLog');
+    document.getElementById("closeModal").addEventListener("click", () => {
+      playerModal.classList.add("hidden");
+      playerIframe.src = "";
+      iframeWrapper.classList.add("hidden");
+    });
 
-    if (!slug) return showToast('Enter a Title / Slug first!', 'bg-amber-600');
+    // Close modal on outside click
+    playerModal.addEventListener("click", (e) => {
+      if (e.target === playerModal) {
+        playerModal.classList.add("hidden");
+        playerIframe.src = "";
+        iframeWrapper.classList.add("hidden");
+      }
+    });
 
-    btn.disabled = true;
-    btn.innerText = '⏳ DEPLOYING...';
-
-    try {
-        const jsFile = await fetchGitHubFile(cfg, cfg.jsPath);
-        const jsRes = orientJsInsertion(jsFile.content, slug, jsSnippet);
-        await putGitHubFile(cfg, cfg.jsPath, jsRes.updated, jsFile.sha, `Update JS: ${title} (${slug})`);
-
-        if (uploadMode === 'first') {
-            const htmlFile = await fetchGitHubFile(cfg, cfg.htmlPath);
-            const htmlRes = orientHtmlInsertion(htmlFile.content, slug, htmlSnippet);
-            if (htmlRes.updated !== htmlFile.content) {
-                await putGitHubFile(cfg, cfg.htmlPath, htmlRes.updated, htmlFile.sha, `Add Card: ${title} (${slug})`);
-            }
-        }
-
-        logEl.innerText = `Deployed "${title}" (${slug}) to ${cfg.owner}/${cfg.repo}!`;
-        showToast(`Deployed "${title}" to GitHub!`, 'bg-emerald-600');
-    } catch (e) {
-        logEl.innerText = `Deploy Error: ${e.message}`;
-        showToast(`Deploy Failed: ${e.message}`, 'bg-red-600');
-    } finally {
-        btn.disabled = false;
-        btn.innerText = '🚀 AUTO-DEPLOY';
-    }
-}
-
-/**
- * Telegram Channel Broadcast
- */
-async function triggerTelegram() {
-    const title = document.getElementById('mName').value.trim();
-    const slug = document.getElementById('mId').value.trim();
-    const year = document.getElementById('mYear').value.trim();
-    const genre = document.getElementById('mGenre').value.trim();
-    const img = document.getElementById('mImg').value.trim();
-    const tmdb = document.getElementById('mTmdb').value.trim();
-    const type = document.getElementById('contentType').value;
-
-    if (!title || !slug) return showToast('Select a title first!', 'bg-amber-600');
-
-    const btn = document.getElementById('telegramBtn');
-    btn.disabled = true;
-    btn.innerText = '⏳ SENDING...';
-
-    const watchUrl = `https://prigames.netlify.app/newplayer/player?id=${slug}&tmdb=${tmdb}&type=${type}`;
-    const caption = `🎬 <b>${title} (${year})</b>\n🎭 <b>Genre:</b> ${genre}\n⚡ <b>Servers:</b> Multi-Server HD Ready\n\n▶️ <b>Watch Now:</b> ${watchUrl}`;
-
-    try {
-        const res = await smartFetch(`https://api.telegram.org/bot${TG_TOKEN}/sendPhoto`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                chat_id: TG_CHAT,
-                photo: img || 'https://placehold.co/600x900/0f172a/3b82f6?text=CineView',
-                caption,
-                parse_mode: 'HTML'
-            })
-        });
-        const data = await safeParseResponse(res);
-        if (data?.ok) {
-            showToast('Posted to Telegram!', 'bg-blue-600');
-        } else {
-            throw new Error(data?.description || 'Telegram error');
-        }
-    } catch (e) {
-        showToast(`Telegram Error: ${e.message}`, 'bg-red-600');
-    } finally {
-        btn.disabled = false;
-        btn.innerText = '📢 TELEGRAM';
-    }
-}
-</script>
+    // Initial load
+    window.addEventListener("load", () => {
+      loadList("airing");
+    });
+  </script>
 </body>
 </html>
