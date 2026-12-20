@@ -3,6 +3,7 @@ const BACKDROP_BASE = "https://image.tmdb.org/t/p/w1280";
 const POSTER_BASE = "https://image.tmdb.org/t/p/w500";
 const DISCUSSION_GROUP_ID = '-1003555701279';
 const TELEGRAM_TOKEN = '7287243554:AAHa43wD_V2roGLep1aQgKHn0vqXHYlFp-M';
+const HIANIME_API = 'https://hianime-api.priyanshuzx120.workers.dev';
 
 let movieData = [];
 let sliderPool = [];
@@ -37,6 +38,7 @@ async function initializeLibrary() {
 
     refreshMovieData();
     loadTop10(movieElements);
+    loadTrendingAnime();
     renderWatchlist();
     setupMobileMenu();
 
@@ -161,7 +163,7 @@ function updateSlider(index = currentSliderIndex) {
 }
 
 /**
- * 5. DEBOUNCED GLOBAL SEARCH
+ * 5. DEBOUNCED GLOBAL SEARCH (TMDB + HiAnime Worker)
  */
 function handleSearchInput(e) {
     const term = e.target.value.toLowerCase().trim();
@@ -205,6 +207,7 @@ async function fetchGlobalSearch(term) {
         if (t) localLibMap.add(t);
     });
 
+    // 5A. TMDB Global Search (Movies & Series)
     try {
         const res = await fetch(`https://api.themoviedb.org/3/search/multi?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(term)}&language=en-US`);
         const data = await res.json();
@@ -254,6 +257,71 @@ async function fetchGlobalSearch(term) {
         }
     } catch (err) {
         console.error("Search Error", err);
+    }
+
+    // 5B. Live Anime Search via HiAnime Cloudflare Worker
+    try {
+        const animeRes = await fetch(`${HIANIME_API}/api/v2/search?keyword=${encodeURIComponent(term)}&page=1`);
+        const animeJson = await animeRes.json();
+        const animeResults = (animeJson?.data?.response || []).slice(0, 8);
+        if (animeResults.length > 0 && requestBox) requestBox.classList.add('hidden');
+
+        animeResults.forEach(anime => {
+            const card = document.createElement('a');
+            card.className = 'movie-link tmdb-result';
+            card.href = `newplayer/player.html?anime=${encodeURIComponent(anime.id)}&title=${encodeURIComponent(anime.title)}&type=anime`;
+            card.innerHTML = `
+                <div class="movie-card">
+                    <div class="movie-poster-container">
+                        <span class="external-badge" style="background:#10b981;">ANIME</span>
+                        <img src="${anime.poster || 'https://via.placeholder.com/500x750?text=No+Poster'}" class="movie-poster" loading="lazy" alt="${anime.title}">
+                    </div>
+                    <div class="movie-info">
+                        <h3>${anime.title}</h3>
+                        <p>SUB ${anime.episodes?.sub ?? '-'} · DUB ${anime.episodes?.dub ?? '-'}</p>
+                    </div>
+                </div>
+            `;
+            movieGrid.appendChild(card);
+        });
+    } catch (err) {
+        console.warn("Anime search error", err);
+    }
+}
+
+/**
+ * 5C. LOAD TRENDING ANIME SHELF (Cloudflare Worker)
+ */
+async function loadTrendingAnime() {
+    const animeGrid = document.getElementById('animeGrid');
+    if (!animeGrid) return;
+
+    try {
+        const res = await fetch(`${HIANIME_API}/api/v2/animes/top-airing?page=1`);
+        const json = await res.json();
+        const list = (json?.data?.response || []).slice(0, 12);
+
+        animeGrid.innerHTML = "";
+        list.forEach(anime => {
+            const card = document.createElement('a');
+            card.className = 'movie-link';
+            card.href = `newplayer/player.html?anime=${encodeURIComponent(anime.id)}&title=${encodeURIComponent(anime.title)}&type=anime`;
+            card.innerHTML = `
+                <div class="movie-card">
+                    <div class="movie-poster-container">
+                        <span class="external-badge" style="background:#10b981;">${anime.type || 'ANIME'}</span>
+                        <img src="${anime.poster || 'https://via.placeholder.com/500x750?text=No+Poster'}" class="movie-poster" loading="lazy" alt="${anime.title}">
+                    </div>
+                    <div class="movie-info">
+                        <h3>${anime.title}</h3>
+                        <p>SUB ${anime.episodes?.sub ?? '-'} · DUB ${anime.episodes?.dub ?? '-'}</p>
+                    </div>
+                </div>
+            `;
+            animeGrid.appendChild(card);
+        });
+    } catch (e) {
+        console.error("Trending anime load error", e);
     }
 }
 
