@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CineView — Anime API Testbench (Jikan v4)</title>
+  <title>CineView — Anime (HiAnime Worker)</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter -->
@@ -13,10 +13,7 @@
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] },
-          colors: {
-            brand: { 500: '#ef4444', 600: '#dc2626' }
-          }
+          fontFamily: { sans: ['Inter', 'sans-serif'] }
         }
       }
     }
@@ -33,7 +30,7 @@
         </div>
         <div>
           <h1 class="text-lg font-bold tracking-tight leading-none">CineView <span class="text-red-500">Anime</span></h1>
-          <p class="text-xs text-slate-400 mt-0.5">Jikan v4 Live API Testbench</p>
+          <p class="text-[11px] font-mono text-emerald-400 mt-0.5 truncate max-w-[240px] sm:max-w-none">hianime-api.priyanshuzx120.workers.dev</p>
         </div>
       </div>
 
@@ -42,7 +39,7 @@
         <input
           id="searchInput"
           type="text"
-          placeholder="Search anime (e.g. Naruto, Dandadan)..."
+          placeholder="Search anime (e.g. One Piece, Dandadan)..."
           class="w-full sm:w-72 bg-slate-900 border border-slate-700 rounded-xl px-4 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-red-500"
         />
         <button
@@ -57,61 +54,40 @@
 
   <!-- Main Content -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <!-- Status & Quick Filters -->
+    <!-- Quick Filters & Live Status -->
     <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
       <div class="flex flex-wrap items-center gap-2">
-        <button id="btnAiring" class="filter-btn bg-red-600 text-white text-xs sm:text-sm font-medium px-3.5 py-1.5 rounded-xl transition cursor-pointer">
+        <button data-mode="top-airing" class="filter-btn bg-red-600 text-white text-xs sm:text-sm font-medium px-3.5 py-1.5 rounded-xl transition cursor-pointer">
           Top Airing
         </button>
-        <button id="btnTop" class="filter-btn bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium px-3.5 py-1.5 rounded-xl transition cursor-pointer">
-          Top All-Time
+        <button data-mode="most-popular" class="filter-btn bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium px-3.5 py-1.5 rounded-xl transition cursor-pointer">
+          Most Popular
         </button>
-        <button id="btnUpcoming" class="filter-btn bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium px-3.5 py-1.5 rounded-xl transition cursor-pointer">
-          Seasonal Now
+        <button data-mode="recently-updated" class="filter-btn bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium px-3.5 py-1.5 rounded-xl transition cursor-pointer">
+          Recently Updated
+        </button>
+        <button data-mode="dubbed-anime" class="filter-btn bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium px-3.5 py-1.5 rounded-xl transition cursor-pointer">
+          Dubbed
         </button>
       </div>
 
-      <!-- API Source Switcher -->
-      <div class="flex flex-wrap items-center gap-2">
-        <select id="apiSourceSelect" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-red-500 cursor-pointer">
-          <option value="jikan">Source: Jikan (MAL)</option>
-          <option value="anilist">Source: AniList (GraphQL)</option>
-          <option value="tmdb">Source: TMDB (Anime TV)</option>
-          <option value="hianime" selected>Source: HiAnime API (zanix.tr)</option>
-        </select>
-        <input
-          id="tmdbKeyInput"
-          type="text"
-          placeholder="Paste TMDB API Key..."
-          class="hidden bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 w-44 focus:outline-none focus:ring-2 focus:ring-red-500"
-        />
-        <input
-          id="hianimeBaseInput"
-          type="text"
-          value="https://verbal-advertisement-neural-breathing.trycloudflare.com"
-          placeholder="http://localhost:3000"
-          class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-emerald-400 placeholder-slate-500 w-56 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-        />
-        <div id="apiStatus" class="text-xs font-mono text-slate-400 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-lg">
-          Ready
-        </div>
+      <div id="apiStatus" class="text-xs font-mono text-slate-400 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-lg">
+        Ready
       </div>
     </div>
 
-    <!-- Error / Notice Banner (replaces alert()) -->
+    <!-- Error / Notice Banner -->
     <div id="noticeBanner" class="hidden mb-6 bg-red-950/60 border border-red-800 text-red-200 text-sm px-4 py-3 rounded-xl flex items-center justify-between">
       <span id="noticeText"></span>
-      <button onclick="document.getElementById('noticeBanner').classList.add('hidden')" class="text-red-300 hover:text-white font-bold ml-4">✕</button>
+      <button onclick="document.getElementById('noticeBanner').classList.add('hidden')" class="text-red-300 hover:text-white font-bold ml-4 cursor-pointer">✕</button>
     </div>
 
     <!-- Anime Grid -->
-    <div id="animeGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
-      <!-- Populated dynamically via JS -->
-    </div>
+    <div id="animeGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5"></div>
   </main>
 
-  <!-- Modal: Anime Details, Episode List & Dynamic Embed Tester -->
-  <div id="playerModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+  <!-- Player Modal -->
+  <div id="playerModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
       
       <!-- Modal Header -->
@@ -125,131 +101,63 @@
         </button>
       </div>
 
-      <!-- Modal Body (Scrollable) -->
-      <div class="overflow-y-auto p-4 sm:p-5 space-y-5">
-        
-        <!-- Dynamic Embed Preview Box -->
+      <!-- Modal Body -->
+      <div class="overflow-y-auto p-4 sm:p-5 space-y-4">
+        <!-- Video Player -->
+        <div class="w-full aspect-video bg-black rounded-xl overflow-hidden border border-slate-800 relative">
+          <iframe
+            id="playerIframe"
+            src=""
+            class="w-full h-full border-0"
+            allowfullscreen
+            allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+          ></iframe>
+        </div>
+
+        <!-- Audio Toggle & Server Switcher -->
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Dynamic Embed Pattern Tester</span>
-            <div class="flex flex-wrap items-center gap-2">
-              <button data-audio="sub" class="audio-btn bg-red-600 text-white text-xs px-3 py-1 rounded-lg cursor-pointer">Jap Sub</button>
-              <button data-audio="dub" class="audio-btn bg-slate-800 text-slate-300 text-xs px-3 py-1 rounded-lg cursor-pointer">Eng Dub</button>
-              <button data-audio="hindi" class="audio-btn bg-slate-800 text-slate-300 text-xs px-3 py-1 rounded-lg cursor-pointer">Hindi Dub</button>
-            </div>
-          </div>
-
-          <div class="flex flex-col sm:flex-row gap-2">
-            <input
-              id="embedTemplateInput"
-              type="text"
-              value="https://your-embed-server.com/embed/mal/{mal_id}/{ep}?lang={lang}"
-              class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-emerald-400 focus:outline-none focus:ring-2 focus:ring-red-500"
-              title="Edit this pattern to test your own CineView server URLs"
-            />
-            <button id="copyUrlBtn" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium px-3 py-2 rounded-lg transition cursor-pointer shrink-0">
-              Copy URL
-            </button>
-            <button id="loadIframeBtn" class="bg-red-600 hover:bg-red-500 text-white text-xs font-medium px-3 py-2 rounded-lg transition cursor-pointer shrink-0">
-              Load in Player
-            </button>
-          </div>
-          <p id="generatedUrl" class="text-[11px] font-mono text-emerald-400/90 bg-slate-900 rounded-lg px-2.5 py-1.5 break-all border border-slate-800"></p>
-
-          <!-- Live Anivexa API Integration -->
-          <div class="pt-2 border-t border-slate-800 space-y-2">
-            <div class="flex flex-col sm:flex-row gap-2">
-              <input
-                id="anivexaBaseInput"
-                type="text"
-                value="https://cineview-anivexa.onrender.com"
-                class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-500"
-                placeholder="https://cineview-anivexa.onrender.com"
-              />
-              <select id="anivexaProviderSelect" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
-                <option value="animesalt">Provider: AnimeSalt</option>
-                <option value="pahenime">Provider: Pahenime</option>
-                <option value="anihq">Provider: AniHQ</option>
-                <option value="reanime">Provider: ReAnime</option>
-              </select>
-              <button id="testAnivexaBtn" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium px-3 py-2 rounded-lg transition cursor-pointer shrink-0">
-                Play via Anivexa
-              </button>
-            </div>
-            <p id="anivexaResult" class="hidden text-[11px] font-mono text-slate-300 bg-slate-900 rounded-lg p-2.5 break-all border border-slate-800"></p>
-          </div>
-          <p class="text-[11px] text-slate-500">
-            Note: Anivexa requires an <code class="text-slate-400">AniList ID</code> (switch Source to <strong>AniList</strong> for best match). First request may take ~30s while Render wakes up.
-          </p>
-        </div>
-
-        <!-- HiAnime (zanix.tr) Direct Server Switcher -->
-        <div id="hianimeServerBox" class="hidden bg-slate-950 border border-emerald-900/60 rounded-xl p-4 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">HiAnime Ready-to-Embed Servers</span>
-            <span id="hianimeServerStatus" class="text-[11px] font-mono text-slate-400">Select an episode to load servers</span>
-          </div>
-          <div id="hianimeServersList" class="flex flex-wrap gap-2"></div>
-        </div>
-
-          <!-- Live Iframe Preview -->
-          <div id="iframeWrapper" class="hidden w-full aspect-video bg-black rounded-xl overflow-hidden border border-slate-800">
-            <iframe
-              id="playerIframe"
-              src=""
-              class="w-full h-full border-0"
-              allowfullscreen
-              allow="autoplay; encrypted-media; picture-in-picture"
-            ></iframe>
-          </div>
-
-          <!-- Synopsis -->
-          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
-            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Synopsis</h3>
-            <p id="modalSynopsis" class="text-xs sm:text-sm text-slate-300 leading-relaxed">Loading...</p>
-          </div>
-
-          <!-- Episode List -->
-          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Episodes</h3>
-                <span id="episodeCountBadge" class="text-[11px] font-mono text-slate-500"></span>
-              </div>
-              <div class="flex items-center gap-2">
-                <button id="prevEpPage" class="hidden bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-2.5 py-1 rounded-lg cursor-pointer">Prev</button>
-                <button id="nextEpPage" class="hidden bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-2.5 py-1 rounded-lg cursor-pointer">Next</button>
-              </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Audio:</span>
+              <button data-audio="sub" class="audio-btn bg-red-600 text-white text-xs font-medium px-3 py-1.5 rounded-lg cursor-pointer transition">SUB</button>
+              <button data-audio="dub" class="audio-btn bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium px-3 py-1.5 rounded-lg cursor-pointer transition">DUB</button>
             </div>
-            <div id="episodesList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+            <span id="serverStatus" class="text-[11px] font-mono text-slate-400">Select an episode</span>
           </div>
+
+          <div id="serversList" class="flex flex-wrap gap-2"></div>
+          <p id="activeServerUrl" class="hidden text-[11px] font-mono text-emerald-400/90 bg-slate-900 rounded-lg px-2.5 py-1.5 break-all border border-slate-800"></p>
         </div>
 
+        <!-- Synopsis -->
+        <div id="synopsisBox" class="hidden bg-slate-950 border border-slate-800 rounded-xl p-4">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Alternative Title</h3>
+          <p id="modalSynopsis" class="text-xs sm:text-sm text-slate-300"></p>
+        </div>
+
+        <!-- Episodes Grid -->
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Episodes</h3>
+            <span id="episodeCountBadge" class="text-[11px] font-mono text-slate-500"></span>
+          </div>
+          <div id="episodesList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-64 overflow-y-auto pr-1"></div>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
-    const JIKAN_BASE = "https://api.jikan.moe/v4";
-    const ANILIST_URL = "https://graphql.anilist.co";
-    const TMDB_BASE = "https://api.themoviedb.org/3";
-    const TMDB_IMG = "https://image.tmdb.org/t/p/w500";
+    // Single config line for your Cloudflare Worker backend
+    const HIANIME_API = "https://hianime-api.priyanshuzx120.workers.dev";
     const FALLBACK_POSTER = "https://placehold.co/300x420/1e293b/94a3b8?text=No+Poster";
 
-    // Application state
-    let currentSource = "hianime";
+    // App state
     let currentAnime = null;
-    let currentEpisode = 1;
+    let currentEpisodeId = null;
     let currentAudio = "sub";
-    let currentEpPage = 1;
 
     // DOM references
-    const apiSourceSelect = document.getElementById("apiSourceSelect");
-    const tmdbKeyInput = document.getElementById("tmdbKeyInput");
-    const hianimeBaseInput = document.getElementById("hianimeBaseInput");
-    const hianimeServerBox = document.getElementById("hianimeServerBox");
-    const hianimeServerStatus = document.getElementById("hianimeServerStatus");
-    const hianimeServersList = document.getElementById("hianimeServersList");
     const animeGrid = document.getElementById("animeGrid");
     const apiStatus = document.getElementById("apiStatus");
     const noticeBanner = document.getElementById("noticeBanner");
@@ -260,170 +168,71 @@
     const playerModal = document.getElementById("playerModal");
     const modalTitle = document.getElementById("modalTitle");
     const modalMeta = document.getElementById("modalMeta");
+    const synopsisBox = document.getElementById("synopsisBox");
     const modalSynopsis = document.getElementById("modalSynopsis");
+    const playerIframe = document.getElementById("playerIframe");
+    const serverStatus = document.getElementById("serverStatus");
+    const serversList = document.getElementById("serversList");
+    const activeServerUrl = document.getElementById("activeServerUrl");
     const episodesList = document.getElementById("episodesList");
     const episodeCountBadge = document.getElementById("episodeCountBadge");
-    const prevEpPage = document.getElementById("prevEpPage");
-    const nextEpPage = document.getElementById("nextEpPage");
 
-    const embedTemplateInput = document.getElementById("embedTemplateInput");
-    const generatedUrlEl = document.getElementById("generatedUrl");
-    const copyUrlBtn = document.getElementById("copyUrlBtn");
-    const loadIframeBtn = document.getElementById("loadIframeBtn");
-    const iframeWrapper = document.getElementById("iframeWrapper");
-    const playerIframe = document.getElementById("playerIframe");
-    const anivexaBaseInput = document.getElementById("anivexaBaseInput");
-    const anivexaProviderSelect = document.getElementById("anivexaProviderSelect");
-    const testAnivexaBtn = document.getElementById("testAnivexaBtn");
-    const anivexaResult = document.getElementById("anivexaResult");
-
-    // Helper: Show non-blocking notice banner
-    function showNotice(message) {
-      noticeText.textContent = message;
+    function showNotice(msg) {
+      noticeText.textContent = msg;
       noticeBanner.classList.remove("hidden");
     }
 
-    // Helper: Fetch JSON from Jikan API with status feedback
-    async function jikanFetch(endpoint) {
+    // Fetch helper pointing exclusively to your Cloudflare Worker
+    async function apiFetch(endpoint) {
       apiStatus.textContent = `Fetching ${endpoint}...`;
       const start = performance.now();
-      const res = await fetch(`${JIKAN_BASE}${endpoint}`);
+      const res = await fetch(`${HIANIME_API}${endpoint}`);
       const ms = Math.round(performance.now() - start);
+      const data = await res.json().catch(() => null);
 
       if (!res.ok) {
         apiStatus.textContent = `Error ${res.status} (${ms}ms)`;
-        throw new Error(`Jikan API returned HTTP ${res.status}. ${res.status === 429 ? "Rate limit hit — wait 1 second and try again." : ""}`);
+        const detail = data?.message || data?.error || "";
+        throw new Error(`HTTP ${res.status}${detail ? `: ${detail}` : ""}`);
       }
 
       apiStatus.textContent = `200 OK · ${ms}ms`;
-      return await res.json();
-    }
-
-    // Helper: Fetch from TMDB API (Anime TV = Animation genre 16 + Japanese origin)
-    async function tmdbFetch(endpoint) {
-      const apiKey = tmdbKeyInput.value.trim();
-      if (!apiKey) throw new Error("Please paste your TMDB API key in the box above first.");
-      const sep = endpoint.includes("?") ? "&" : "?";
-      apiStatus.textContent = `Fetching TMDB ${endpoint}...`;
-      const start = performance.now();
-      const res = await fetch(`${TMDB_BASE}${endpoint}${sep}api_key=${encodeURIComponent(apiKey)}`);
-      const ms = Math.round(performance.now() - start);
-
-      if (!res.ok) {
-        apiStatus.textContent = `TMDB Error ${res.status} (${ms}ms)`;
-        throw new Error(`TMDB returned HTTP ${res.status}. Check your API key.`);
-      }
-      apiStatus.textContent = `TMDB 200 OK · ${ms}ms`;
-      return await res.json();
-    }
-
-    // Helper: Fetch from AniList GraphQL API
-    async function anilistFetch(query, variables = {}) {
-      apiStatus.textContent = `Fetching AniList GraphQL...`;
-      const start = performance.now();
-      const res = await fetch(ANILIST_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify({ query, variables })
-      });
-      const ms = Math.round(performance.now() - start);
-      if (!res.ok) {
-        apiStatus.textContent = `AniList Error ${res.status} (${ms}ms)`;
-        throw new Error(`AniList returned HTTP ${res.status}`);
-      }
-      apiStatus.textContent = `AniList 200 OK · ${ms}ms`;
-      return await res.json();
-    }
-
-    // Helper: Fetch from self-hosted hianime-api (zanix.tr)
-    async function hianimeFetch(endpoint) {
-      const base = hianimeBaseInput.value.trim().replace(/\/$/, "");
-      if (!base) throw new Error("Please enter your HiAnime API base URL first.");
-      apiStatus.textContent = `Fetching HiAnime ${endpoint}...`;
-      const start = performance.now();
-      const res = await fetch(`${base}${endpoint}`);
-      const ms = Math.round(performance.now() - start);
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        apiStatus.textContent = `HiAnime Error ${res.status} (${ms}ms)`;
-        const detail = data?.message || data?.error || "";
-        throw new Error(`HiAnime API returned HTTP ${res.status}${detail ? `: ${detail}` : ""}`);
-      }
-      apiStatus.textContent = `HiAnime 200 OK · ${ms}ms`;
       return data;
     }
 
-    // Load ready-to-embed iframe servers for a HiAnime episodeId
-    async function loadHiAnimeServers(episodeId) {
-      hianimeServerBox.classList.remove("hidden");
-      hianimeServersList.innerHTML = "";
-      hianimeServerStatus.textContent = `Loading servers for ep ${episodeId}...`;
-      const type = currentAudio === "sub" ? "sub" : "dub";
-      try {
-        const json = await hianimeFetch(`/api/v2/servers/${encodeURIComponent(episodeId)}?type=${type}`);
-        const servers = json.data?.servers || [];
-        if (servers.length === 0) {
-          hianimeServerStatus.textContent = `No ${type.toUpperCase()} servers found for this episode.`;
-          return;
-        }
-        hianimeServerStatus.textContent = `${servers.length} ${type.toUpperCase()} server(s) ready`;
-        servers.forEach((srv, idx) => {
-          const btn = document.createElement("button");
-          btn.className = "bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition cursor-pointer";
-          btn.textContent = `Server: ${srv.serverName} (${type.toUpperCase()})`;
-          btn.addEventListener("click", () => {
-            generatedUrlEl.textContent = srv.iframe;
-            iframeWrapper.classList.remove("hidden");
-            playerIframe.src = srv.iframe;
-          });
-          hianimeServersList.appendChild(btn);
-          if (idx === 0 && srv.iframe) {
-            generatedUrlEl.textContent = srv.iframe;
-            iframeWrapper.classList.remove("hidden");
-            playerIframe.src = srv.iframe;
-          }
-        });
-      } catch (err) {
-        hianimeServerStatus.textContent = `Error: ${err.message}`;
-      }
-    }
-
-    // Render unified anime cards into the grid
-    function renderAnimeGrid(list) {
+    // Render anime cards
+    function renderAnimeGrid(items) {
       animeGrid.innerHTML = "";
-
-      if (!list || list.length === 0) {
-        animeGrid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400">No anime found for that query.</div>`;
+      if (!items || items.length === 0) {
+        animeGrid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400">No anime found.</div>`;
         return;
       }
 
-      list.forEach((anime) => {
-        const title = anime.title || "Untitled";
-        const poster = anime.poster || FALLBACK_POSTER;
-        const score = anime.score ? Number(anime.score).toFixed(1) : "N/A";
-        const eps = anime.episodes || "Ongoing";
-
+      items.forEach((anime) => {
         const card = document.createElement("button");
-        card.className = "group text-left bg-slate-900 border border-slate-800 hover:border-red-500/70 rounded-2xl overflow-hidden transition flex flex-col cursor-pointer shadow-md hover:shadow-red-950/30";
+        card.className = "group text-left bg-slate-900 border border-slate-800 hover:border-red-500/70 rounded-2xl overflow-hidden transition flex flex-col cursor-pointer shadow-md";
+        const subCount = anime.episodes?.sub ?? "-";
+        const dubCount = anime.episodes?.dub ?? "-";
+
         card.innerHTML = `
           <div class="relative w-full aspect-[3/4] overflow-hidden bg-slate-800">
             <img
-              src="${poster}"
-              alt="${title}"
+              src="${anime.poster || FALLBACK_POSTER}"
+              alt="${anime.title || "Anime"}"
               onerror="this.src='${FALLBACK_POSTER}'"
               class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
               loading="lazy"
             />
-            <span class="absolute top-2 left-2 bg-black/75 backdrop-blur-sm text-amber-400 text-[11px] font-semibold px-2 py-0.5 rounded-lg">
-              ★ ${score}
+            <span class="absolute top-2 left-2 bg-black/75 backdrop-blur-sm text-emerald-400 text-[10px] font-semibold px-2 py-0.5 rounded-lg">
+              ${anime.type || "TV"}
             </span>
             <span class="absolute bottom-2 right-2 bg-black/75 backdrop-blur-sm text-slate-200 text-[10px] font-medium px-2 py-0.5 rounded-lg">
-              ${anime.idLabel}
+              SUB ${subCount} · DUB ${dubCount}
             </span>
           </div>
           <div class="p-3 flex-1 flex flex-col justify-between">
-            <h3 class="text-xs sm:text-sm font-semibold text-slate-100 line-clamp-2 leading-snug">${title}</h3>
-            <p class="text-[11px] text-slate-400 mt-1.5">${anime.type || "TV"} · ${eps} ep</p>
+            <h3 class="text-xs sm:text-sm font-semibold text-slate-100 line-clamp-2 leading-snug">${anime.title || "Untitled"}</h3>
+            <p class="text-[11px] text-slate-400 mt-1.5">${anime.duration || "24m"}</p>
           </div>
         `;
         card.addEventListener("click", () => openAnimeModal(anime));
@@ -431,405 +240,186 @@
       });
     }
 
-    // Load anime list for active source (Jikan / AniList / TMDB)
-    async function loadList(mode = "airing", query = "") {
+    // Load listing or search results
+    async function loadList(mode = "top-airing", query = "") {
       noticeBanner.classList.add("hidden");
-      animeGrid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400 animate-pulse">Loading from ${currentSource.toUpperCase()}...</div>`;
+      animeGrid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400 animate-pulse">Loading from Cloudflare Worker...</div>`;
+
       try {
-        let normalized = [];
-
-        if (currentSource === "jikan") {
-          let ep = "/top/anime?filter=airing&limit=20";
-          if (mode === "top") ep = "/top/anime?limit=20";
-          if (mode === "now") ep = "/seasons/now?limit=20";
-          if (mode === "search") ep = `/anime?q=${encodeURIComponent(query)}&limit=20&sfw=true`;
-          const json = await jikanFetch(ep);
-          normalized = (json.data || []).map((a) => ({
-            id: a.mal_id,
-            idLabel: `MAL #${a.mal_id}`,
-            source: "jikan",
-            title: a.title_english || a.title,
-            poster: a.images?.jpg?.large_image_url || a.images?.jpg?.image_url,
-            score: a.score,
-            episodes: a.episodes,
-            type: a.type,
-            status: a.status,
-            synopsis: a.synopsis
-          }));
-        } else if (currentSource === "tmdb") {
-          let ep = "/discover/tv?with_genres=16&with_original_language=ja&sort_by=popularity.desc";
-          if (mode === "top") ep = "/discover/tv?with_genres=16&with_original_language=ja&sort_by=vote_average.desc&vote_count.gte=200";
-          if (mode === "search") ep = `/search/tv?query=${encodeURIComponent(query)}`;
-          const json = await tmdbFetch(ep);
-          normalized = (json.results || []).map((a) => ({
-            id: a.id,
-            idLabel: `TMDB #${a.id}`,
-            source: "tmdb",
-            title: a.name || a.original_name,
-            poster: a.poster_path ? `${TMDB_IMG}${a.poster_path}` : FALLBACK_POSTER,
-            score: a.vote_average,
-            episodes: "Series",
-            type: "TV",
-            status: a.first_air_date || "TMDB",
-            synopsis: a.overview
-          }));
-        } else if (currentSource === "anilist") {
-          const gql = `query ($search: String, $sort: [MediaSort]) {
-            Page(page: 1, perPage: 20) {
-              media(type: ANIME, search: $search, sort: $sort) {
-                id idMal title { english romaji } coverImage { large } averageScore episodes status format description
-              }
-            }
-          }`;
-          const vars = mode === "search"
-            ? { search: query, sort: ["POPULARITY_DESC"] }
-            : { sort: mode === "top" ? ["SCORE_DESC"] : ["TRENDING_DESC"] };
-          const json = await anilistFetch(gql, vars);
-          normalized = (json.data?.Page?.media || []).map((a) => ({
-            id: a.idMal || a.id,
-            anilistId: a.id,
-            idLabel: `AL #${a.id}`,
-            source: "anilist",
-            title: a.title?.english || a.title?.romaji,
-            poster: a.coverImage?.large,
-            score: a.averageScore ? a.averageScore / 10 : null,
-            episodes: a.episodes,
-            type: a.format,
-            status: a.status,
-            synopsis: (a.description || "").replace(/<[^>]*>?/gm, "")
-          }));
-        } else if (currentSource === "hianime") {
-          let ep = "/api/v2/animes/top-airing?page=1";
-          if (mode === "top") ep = "/api/v2/animes/most-popular?page=1";
-          if (mode === "now") ep = "/api/v2/animes/recently-updated?page=1";
-          if (mode === "search") ep = `/api/v2/search?keyword=${encodeURIComponent(query)}&page=1`;
-          const json = await hianimeFetch(ep);
-          normalized = (json.data?.response || []).map((a) => ({
-            id: a.id,
-            idLabel: a.type || "TV",
-            source: "hianime",
-            title: a.title,
-            poster: a.poster,
-            score: null,
-            episodes: a.episodes?.eps || a.episodes?.sub || "?",
-            type: a.type,
-            status: `Sub: ${a.episodes?.sub ?? "-"} · Dub: ${a.episodes?.dub ?? "-"}`,
-            synopsis: a.alternativeTitle || ""
-          }));
-        }
-
-        renderAnimeGrid(normalized);
+        const endpoint = mode === "search"
+          ? `/api/v2/search?keyword=${encodeURIComponent(query)}&page=1`
+          : `/api/v2/animes/${mode}?page=1`;
+        const json = await apiFetch(endpoint);
+        renderAnimeGrid(json?.data?.response || []);
       } catch (err) {
         animeGrid.innerHTML = "";
-        showNotice(err.message);
+        showNotice(`API Error: ${err.message}`);
       }
     }
 
     // Open modal & fetch episodes
     async function openAnimeModal(anime) {
       currentAnime = anime;
-      currentEpisode = 1;
-      currentEpPage = 1;
+      currentEpisodeId = null;
 
-      modalTitle.textContent = anime.title;
-      modalSynopsis.textContent = anime.synopsis || "No synopsis available.";
+      modalTitle.textContent = anime.title || "Untitled";
       modalMeta.innerHTML = `
-        <span class="bg-slate-800 px-2 py-0.5 rounded-md">ID: <strong class="text-white">${anime.idLabel}</strong></span>
-        <span class="bg-slate-800 px-2 py-0.5 rounded-md">Type: ${anime.type || "N/A"}</span>
-        <span class="bg-slate-800 px-2 py-0.5 rounded-md">Status: ${anime.status || "N/A"}</span>
-        <span class="bg-slate-800 px-2 py-0.5 rounded-md">Episodes: ${anime.episodes || "Ongoing"}</span>
+        <span class="bg-slate-800 px-2 py-0.5 rounded-md">${anime.type || "TV"}</span>
+        <span class="bg-slate-800 px-2 py-0.5 rounded-md">SUB: ${anime.episodes?.sub ?? "-"}</span>
+        <span class="bg-slate-800 px-2 py-0.5 rounded-md">DUB: ${anime.episodes?.dub ?? "-"}</span>
       `;
+      if (anime.alternativeTitle) {
+        modalSynopsis.textContent = anime.alternativeTitle;
+        synopsisBox.classList.remove("hidden");
+      } else {
+        synopsisBox.classList.add("hidden");
+      }
 
+      playerIframe.src = "";
+      serversList.innerHTML = "";
+      activeServerUrl.classList.add("hidden");
+      serverStatus.textContent = "Loading episodes...";
+      episodesList.innerHTML = `<div class="col-span-full text-xs text-slate-400 py-4 animate-pulse">Fetching episode list...</div>`;
       playerModal.classList.remove("hidden");
-      updateGeneratedUrl();
-      await loadEpisodes(anime, 1);
-    }
 
-    // Fetch & render episodes page
-    async function loadEpisodes(anime, page = 1) {
-      episodesList.innerHTML = `<div class="col-span-full text-xs text-slate-400 py-4 animate-pulse">Loading episode list...</div>`;
-      prevEpPage.classList.add("hidden");
-      nextEpPage.classList.add("hidden");
-      hianimeServerBox.classList.toggle("hidden", anime.source !== "hianime");
-
-      if (anime.source === "hianime") {
-        episodesList.innerHTML = "";
-        try {
-          const json = await hianimeFetch(`/api/v2/episodes/${encodeURIComponent(anime.id)}`);
-          const eps = json.data || [];
-          episodeCountBadge.textContent = `(${eps.length} episodes)`;
-          if (eps.length === 0) {
-            episodesList.innerHTML = `<div class="col-span-full text-xs text-slate-400 py-3">No episodes returned.</div>`;
-            return;
-          }
-          eps.forEach((ep) => {
-            createEpisodeButton(ep.episodeNumber, ep.title || `Episode ${ep.episodeNumber}`, ep.isFiller, ep.id);
-          });
-          await loadHiAnimeServers(eps[0].id);
-        } catch (err) {
-          episodesList.innerHTML = `<div class="col-span-full text-xs text-red-400 py-3">${err.message}</div>`;
-        }
-        return;
-      }
-
-      if (anime.source === "tmdb") {
-        episodesList.innerHTML = "";
-        try {
-          const json = await tmdbFetch(`/tv/${anime.id}/season/1`);
-          const eps = json.episodes || [];
-          episodeCountBadge.textContent = `(Season 1 · ${eps.length} episodes)`;
-          eps.forEach((ep) => createEpisodeButton(ep.episode_number, ep.name || `Episode ${ep.episode_number}`, false));
-        } catch (err) {
-          episodesList.innerHTML = `<div class="col-span-full text-xs text-red-400 py-3">${err.message}</div>`;
-        }
-        return;
-      }
-
-      if (anime.source === "anilist") {
-        episodesList.innerHTML = "";
-        const count = Number(anime.episodes) || 12;
-        episodeCountBadge.textContent = `(${count} episodes)`;
-        for (let i = 1; i <= Math.min(count, 100); i++) {
-          createEpisodeButton(i, `Episode ${i}`, false);
-        }
-        return;
-      }
-
-      // Default: Jikan episode pagination
       try {
-        const json = await jikanFetch(`/anime/${anime.id}/episodes?page=${page}`);
-        const eps = json.data || [];
-        const hasNext = json.pagination?.has_next_page || false;
-
-        prevEpPage.classList.toggle("hidden", page <= 1);
-        nextEpPage.classList.toggle("hidden", !hasNext);
-        episodeCountBadge.textContent = `(Page ${page} · ${eps.length} returned)`;
-
+        const json = await apiFetch(`/api/v2/episodes/${encodeURIComponent(anime.id)}`);
+        const eps = json?.data || [];
+        episodeCountBadge.textContent = `${eps.length} episode(s)`;
         episodesList.innerHTML = "";
 
         if (eps.length === 0) {
-          const fallbackCount = anime.episodes || 12;
-          for (let i = 1; i <= Math.min(fallbackCount, 24); i++) {
-            createEpisodeButton(i, `Episode ${i}`, false);
-          }
+          episodesList.innerHTML = `<div class="col-span-full text-xs text-slate-400 py-3">No episodes found.</div>`;
+          serverStatus.textContent = "No episodes available";
           return;
         }
 
-        eps.forEach((ep) => {
-          createEpisodeButton(ep.mal_id, ep.title || `Episode ${ep.mal_id}`, ep.filler);
+        eps.forEach((ep, idx) => {
+          const btn = document.createElement("button");
+          btn.dataset.epId = ep.id;
+          btn.className = `ep-btn text-left p-2.5 rounded-xl border text-xs transition cursor-pointer flex items-center justify-between gap-2 ${
+            idx === 0
+              ? "bg-red-600/20 border-red-500 text-white"
+              : "bg-slate-800/70 border-slate-700 hover:border-slate-500 text-slate-200"
+          }`;
+          btn.innerHTML = `
+            <span class="truncate"><strong class="text-slate-400 mr-1.5">EP ${ep.episodeNumber}</strong>${ep.title || `Episode ${ep.episodeNumber}`}</span>
+            ${ep.isFiller ? `<span class="text-[10px] bg-amber-900/60 text-amber-300 px-1.5 py-0.5 rounded shrink-0">Filler</span>` : ""}
+          `;
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".ep-btn").forEach((b) => {
+              b.className = "ep-btn text-left p-2.5 rounded-xl border text-xs transition cursor-pointer flex items-center justify-between gap-2 bg-slate-800/70 border-slate-700 hover:border-slate-500 text-slate-200";
+            });
+            btn.className = "ep-btn text-left p-2.5 rounded-xl border text-xs transition cursor-pointer flex items-center justify-between gap-2 bg-red-600/20 border-red-500 text-white";
+            loadServers(ep.id);
+          });
+          episodesList.appendChild(btn);
+        });
+
+        await loadServers(eps[0].id);
+      } catch (err) {
+        episodesList.innerHTML = `<div class="col-span-full text-xs text-red-400 py-3">Error: ${err.message}</div>`;
+        serverStatus.textContent = "Failed to load episodes";
+      }
+    }
+
+    // Load ready-to-embed iframe servers for selected episode
+    async function loadServers(episodeId) {
+      currentEpisodeId = episodeId;
+      serversList.innerHTML = "";
+      activeServerUrl.classList.add("hidden");
+      serverStatus.textContent = `Loading ${currentAudio.toUpperCase()} servers...`;
+
+      try {
+        const json = await apiFetch(`/api/v2/servers/${encodeURIComponent(episodeId)}?type=${currentAudio}`);
+        const servers = json?.data?.servers || [];
+
+        if (servers.length === 0) {
+          serverStatus.textContent = `No ${currentAudio.toUpperCase()} servers found for this episode.`;
+          playerIframe.src = "";
+          return;
+        }
+
+        serverStatus.textContent = `${servers.length} ${currentAudio.toUpperCase()} server(s) ready`;
+        servers.forEach((srv, idx) => {
+          const btn = document.createElement("button");
+          btn.className = `srv-btn text-xs font-medium px-3 py-1.5 rounded-lg transition cursor-pointer ${
+            idx === 0
+              ? "bg-emerald-600 text-white"
+              : "bg-slate-800 hover:bg-slate-700 text-slate-200"
+          }`;
+          btn.textContent = `${srv.serverName} (${currentAudio.toUpperCase()})`;
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".srv-btn").forEach((b) => {
+              b.className = "srv-btn text-xs font-medium px-3 py-1.5 rounded-lg transition cursor-pointer bg-slate-800 hover:bg-slate-700 text-slate-200";
+            });
+            btn.className = "srv-btn text-xs font-medium px-3 py-1.5 rounded-lg transition cursor-pointer bg-emerald-600 text-white";
+            setPlayerUrl(srv.iframe);
+          });
+          serversList.appendChild(btn);
+
+          if (idx === 0 && srv.iframe) {
+            setPlayerUrl(srv.iframe);
+          }
         });
       } catch (err) {
-        episodesList.innerHTML = `<div class="col-span-full text-xs text-red-400 py-3">${err.message}</div>`;
+        serverStatus.textContent = `Server Error: ${err.message}`;
       }
     }
 
-    function createEpisodeButton(epNum, epTitle, isFiller, providerEpId = null) {
-      const btn = document.createElement("button");
-      btn.className = `ep-btn text-left p-2.5 rounded-xl border text-xs transition cursor-pointer flex items-center justify-between gap-2 ${
-        epNum === currentEpisode
-          ? "bg-red-600/20 border-red-500 text-white"
-          : "bg-slate-800/70 border-slate-700 hover:border-slate-500 text-slate-200"
-      }`;
-      btn.innerHTML = `
-        <span class="truncate"><strong class="text-slate-400 mr-1.5">EP ${epNum}</strong>${epTitle}</span>
-        ${isFiller ? `<span class="text-[10px] bg-amber-900/60 text-amber-300 px-1.5 py-0.5 rounded shrink-0">Filler</span>` : ""}
-      `;
-      btn.addEventListener("click", () => {
-        currentEpisode = epNum;
-        document.querySelectorAll(".ep-btn").forEach((b) => {
-          b.className = "ep-btn text-left p-2.5 rounded-xl border text-xs transition cursor-pointer flex items-center justify-between gap-2 bg-slate-800/70 border-slate-700 hover:border-slate-500 text-slate-200";
-        });
-        btn.className = "ep-btn text-left p-2.5 rounded-xl border text-xs transition cursor-pointer flex items-center justify-between gap-2 bg-red-600/20 border-red-500 text-white";
-        updateGeneratedUrl();
-        if (currentAnime?.source === "hianime" && providerEpId) {
-          currentAnime.activeEpId = providerEpId;
-          loadHiAnimeServers(providerEpId);
-        }
-      });
-      episodesList.appendChild(btn);
-    }
-
-    // Build dynamic embed URL based on selected anime, episode, and language
-    function updateGeneratedUrl() {
-      if (!currentAnime) return;
-      const tpl = embedTemplateInput.value.trim();
-      const finalUrl = tpl
-        .replaceAll("{mal_id}", currentAnime.id)
-        .replaceAll("{tmdb_id}", currentAnime.id)
-        .replaceAll("{id}", currentAnime.id)
-        .replaceAll("{ep}", currentEpisode)
-        .replaceAll("{lang}", currentAudio);
-      generatedUrlEl.textContent = finalUrl;
-    }
-
-    // Load the generated URL into the live iframe preview
-    loadIframeBtn.addEventListener("click", () => {
-      const url = generatedUrlEl.textContent.trim();
-      if (!url || !url.startsWith("http")) {
-        showNotice("Please enter a valid http/https embed URL template first.");
-        return;
-      }
-      iframeWrapper.classList.remove("hidden");
+    function setPlayerUrl(url) {
       playerIframe.src = url;
-    });
+      activeServerUrl.textContent = url;
+      activeServerUrl.classList.remove("hidden");
+    }
 
     // Event listeners
-    apiSourceSelect.addEventListener("change", () => {
-      currentSource = apiSourceSelect.value;
-      tmdbKeyInput.classList.toggle("hidden", currentSource !== "tmdb");
-      hianimeBaseInput.classList.toggle("hidden", currentSource !== "hianime");
-      loadList("airing");
-    });
-
-    // Support pressing Enter inside URL / API key inputs
-    hianimeBaseInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        loadList("airing");
-      }
-    });
-
-    tmdbKeyInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        loadList("airing");
-      }
-    });
-
-    embedTemplateInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        updateGeneratedUrl();
-        loadIframeBtn.click();
-      }
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach((b) => {
+          b.className = "filter-btn bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium px-3.5 py-1.5 rounded-xl transition cursor-pointer";
+        });
+        btn.className = "filter-btn bg-red-600 text-white text-xs sm:text-sm font-medium px-3.5 py-1.5 rounded-xl transition cursor-pointer";
+        loadList(btn.dataset.mode);
+      });
     });
 
     searchForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const q = searchInput.value.trim();
       if (!q) return;
-      setActiveFilter(null);
+      document.querySelectorAll(".filter-btn").forEach((b) => {
+        b.className = "filter-btn bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium px-3.5 py-1.5 rounded-xl transition cursor-pointer";
+      });
       loadList("search", q);
     });
 
-    function setActiveFilter(activeBtn) {
-      document.querySelectorAll(".filter-btn").forEach((btn) => {
-        btn.className = "filter-btn bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium px-3.5 py-1.5 rounded-xl transition cursor-pointer";
-      });
-      if (activeBtn) {
-        activeBtn.className = "filter-btn bg-red-600 text-white text-xs sm:text-sm font-medium px-3.5 py-1.5 rounded-xl transition cursor-pointer";
-      }
-    }
-
-    document.getElementById("btnAiring").addEventListener("click", (e) => {
-      setActiveFilter(e.target);
-      loadList("airing");
-    });
-    document.getElementById("btnTop").addEventListener("click", (e) => {
-      setActiveFilter(e.target);
-      loadList("top");
-    });
-    document.getElementById("btnUpcoming").addEventListener("click", (e) => {
-      setActiveFilter(e.target);
-      loadList("now");
-    });
-
-    // Audio language toggle buttons
     document.querySelectorAll(".audio-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         currentAudio = btn.dataset.audio;
         document.querySelectorAll(".audio-btn").forEach((b) => {
-          b.className = "audio-btn bg-slate-800 text-slate-300 text-xs px-3 py-1 rounded-lg cursor-pointer";
+          b.className = "audio-btn bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium px-3 py-1.5 rounded-lg cursor-pointer transition";
         });
-        btn.className = "audio-btn bg-red-600 text-white text-xs px-3 py-1 rounded-lg cursor-pointer";
-        updateGeneratedUrl();
-        if (currentAnime?.source === "hianime" && currentAnime.activeEpId) {
-          loadHiAnimeServers(currentAnime.activeEpId);
-        }
+        btn.className = "audio-btn bg-red-600 text-white text-xs font-medium px-3 py-1.5 rounded-lg cursor-pointer transition";
+        if (currentEpisodeId) loadServers(currentEpisodeId);
       });
-    });
-
-    // Fetch playable stream/embed from your live Anivexa API on Render
-    testAnivexaBtn.addEventListener("click", async () => {
-      const base = anivexaBaseInput.value.trim().replace(/\/$/, "");
-      const provider = anivexaProviderSelect.value;
-      const targetId = currentAnime?.anilistId || currentAnime?.id;
-      const track = currentAudio === "sub" ? "sub" : "dub";
-
-      if (!base || !targetId) {
-        anivexaResult.textContent = "Enter your Anivexa URL and select an anime first.";
-        anivexaResult.classList.remove("hidden");
-        return;
-      }
-
-      const watchUrl = `${base}/watch/${provider}/${targetId}/${track}/${provider}-${currentEpisode}`;
-      anivexaResult.classList.remove("hidden");
-      anivexaResult.textContent = `Fetching ${watchUrl} ...`;
-
-      try {
-        const res = await fetch(watchUrl);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-
-        // Find the first playable embed or stream URL returned by Anivexa
-        const firstStream =
-          data?.streams?.find((s) => s.isActive && s.url) ||
-          data?.streams?.[0] ||
-          null;
-        const firstEmbed =
-          firstStream?.url ||
-          data?.embed ||
-          data?.sources?.find((s) => s.embed)?.embed ||
-          data?.servers?.find((s) => s.url || s.embed)?.embed ||
-          data?.servers?.find((s) => s.url)?.url ||
-          data?.sources?.[0]?.url ||
-          null;
-
-        if (firstEmbed && firstEmbed.startsWith("http")) {
-          generatedUrlEl.textContent = firstEmbed;
-          iframeWrapper.classList.remove("hidden");
-          playerIframe.src = firstEmbed;
-          anivexaResult.innerHTML = `Loaded from ${provider}: <a href="${firstEmbed}" target="_blank" rel="noopener noreferrer" class="underline text-sky-400 hover:text-sky-300">${firstEmbed}</a> <span class="text-slate-400">(if iframe is blank, click link to open directly)</span>`;
-        } else {
-          anivexaResult.textContent = `No embed URL found. Raw response: ${JSON.stringify(data).slice(0, 400)}`;
-        }
-      } catch (err) {
-        anivexaResult.textContent = `Error: ${err.message}. Wait a moment if Render is waking up, or try another provider/track.`;
-      }
-    });
-
-    prevEpPage.addEventListener("click", () => {
-      if (currentAnime && currentEpPage > 1) {
-        currentEpPage--;
-        loadEpisodes(currentAnime, currentEpPage);
-      }
-    });
-
-    nextEpPage.addEventListener("click", () => {
-      if (currentAnime) {
-        currentEpPage++;
-        loadEpisodes(currentAnime, currentEpPage);
-      }
     });
 
     document.getElementById("closeModal").addEventListener("click", () => {
       playerModal.classList.add("hidden");
       playerIframe.src = "";
-      iframeWrapper.classList.add("hidden");
     });
 
-    // Close modal on outside click
     playerModal.addEventListener("click", (e) => {
       if (e.target === playerModal) {
         playerModal.classList.add("hidden");
         playerIframe.src = "";
-        iframeWrapper.classList.add("hidden");
       }
     });
 
     // Initial load
     window.addEventListener("load", () => {
-      loadList("airing");
+      loadList("top-airing");
     });
   </script>
 </body>
