@@ -343,10 +343,15 @@
       const start = performance.now();
       const res = await fetch(`${base}${endpoint}`);
       const ms = Math.round(performance.now() - start);
+      const data = await res.json().catch(() => null);
       if (!res.ok) {
         apiStatus.textContent = `HiAnime Error ${res.status} (${ms}ms)`;
-        throw new Error(`HiAnime API returned HTTP ${res.status}`);
+        const detail = data?.message || data?.error || "";
+        throw new Error(`HiAnime API returned HTTP ${res.status}${detail ? `: ${detail}` : ""}`);
       }
+      apiStatus.textContent = `HiAnime 200 OK · ${ms}ms`;
+      return data;
+    }
       apiStatus.textContent = `HiAnime 200 OK · ${ms}ms`;
       return await res.json();
     }
