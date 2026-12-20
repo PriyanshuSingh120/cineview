@@ -20,6 +20,7 @@
         <meta name="profiton-domain-verification" content="656802fb84c22f069a773e88d9beac6425df889a06e061c0cbd71181a963aeef" />
         <nav class="nav-links">
             <a href="#">Home</a>
+            <a href="#animeSection">Anime</a>
             <a href="#movieGrid">Library</a>
             <!-- Added Watchlist Count link -->
             <a href="#myListSection" id="myListLink">My List <span id="watchlistCount" style="color: #e50914; font-weight: bold;"></span></a>
@@ -49,6 +50,7 @@
             <button class="filter-chip active" data-filter="all" onclick="filterByCategory('all')">All</button>
             <button class="filter-chip" data-filter="movie" onclick="filterByCategory('movie')">Movies</button>
             <button class="filter-chip" data-filter="series" onclick="filterByCategory('series')">Series</button>
+            <button class="filter-chip" data-filter="anime" onclick="document.getElementById('animeSection')?.scrollIntoView({behavior:'smooth'})">Anime</button>
             <button class="filter-chip" data-filter="2025" onclick="filterByCategory('2025')">2025 Hits</button>
             <button class="filter-chip" data-filter="animated" onclick="filterByCategory('animated')">Animated</button>
             <button class="filter-chip" data-filter="action" onclick="filterByCategory('action')">Action</button>
@@ -59,6 +61,17 @@
             <h2 class="section-title">🏆 Top 10 in India Today</h2>
             <div class="top10-wrapper" id="top10Grid">
                 <!-- Numbers 1-10 will be generated here by app.js -->
+            </div>
+        </section>
+
+        <!-- Live Trending Anime Section (Cloudflare Worker) -->
+        <section id="animeSection" class="movie-section">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:20px;">
+                <h2 class="section-title" style="margin-bottom:0;">🎌 Trending Anime</h2>
+                <a href="anime.html" style="font-size:0.85rem; color:#e50914; font-weight:700;">View All Anime →</a>
+            </div>
+            <div class="movie-grid" id="animeGrid">
+                <!-- Populated dynamically by app.js from hianime-api worker -->
             </div>
         </section>
 
