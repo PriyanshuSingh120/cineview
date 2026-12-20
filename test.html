@@ -77,7 +77,7 @@
           <option value="jikan">Source: Jikan (MAL)</option>
           <option value="anilist">Source: AniList (GraphQL)</option>
           <option value="tmdb">Source: TMDB (Anime TV)</option>
-          <option value="hianime">Source: HiAnime API (zanix.tr)</option>
+          <option value="hianime" selected>Source: HiAnime API (zanix.tr)</option>
         </select>
         <input
           id="tmdbKeyInput"
@@ -88,9 +88,9 @@
         <input
           id="hianimeBaseInput"
           type="text"
-          value="https://hianime-api-1vth.onrender.com"
-          placeholder="https://your-hianime-api.onrender.com"
-          class="hidden bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-emerald-400 placeholder-slate-500 w-56 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          value="http://localhost:3000"
+          placeholder="http://localhost:3000"
+          class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-emerald-400 placeholder-slate-500 w-56 focus:outline-none focus:ring-2 focus:ring-emerald-500"
         />
         <div id="apiStatus" class="text-xs font-mono text-slate-400 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-lg">
           Ready
@@ -237,7 +237,7 @@
     const FALLBACK_POSTER = "https://placehold.co/300x420/1e293b/94a3b8?text=No+Poster";
 
     // Application state
-    let currentSource = "jikan";
+    let currentSource = "hianime";
     let currentAnime = null;
     let currentEpisode = 1;
     let currentAudio = "sub";
@@ -679,6 +679,29 @@
       tmdbKeyInput.classList.toggle("hidden", currentSource !== "tmdb");
       hianimeBaseInput.classList.toggle("hidden", currentSource !== "hianime");
       loadList("airing");
+    });
+
+    // Support pressing Enter inside URL / API key inputs
+    hianimeBaseInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        loadList("airing");
+      }
+    });
+
+    tmdbKeyInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        loadList("airing");
+      }
+    });
+
+    embedTemplateInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        updateGeneratedUrl();
+        loadIframeBtn.click();
+      }
     });
 
     searchForm.addEventListener("submit", (e) => {
